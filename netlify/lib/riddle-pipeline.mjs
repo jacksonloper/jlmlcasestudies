@@ -40,7 +40,7 @@ export const QUALITY = [
   },
 ];
 
-export const SOLVE_PROMPT = `Solve this riddle. A judge will grade your answer on how completely and naturally it explains the riddle. If the riddle seems to depend on something it does not state, you may supply it, but many riddles need nothing of the kind. Reply with your answer and a short explanation (at most four sentences).
+export const SOLVE_PROMPT = `Solve this riddle. A judge will grade your answer on how completely and naturally it explains the riddle. If the riddle seems to depend on something it does not state, you may supply it, but many riddles need nothing of the kind. Invented story details (names, people, what happened) are fine, but anything you say about how the real world works must be true: the judge marks down false or made-up facts. Reply with your answer and a short explanation (at most four sentences).
 
 {riddle}`;
 
