@@ -40,7 +40,7 @@ export const QUALITY = [
   },
 ];
 
-export const SOLVE_PROMPT = `Solve this riddle. The intended answer may rely on hidden facts not stated in the riddle that explain every odd detail; you may supply such facts too. A judge will grade your answer on how completely and naturally it explains the riddle. Reply with your answer and a short explanation (at most four sentences).
+export const SOLVE_PROMPT = `Solve this riddle. A judge will grade your answer on how completely and naturally it explains the riddle. If the riddle seems to depend on something it does not state, you may supply it, but many riddles need nothing of the kind. Reply with your answer and a short explanation (at most four sentences).
 
 {riddle}`;
 
