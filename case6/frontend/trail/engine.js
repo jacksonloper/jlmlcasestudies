@@ -1,4 +1,5 @@
-// Case Study 6, experimental variant: "Trail Wars". Pure JS, no dependencies.
+// Case Study 6: Colour Wars, current rules ("Trail Wars"). Pure JS, no dependencies, shared by the
+// browser arena and the Node scripts. The earlier rules are in ../engine.js.
 //
 // World: a 40x40 torus. Every cell holds a number 0..5 and is blank, red or blue. Each team has
 // 16 robots on random start cells, which begin painted. Robots take turns one at a time,
@@ -17,6 +18,7 @@ export { mulberry32 };
 export const N = 40;
 export const CELLS = N * N;
 export const TEAM = 16;
+export const TURNS = 6000; // total turns per game (187 or 188 per robot)
 export const RAND_MAX = 1024;
 export const NONE = 0;
 export const RED = 1;
@@ -28,6 +30,7 @@ export const FRIEND = 1;
 export const FOE = 2;
 export const DX = [0, 1, 0, -1];
 export const DY = [-1, 0, 1, 0];
+export const DIR_NAMES = ['north', 'east', 'south', 'west'];
 export const V = (dx, dy) => (dy + 2) * 5 + (dx + 2);
 export const ADJ = [V(0, -1), V(1, 0), V(0, 1), V(-1, 0)];
 
@@ -35,7 +38,7 @@ const wrap = (v) => ((v % N) + N) % N;
 
 // options: turns (total turns in the game), take (turns needed to step onto an enemy cell: 1 =
 // walk straight on, 2 = wear it down first, Infinity = enemy colour is a wall).
-export function makeGame(seed, { turns = 16000, take = 2 } = {}) {
+export function makeGame(seed, { turns = TURNS, take = 2 } = {}) {
   const rng = mulberry32(seed);
   const pos = [[], []];
   const taken = new Set();
@@ -55,6 +58,7 @@ export function makeGame(seed, { turns = 16000, take = 2 } = {}) {
     at: new Int8Array(CELLS).fill(-1),
     turn: 0,
     rng,
+    last: null, // { team, k, action, r, result } for the most recent turn; result is 'moved', 'wore down', 'blocked' or 'stayed'
     vn: new Uint8Array(25),
     vc: new Uint8Array(25),
     vw: new Uint8Array(25),
@@ -100,19 +104,23 @@ export function step(g, bots) {
     d = -1;
   }
   g.turn++;
+  g.last = { team, k, action: d, r, result: 'stayed' };
   if (!Number.isInteger(d) || d < 0 || d > 3) return true;
+  g.last.result = 'blocked';
   const px = p % N;
   const t = wrap((p - px) / N + DY[d]) * N + wrap(px + DX[d]);
   if (g.at[t] >= 0) return true;
   const mine = team + 1;
   if (g.cols[t] !== NONE && g.cols[t] !== mine) {
     if (g.take === Infinity) return true;
+    g.last.result = 'wore down';
     if (++g.wear[t] < g.take - 1) return true;
     g.cols[t] = NONE;
     g.nums[t] = 0;
     g.wear[t] = 0;
     if (g.take > 1) return true; // worn down to blank; the robot stays where it is
   }
+  g.last.result = 'moved';
   g.at[p] = -1;
   g.at[t] = team;
   g.pos[team][k] = t;

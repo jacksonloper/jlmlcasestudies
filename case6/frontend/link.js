@@ -2,11 +2,11 @@
 //
 //   <site>/case6#red=<robot>&blue=<robot>&seed=<n>
 //
-// A robot is either the id of a built-in robot (pair, learned2, ...) or "code:" followed by the
+// A robot is either the id of a built-in robot (lancer, mender, ...) or "code:" followed by the
 // base64url (UTF-8, no padding) of the body of a robot function, as in the page's "Write your
 // own" box. Everything sits after the #, which browsers do not send to the server, so a long
 // robot is not cut off or logged on the way.
-import * as engine from './engine.js';
+import * as engine from './trail/engine.js';
 
 const toBase64Url = (text) => {
   let bin = '';
@@ -52,6 +52,6 @@ export function decodeBattle(fragment) {
 export function compileRobot(code) {
   const fn = new Function('nums', 'cells', 'who', 'r', 'out', 'engine', code);
   const bot = (nums, cells, who, r, out) => fn(nums, cells, who, r, out, engine);
-  bot(new Uint8Array(25), new Uint8Array(25), new Uint8Array(25), 0, new Uint8Array(9)); // smoke test
+  bot(new Uint8Array(25), new Uint8Array(25), new Uint8Array(25), 0, new Uint8Array(1)); // smoke test
   return bot;
 }

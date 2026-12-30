@@ -82,24 +82,31 @@ in the site's origin. The fragment is used rather than a query string so long ro
 sent to (or cut off by) the server; a 31 KB link is tested. Keep llms.txt in step with the
 rules and the robot list.
 
-## Trail Wars (experimental variant, hand-written robots only)
+## Trail Wars: the current rules (hand-written robots only so far)
 
-The user's redesign after "numbers do nothing and encouragement is hacky": one level of paint,
-no lay or erase action, you paint where you walk, stepping towards enemy colour blanks it first
-(two turns to take a cell, `take: 2`), write only your own cell, score = largest connected
-region. Code: `frontend/trail/engine.js`, `frontend/trail/bots.js`,
-`scripts/trail_tournament.mjs`, `data/trail_tournament.json`. Not on the page yet.
+The user's redesign after "numbers do nothing and encouragement is hacky", and now what the
+page, the links, `duel.mjs` and `llms.txt` all describe. One level of paint, no lay or erase
+action, you paint where you walk, stepping towards enemy colour blanks it first (two turns to
+take a cell, `take: 2`), write only your own cell, score = largest connected region, 6,000
+turns. Code: `frontend/trail/engine.js`, `frontend/trail/bots.js`,
+`scripts/trail_tournament.mjs`, `data/trail_tournament.json`. Everything above this section
+is about the earlier rules, whose code and data are kept but no longer shown on the page
+(`frontend/engine.js`, `bots.js`, the weights files, `tournament.mjs`, the training scripts).
 
 - Tiers are clear: Sitter < Wanderer < claimers (never attack) < attackers. Attackers beat
-  claimers 50–0, about 1,380 to 90.
-- Lancer (keeps going straight through enemy colour) beats every other attacker 76–94% of
-  games. It wins by cutting: the loser keeps about as many cells but in 30–45 pieces.
-- Mending (close any one-cell gap first) does not pay: Mender ≈ Pusher, Lance-mender loses
-  to Lancer 12–38. Nothing hand-written here beats Lancer yet.
-- Beacon (Mender + Herald-style numbers pointing to the front) ≈ Mender (20–30). Numbers
-  still buy nothing for that message; the front is still always in sight.
-- The same ordering holds for take 1, 2, 3 and for 6,000 turns. The board is full by about
-  turn 2,000; after that the largest region swings a lot (Lancer mirror: 32 lead changes).
+  claimers 50–0.
+- Lancer (keeps going straight through enemy colour) beats every other attacker in 66–90% of
+  games. It wins by cutting: the loser keeps about as many cells but in 30 or more pieces.
+- Mending (close any one-cell gap first) helps against most robots (Lance-mender beats Mender
+  43–7) but not against Lancer (Lancer beats Lance-mender 33–17). Nothing beats Lancer yet.
+- Beacon (Mender + Herald-style numbers pointing to the front) is level with Mender: 26–24
+  at 6,000 turns, 30–20 at 16,000, 26–24 and 24–26 with take 1 and 3. Not a clear gain.
+- The same ordering holds for take 1, 2, 3 and for 16,000 turns. The board is full by about
+  turn 2,000; after that the largest region swings a lot (Lancer mirror at 16,000 turns: 32
+  lead changes), which is why the game was shortened to 6,000.
+- Untried: a counter trail (write previous + 1 mod 6, so a trail can be followed home), a
+  core-guarding defender, thick-line attackers, and any training under these rules. The
+  trainer (`train_learned.mjs`) still targets the old engine.
 
 ## Open questions, in the order I would take them
 

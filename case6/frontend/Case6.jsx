@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Plot from '../../src/components/Plot';
-import { makeGame, step, tally, N, TURNS, TEAM, RED, RED_HALF, BLUE, BLUE_HALF, ACTION_NAMES } from './engine.js';
-import { BOTS } from './bots.js';
+import { makeGame, step, tally, N, TURNS, TEAM, RED, BLUE, DIR_NAMES } from './trail/engine.js';
+import { BOTS } from './trail/bots.js';
 import { encodeBattle, decodeBattle, compileRobot } from './link.js';
 
 const CELL = 13;
@@ -12,24 +11,38 @@ const BLUE_FILL = '#3b82f6';
 const SIDE_NAMES = ['Red', 'Blue'];
 const SIDE_TEXT = ['text-red-600', 'text-blue-600'];
 
-const CELL_FILL = { [RED]: '#ef4444', [RED_HALF]: '#fca5a5', [BLUE]: '#3b82f6', [BLUE_HALF]: '#93c5fd' };
+// What the arena needs to know about the rules. score(g) is [red, blue]; detail(g, team) is
+// extra text shown after a team's score.
+const WORLD = {
+  makeGame,
+  step,
+  score: (g) => tally(g).map((t) => t[0]),
+  detail: (g, team) => {
+    const [, cells, regions] = tally(g)[team];
+    return ` (${cells} cells in ${regions} ${regions === 1 ? 'region' : 'regions'})`;
+  },
+  turns: TURNS,
+  fill: { [RED]: RED_FILL, [BLUE]: BLUE_FILL },
+  strong: [RED, BLUE],
+  linkable: true,
+};
 
 const SAMPLE_CODE = `// All of your robots run this. The 5x5 window is given row by row, north first;
 // index 12 is the robot's own cell, and its neighbours are N = 7, E = 13, S = 17, W = 11.
 // nums[25]:  the numbers 0..5.
-// cells[25]: 0 = blank, 1 = your colour, 2 = your half colour, 3 = their colour, 4 = their half colour.
+// cells[25]: 0 = blank, 1 = your colour, 2 = their colour.
 // who[25]:   0 = nobody, 1 = a team-mate, 2 = one of their robots.
 // r: a random integer 0..1024.
-// out[9]: the numbers in the 3x3 block around you (index 4 is your cell; N = 1, E = 5, S = 7, W = 3).
-// Return 0-3 to move N/E/S/W, 4-7 to lay your colour, 8-11 to erase.
-// This one lays a stripe to its north as it walks east.
-if (cells[7] === 0 && who[7] !== 2) return 4;       // colour the cell to the north
-if (cells[13] < 3 && who[13] === 0) return 1;      // step east
-if (cells[13] >= 3) return 9;                      // their colour in the way: erase it
-return r % 4;                                      // a robot is in the way: step somewhere else
+// out[0]: the number on your own cell; what you leave there is written to the floor.
+// Return 0-3 to step N/E/S/W; anything else to stay. Stepping onto blank or your own
+// colour paints the cell. Stepping towards their colour turns it blank and you stay put.
+// This one walks east, taking whatever is in the way, and counts its steps on the floor.
+out[0] = (nums[11] + 1) % 6;                       // one more than the cell to the west
+if (who[13] === 0) return 1;                       // step east (or wear down their colour)
+return r % 2 ? 0 : 2;                              // a robot is in the way: go round it
 `;
 
-function draw(canvas, g) {
+function draw(canvas, g, world) {
   const ctx = canvas.getContext('2d');
   const scale = canvas.width / SIZE;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -41,12 +54,12 @@ function draw(canvas, g) {
     const x = (i % N) * CELL;
     const y = Math.floor(i / N) * CELL;
     const c = g.cols[i];
-    ctx.fillStyle = CELL_FILL[c] || '#ffffff';
+    ctx.fillStyle = world.fill[c] || '#ffffff';
     ctx.fillRect(x, y, CELL, CELL);
     ctx.strokeStyle = '#e5e7eb';
     ctx.strokeRect(x + 0.5, y + 0.5, CELL, CELL);
     if (g.nums[i]) {
-      ctx.fillStyle = c === RED || c === BLUE ? 'rgba(255,255,255,0.9)' : '#374151';
+      ctx.fillStyle = world.strong.includes(c) ? 'rgba(255,255,255,0.9)' : '#374151';
       ctx.fillText(g.nums[i], x + CELL / 2, y + CELL / 2 + 1);
     }
   }
@@ -66,13 +79,13 @@ function draw(canvas, g) {
   );
 }
 
-function ScoreTrace({ history }) {
+function ScoreTrace({ history, turns }) {
   // history: [[red, blue], ...] sampled once per round (every robot has had a turn)
   const w = 520;
   const h = 90;
   const top = N * N;
   const line = (k) =>
-    history.map((s, i) => `${((i * 2 * TEAM) / TURNS) * w},${h - (s[k] / top) * (h - 4) - 2}`).join(' ');
+    history.map((s, i) => `${((i * 2 * TEAM) / turns) * w},${h - (s[k] / top) * (h - 4) - 2}`).join(' ');
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px] border border-gray-200 rounded bg-white" role="img" aria-label="Coloured cells of each team over the game">
       <polyline points={line(0)} fill="none" stroke={RED_FILL} strokeWidth="2" />
@@ -84,10 +97,10 @@ function ScoreTrace({ history }) {
 
 // `start` is { redId, blueId, seed } (any of them may be missing): the arena takes these up when
 // it is first shown and again whenever the object changes, which is how a link sets up a battle.
-function Arena({ bots, start }) {
+function Arena({ bots, start, world = WORLD, defaults = ['lancer', 'pusher'] }) {
   const canvasRef = useRef(null);
-  const [redId, setRedId] = useState(start?.redId || 'warden');
-  const [blueId, setBlueId] = useState(start?.blueId || 'raider');
+  const [redId, setRedId] = useState(start?.redId || defaults[0]);
+  const [blueId, setBlueId] = useState(start?.blueId || defaults[1]);
   const [seed, setSeed] = useState(start?.seed ?? 1);
   const [link, setLink] = useState(null);
   useEffect(() => {
@@ -105,10 +118,10 @@ function Arena({ bots, start }) {
   const find = useCallback((id) => (bots.find((b) => b.id === id) || bots[0]).bot, [bots]);
 
   const reset = useCallback(() => {
-    gameRef.current = makeGame(seed);
-    historyRef.current = [tally(gameRef.current)];
+    gameRef.current = world.makeGame(seed);
+    historyRef.current = [world.score(gameRef.current)];
     setTick((t) => t + 1);
-  }, [seed]);
+  }, [seed, world]);
 
   useEffect(() => {
     reset();
@@ -118,13 +131,13 @@ function Arena({ bots, start }) {
     (n) => {
       const g = gameRef.current;
       const pair = [find(redId), find(blueId)];
-      for (let i = 0; i < n && step(g, pair); i++) {
-        if (g.turn % (2 * TEAM) === 0) historyRef.current.push(tally(g));
+      for (let i = 0; i < n && world.step(g, pair); i++) {
+        if (g.turn % (2 * TEAM) === 0) historyRef.current.push(world.score(g));
       }
-      if (g.turn >= TURNS) setRunning(false);
+      if (g.turn >= world.turns) setRunning(false);
       setTick((t) => t + 1);
     },
-    [find, redId, blueId],
+    [find, redId, blueId, world],
   );
 
   useEffect(() => {
@@ -134,13 +147,13 @@ function Arena({ bots, start }) {
   }, [running, speed, advance]);
 
   const g = gameRef.current;
-  const land = g ? { score: tally(g) } : null;
+  const land = g ? { score: world.score(g) } : null;
   useEffect(() => {
-    if (canvasRef.current && g) draw(canvasRef.current, g);
+    if (canvasRef.current && g) draw(canvasRef.current, g, world);
   });
 
   if (!g) return null;
-  const done = g.turn >= TURNS;
+  const done = g.turn >= world.turns;
   const makeLink = () => {
     const side = (id) => {
       const b = bots.find((x) => x.id === id) || bots[0];
@@ -182,9 +195,9 @@ function Arena({ bots, start }) {
           {running ? 'Pause' : 'Play'}
         </button>
         <button className={button} onClick={() => advance(1)} disabled={running || done}>Step</button>
-        <button className={button} onClick={() => advance(TURNS)} disabled={done}>Skip to end</button>
+        <button className={button} onClick={() => advance(world.turns)} disabled={done}>Skip to end</button>
         <button className={button} onClick={() => { setRunning(false); reset(); }}>Reset</button>
-        <button className={button} onClick={makeLink}>Link to this battle</button>
+        {world.linkable && <button className={button} onClick={makeLink}>Link to this battle</button>}
         <label className="text-sm text-gray-700 flex items-center gap-2">
           Speed
           <input type="range" min="1" max="160" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
@@ -207,9 +220,9 @@ function Arena({ bots, start }) {
         data-testid="arena"
       />
       <div className="mt-2 text-sm text-gray-700 flex flex-wrap gap-x-6 gap-y-1">
-        <span>Turn {g.turn} / {TURNS}</span>
-        <span className="text-red-600 font-medium" data-testid="red-score">Red {land.score[0]}</span>
-        <span className="text-blue-600 font-medium" data-testid="blue-score">Blue {land.score[1]}</span>
+        <span>Turn {g.turn} / {world.turns}</span>
+        <span className="text-red-600 font-medium" data-testid="red-score">Red {land.score[0]}{world.detail?.(g, 0)}</span>
+        <span className="text-blue-600 font-medium" data-testid="blue-score">Blue {land.score[1]}{world.detail?.(g, 1)}</span>
         {done && (
           <span className="font-medium text-gray-900">
             {land.score[0] === land.score[1] ? 'Draw' : `${land.score[0] > land.score[1] ? 'Red' : 'Blue'} wins`}
@@ -219,20 +232,19 @@ function Arena({ bots, start }) {
       <div className="text-xs text-gray-500 h-4 mt-1">
         {g.last && (
           <span>
-            Last turn: <span className={SIDE_TEXT[g.last.team]}>{SIDE_NAMES[g.last.team]} {g.last.k + 1}</span> drew {g.last.r} and chose{' '}
-            {ACTION_NAMES[g.last.action] || 'no action'}
-            {g.last.legal ? '' : ' (illegal, cancelled)'}
+            Last turn: <span className={SIDE_TEXT[g.last.team]}>{SIDE_NAMES[g.last.team]} {g.last.k + 1}</span> drew {g.last.r} and{' '}
+            {DIR_NAMES[g.last.action] ? `stepped ${DIR_NAMES[g.last.action]} (${g.last.result})` : 'stayed'}
           </span>
         )}
       </div>
       <div className="mt-3">
-        <ScoreTrace history={historyRef.current} />
+        <ScoreTrace history={historyRef.current} turns={world.turns} />
       </div>
     </div>
   );
 }
 
-function Tournament({ data }) {
+function Tournament({ data, what = 'coloured cells' }) {
   const cell = (a, b) => data.results.find((r) => r.a === a && r.b === b);
   const ranked = data.bots
     .map((bot) => {
@@ -287,23 +299,12 @@ function Tournament({ data }) {
       </table>
       <p className="text-xs text-gray-500 mt-2">
         Each pair played {2 * data.seeds} games of {data.turns} turns: {data.seeds} random starting layouts, each with the row team
-        as red and again as blue. Top line: share of games the row team won (draws count half). Bottom line: mean coloured cells at the
+        as red and again as blue. Top line: share of games the row team won (draws count half). Bottom line: mean {what} at the
         end, row team – column team. Overall excludes mirror matches.
       </p>
     </div>
   );
 }
-
-function parseCsv(text) {
-  const [head, ...lines] = text.trim().split('\n');
-  const names = head.split(',');
-  const cols = Object.fromEntries(names.map((n) => [n, []]));
-  for (const line of lines) line.split(',').forEach((v, i) => cols[names[i]].push(Number(v)));
-  return cols;
-}
-
-// Opponents the Learned robot was trained against, weakest first, with the colours of their traces.
-const TRACE_COLORS = { painter: '#9ca3af', raider: '#f59e0b', vandal: '#a855f7', warden: '#10b981', sapper: '#3b82f6', pair: '#ef4444' };
 
 function Workshop({ onCompile, active }) {
   const [code, setCode] = useState(SAMPLE_CODE);
@@ -367,7 +368,6 @@ const LINK_NAMES = { red: 'Linked robot (red)', blue: 'Linked robot (blue)' };
 export default function Case6() {
   const [tournament, setTournament] = useState(null);
   const [custom, setCustom] = useState(null);
-  const [training, setTraining] = useState(null);
   // A battle named in the address (see link.js). Built-in robots and the seed apply at once;
   // robot code waits for the visitor to press the button.
   const [battle] = useState(() => decodeBattle(window.location.hash));
@@ -392,9 +392,10 @@ export default function Case6() {
   };
 
   useEffect(() => {
-    const base = `${import.meta.env.BASE_URL}case6/data/`;
-    fetch(`${base}tournament.json`).then((r) => r.json()).then(setTournament).catch(() => {});
-    fetch(`${base}learned_training.csv`).then((r) => r.text()).then((t) => setTraining(parseCsv(t))).catch(() => {});
+    fetch(`${import.meta.env.BASE_URL}case6/data/trail_tournament.json`)
+      .then((r) => r.json())
+      .then((d) => setTournament({ ...d, seeds: d.layouts, results: d.results.map((x) => ({ ...x, cellsFor: x.regionFor, cellsAgainst: x.regionAgainst })) }))
+      .catch(() => {});
   }, []);
 
   const bots = useMemo(
@@ -410,226 +411,94 @@ export default function Case6() {
         <header className="mt-6 mb-10">
           <h1 className="text-4xl font-light text-gray-900 mb-2">Case Study 6: Colour Wars</h1>
           <p className="text-gray-600">
-            Two teams of {TEAM} robots share a {N}×{N} torus. A robot can walk, lay its team&apos;s colour, and wear colour
-            away. Its own colour is open ground to its team and a wall to the other, and the team with more colour on
-            the board at the end wins. Each robot sees only the 5×5 patch
-            around it and does not know where it is; the only memory, and the only way to talk to a team-mate, is the
-            numbers the robots write on the floor.
+            Two teams of {TEAM} robots share a {N}×{N} torus. A robot paints every cell it walks on, and the team
+            with the largest connected region of its colour at the end wins. Each robot sees only the 5×5 patch around
+            it and does not know where it is; the only memory, and the only way to talk to a team-mate, is the number
+            a robot leaves on the cell it is standing on.
           </p>
         </header>
 
         <section className="mb-12">
           <h2 className={h2}>Rules</h2>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
-            <li>The world is a {N}×{N} grid that wraps around at the edges. Every cell has a number from 0 to 5 and is blank, red, half-red, blue or half-blue. At the start every cell is blank and every number is 0.</li>
             <li>
-              Each team has {TEAM} robots, which start on random cells. No part of the board is special, and a robot is
-              told nothing about where it is.
-            </li>
-            <li>One robot acts per turn, the teams alternating, red first, for {TURNS} turns in total ({TURNS / (2 * TEAM)} per robot). All the robots of a team run the same program.</li>
-            <li>
-              On its turn a robot picks one of 12 actions: <strong>move</strong> north, south, east or west onto a cell
-              that is blank or its own team&apos;s colour; <strong>lay</strong> its colour on a neighbouring cell, which raises it one
-              step (blank becomes half colour, its own half colour becomes full); or <strong>erase</strong> a
-              neighbouring coloured cell of either team by one step (full becomes half, half becomes blank).
+              <strong>The board</strong> is {N}×{N} and wraps round at the edges. Every cell is blank, red or blue, and holds a
+              number from 0 to 5, all 0 at the start.
             </li>
             <li>
-              A half-coloured cell cannot be erased to blank while any of its four neighbours is the full colour of the
-              same team. So a lone half cell falls to a single erase, and a half cell next to a full one is protected.
+              <strong>The teams</strong> have {TEAM} robots each, on random start cells, which begin painted. One robot acts
+              per turn, the teams alternating, red first, for {TURNS.toLocaleString()} turns in total. All the robots of a team
+              run the same program.
             </li>
             <li>
-              <strong>Encouragement.</strong> A robot with a team-mate anywhere in its 5×5 window may erase the other
-              team&apos;s half colour to blank even when it is protected.
+              <strong>What a robot knows:</strong> the numbers, colours and robots in the 5×5 window centred on it, and one
+              random integer from 0 to 1024. It does not know where it is and remembers nothing.
             </li>
             <li>
-              For free, every turn, a robot reads the numbers and colours in the 5×5 window centred on it, sees any
-              robots in that window (and whose they are), and may rewrite the numbers in the 3×3 block centred on it.
+              <strong>What a robot does:</strong> it writes a number on the cell it is standing on, then steps north, east,
+              south or west, or stays.
             </li>
             <li>
-              What it does is a deterministic function of that window and one random integer from 0 to 1024. It has no
-              other memory.
+              <strong>Stepping</strong> onto a blank cell or its own colour moves the robot there and paints the cell its
+              colour. Stepping towards the other team&apos;s colour turns that cell blank, number and all, and the robot
+              stays where it is; so taking an enemy cell costs two turns. Two robots cannot share a cell.
             </li>
-            <li>An illegal action is cancelled and the turn is lost.</li>
             <li>
-              <strong>Scoring.</strong> When the game ends, a team scores one point for every cell carrying its colour.
-              Half colour counts the same as full. The team with more wins.
+              <strong>Scoring:</strong> at the end, each team scores the size of its largest connected region: cells of its
+              colour joined north, east, south or west. Colour outside that region counts for nothing. The larger region wins.
             </li>
           </ul>
-          <p className="text-sm text-gray-500 mt-4">
-            Details the rules above leave open, as implemented here: two robots cannot share a cell; a robot
-            cannot colour a cell one of the other team&apos;s robots is standing on; a robot may erase its own team&apos;s
-            colour; half colour blocks the other team just as full colour does; numbers are written before the action,
-            even if the action turns out to be illegal. In the arena, full colour is strong and half colour is pale.
-          </p>
         </section>
 
         <section className="mb-12">
           <h2 className={h2}>Arena</h2>
+          <p className="text-gray-700 mb-3">
+            The score shown is the largest region; the team&apos;s total cells and its number of separate regions follow
+            in brackets.
+          </p>
           {pending && <LinkedRobots battle={battle} onLoad={loadLinked} error={linkError} />}
           <Arena bots={bots} start={start} />
         </section>
 
         <section className="mb-12">
           <h2 className={h2}>The robots</h2>
-          <p className="text-gray-700 mb-4">All hand-written except the last.</p>
           <dl className="space-y-3">
             {BOTS.map((b) => (
-              <div key={b.id}>
-                <dt className="font-medium text-gray-900">{b.name}</dt>
+              <div key={b.id} className="flex gap-4">
+                <dt className="w-28 shrink-0 font-medium text-gray-900">{b.name}</dt>
                 <dd className="text-gray-700">{b.blurb}</dd>
               </div>
             ))}
           </dl>
           <p className="text-gray-700 mt-4">
-            The hand-written ones are one routine with different switches; of those, only Herald and Legion write numbers on the floor. Scribe, a learned robot, writes them too.
+            All hand-written, and all one routine with different switches. Only Beacon writes numbers on the floor.
           </p>
         </section>
 
         <section className="mb-12">
           <h2 className={h2}>Tournament</h2>
-          {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading tournament results…</p>}
+          {tournament ? <Tournament data={tournament} what="largest region" /> : <p className="text-gray-500">Loading tournament results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
-            <p>
-              The four learned robots beat every hand-written team in 99 or 100 games of 100; see below. The hand-written teams
-              form a ladder, each rung adding one idea to the one below.
-            </p>
+            <p>What the hand-written robots show so far:</p>
             <ul className="list-disc pl-6 space-y-1">
-              <li>Raider (wipe unprotected enemy colour) beats Painter in all 100 games.</li>
-              <li>Vandal (also finish your own cells) beats Raider 82 to 18.</li>
-              <li>Warden (finish only as many cells as protection needs) beats Vandal 95 to 5.</li>
-              <li>Sapper (attack protected colour methodically) beats Warden 75 to 24.</li>
-              <li>Pair (stay with a team-mate at the front, to use encouragement) beats Sapper 65 to 35 and Warden 85 to 15.</li>
+              <li>
+                A team has to attack. Every robot that takes enemy cells beats every robot that only claims blank ones
+                in all 50 games; Lancer beats Claimer by 1,129 cells to 195.
+              </li>
+              <li>
+                Among the attackers, Lancer, which keeps going straight through enemy colour, beats each of the others
+                in 66% to 90% of games. It wins by cutting: its opponent is left with about as much colour, in many
+                pieces.
+              </li>
+              <li>
+                Closing gaps first is worth having against most robots (Lance-mender beats Mender 43 to 7) but not
+                against Lancer, which beats Lance-mender 33 to 17. No robot here beats Lancer.
+              </li>
+              <li>
+                The floor numbers have not paid for themselves. Beacon, which marks the way to the front, wins 26 and
+                loses 24 against Mender, the same robot without numbers.
+              </li>
             </ul>
-            <p>
-              The floor numbers have not paid for themselves. Herald is level with Warden (48 to 52) and Legion is level
-              with Pair (47 to 53).
-            </p>
-            <p>
-              The steps get smaller towards the top: 100, 82, 95, 75, then 65 wins in 100. Mean scores between
-              neighbouring rungs at the top are close, 769 to 732 for Pair against Sapper.
-            </p>
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className={h2}>The learned robot</h2>
-          <p className="text-gray-700 mb-4">
-            The Learned robot is a linear policy with 603 weights. For each direction it turns its window so that
-            direction points north and adds up one weight per cell for the cell&apos;s colour and one for who is
-            standing there, giving a score for moving, laying and erasing that way. Illegal actions are struck out and
-            the action is drawn from the softmax of the rest. It does not read or write the floor numbers. It was
-            trained from all-zero weights by an evolution strategy: each generation tries 40 pairs of opposite random
-            changes, each candidate plays twelve games (two against each of Painter, Raider, Vandal, Warden, Sapper
-            and Pair), and the weights move towards the changes that finished further ahead.
-          </p>
-          {training ? (
-            <Plot
-              data={Object.keys(TRACE_COLORS).map((id) => ({
-                x: training.generation,
-                y: training[id],
-                mode: 'lines',
-                name: `vs ${BOTS.find((b) => b.id === id).name}`,
-                line: { color: TRACE_COLORS[id], width: 2 },
-              }))}
-              layout={{
-                title: { text: 'Learned robot: mean margin over 20 held-out games per opponent', font: { size: 15 } },
-                xaxis: { title: { text: 'Generation' } },
-                yaxis: { title: { text: 'Own cells − their cells' }, zeroline: true, zerolinecolor: '#6b7280' },
-                margin: { t: 50, r: 20 },
-                legend: { orientation: 'h', y: -0.25 },
-                autosize: true,
-              }}
-              useResizeHandler
-              style={{ width: '100%', height: '420px' }}
-              config={{ displayModeBar: false }}
-            />
-          ) : (
-            <p className="text-gray-500">Loading training history…</p>
-          )}
-          <div className="text-gray-700 mt-4 space-y-3">
-            <p>
-              Training ran for 300 generations (288,000 games). The robot starts 1,126 cells behind on average. By
-              generation 30 it is ahead of all six opponents on held-out layouts, and by the end it is ahead of Pair, the
-              best hand-written team, by 861 cells.
-            </p>
-            <p>
-              In the tournament it wins all 100 games against every hand-written team, 1,246 cells to 305 against
-              Pair.
-            </p>
-            <p>
-              It does not win in the opening. In one game against Pair that was looked at closely, the two were level
-              at turn 3,000 (664 cells to 649) and the Learned robot then took ground steadily to finish 1,226 to 313.
-              Over the last 10,000 turns of three such games it erased about twice as often as Pair (4,609 erases to
-              2,272), moved less (6,030 moves to 8,901), and had a team-mate in sight on 59% of its turns against
-              Pair&apos;s 22%.
-            </p>
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className={h2}>A learner that uses the numbers</h2>
-          <div className="text-gray-700 space-y-3">
-            <p>
-              The Scribe robot is the same kind of policy with the floor numbers added. Each of its scores also adds
-              one weight per cell for the number on that cell, and six further scores, one per number, decide what it
-              writes on its own cell: it writes the number with the highest score. That is 3,159 weights. To compare
-              like with like, six policies were trained from all-zero weights in exactly the same way for 600
-              generations: three that see and write numbers and three that do not, with three different random seeds.
-              Scribe is the first of the three that use numbers.
-            </p>
-            <p>
-              All three learned the same habit. A robot writes one fixed number (2 in two runs, 5 in the third) on
-              every cell it stands on, whatever the cell&apos;s colour, so the team leaves a trail of where it has
-              been: about 1,350 of the 1,600 cells carry the mark at the end of a game against Pair. When a robot
-              moves, it steps onto a marked cell about half the time, although about 70% of the cells open to it are
-              marked. It prefers ground nobody on its team has stood on.
-            </p>
-            <p>
-              The numbers matter to these robots. Shown 0 everywhere and stopped from writing, the same three
-              policies lose to their own unaltered selves in 298 of 300 games, and their mean score against Pair
-              falls from 1,300 cells to 986. That measures how much they lean on the marks, not what the marks are
-              worth: they were never trained to play without them.
-            </p>
-            <p>
-              What the marks are worth is the comparison with the three policies trained without them, and there the
-              numbers have not paid. Against Pair the two kinds are close: 1,300 cells to 230 with numbers, 1,272 to
-              259 without, every game won either way. Against each other, over 900 games (each of the three against
-              each of the other three, 100 games a pairing), the policies with numbers won 279 and lost 620, 701 cells
-              to 824 on average. None of them was trained against another learned policy, and the result depends a
-              good deal on the seed: one of the three mute policies lost to two of the three that use numbers. In the
-              tournament above, Scribe loses to the original Learned robot 33 to 67.
-            </p>
-          </div>
-        </section>
-
-        <section className="mb-12">
-          <h2 className={h2}>Self-play</h2>
-          <div className="text-gray-700 space-y-3">
-            <p>
-              None of the policies above had ever played another learned policy. So each of the six was trained for
-              500 more generations against itself: a copy of its weights is frozen at the start and again every 25
-              generations, and each candidate plays Pair, the newest frozen copy and four copies drawn at random from
-              the pool. A policy only ever meets its own kind. Learned II and Scribe II in the arena are the two that
-              started from seed 0.
-            </p>
-            <p>
-              Self-play made every one of them far stronger against learned opponents. The three without numbers
-              beat the policies they started from in 296 of 300 games, and the three with numbers in all 300. Against
-              the original Learned robot they win 297 and 283 of 300. Against Pair they still win every game, by a
-              little less than before (1,227 cells to 327 without numbers, 1,252 to 284 with).
-            </p>
-            <p>
-              On the question of whether numbers help, self-play moved the answer from &quot;no&quot; to
-              &quot;about level&quot;. Over the same 900 games as before, the policies with numbers now win 391 and
-              lose 509 (755 cells to 793), up from 279 and 620. Two of the three are level with the mute policies
-              (308 wins in 600 games); the third, Scribe II, is the weak one and loses to Learned II 31 to 69 in the
-              tournament. Three seeds a side cannot separate that from luck in training.
-            </p>
-            <p>
-              The marks matter less after self-play. The robots still write one on every cell they stand on, but
-              with the numbers taken away they now beat Pair 1,149 to 379, down only from 1,252 to 284, and they
-              win 89 of 300 games against their own unaltered selves, where before self-play they won 2.
-            </p>
           </div>
         </section>
 
@@ -642,6 +511,25 @@ export default function Case6() {
             <a href={`${import.meta.env.BASE_URL}llms.txt`} className="text-blue-600 hover:text-blue-800">llms.txt</a>.
           </p>
           <Workshop onCompile={(bot, code) => setCustom({ bot, code })} active={!!custom} />
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>The earlier rules</h2>
+          <div className="text-gray-700 space-y-3">
+            <p>
+              This page used to describe a different game on the same board: paint came in two strengths, robots
+              chose between moving, laying and erasing, a team-mate in sight let a robot wipe protected colour, and
+              the score was the number of coloured cells. Those rules were replaced for two reasons. The team-mate
+              rule was there only to make co-operation matter, and the floor numbers never did: robots trained by
+              evolution strategy learned to mark the cells they had stood on, but over 900 games the ones with numbers
+              won 391 and lost 509 against the ones without.
+            </p>
+            <p>
+              The engine, robots, trained weights and results for those rules are still in the repository
+              (<code>case6/frontend/engine.js</code>, <code>bots.js</code> and <code>case6/data/</code>). No robot has
+              been trained under the present rules yet.
+            </p>
+          </div>
         </section>
       </div>
     </div>

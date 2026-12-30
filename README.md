@@ -14,7 +14,7 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
   - `frontend/` - Case 2 specific frontend pages (Case2.jsx, Case2Solutions.jsx)
   - `scripts/` - Case 2 specific Python scripts (generate_reference.py, generate_groundtruth.py)
 - `case6/` - Case Study 6: Colour Wars (teams of robots with a 5×5 view competing to colour a torus)
-  - `frontend/` - `engine.js` (game rules), `bots.js` (the robots), `Case6.jsx` (interactive page)
+  - `frontend/` - `trail/engine.js` (game rules), `trail/bots.js` (the robots), `Case6.jsx` (interactive page)
   - `scripts/` - `tournament.mjs` (round robin), `train_evolved.mjs` (evolution-strategy training)
 - `dataset1/` - Shared dataset for case studies
   - `data/` - Generated data files (train.npy, test_x.npy, test_y.npy)
@@ -166,19 +166,21 @@ This achieves Energy Score: ~0.5 (best possible with oracle access to true distr
 
 ## Case Study 6: Colour Wars
 
-Two teams of 16 robots, red and blue, share a 40×40 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, half-red, blue or half-blue. The robots start on random cells and are not told where they are. One robot acts per turn, teams alternating. A robot can move N/S/E/W onto a blank cell or its own team's colour, lay its colour on a neighbour (blank → half → full, one step per action), or erase a coloured neighbour by one step (full → half → blank); a half cell cannot be cleared while it touches a full cell of the same colour, unless it is the other team's and the eraser has a team-mate in its 5×5 window. The action is a deterministic function of the 5×5 window around the robot (numbers, colours, other robots) and one random integer in 0..1024. Each turn the robot may also, for free, rewrite the numbers in the 3×3 block around it; that is the only memory and the only channel between team-mates. Illegal actions are cancelled. After 16000 turns (500 per robot), a team scores one point per cell carrying its colour (half counts the same as full), and the team with more wins.
+Two teams of 16 robots, red and blue, share a 40×40 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red or blue. The robots start on random cells and are not told where they are. One robot acts per turn, teams alternating. On its turn a robot writes a number on the cell it is standing on, then steps N/E/S/W or stays. Stepping onto a blank cell or its own colour paints that cell; stepping towards the other team's colour turns that cell blank and the robot stays put, so taking an enemy cell costs two turns. What it does is a deterministic function of the 5×5 window around it (numbers, colours, other robots) and one random integer in 0..1024; the floor numbers are the only memory and the only channel between team-mates. After 6,000 turns each team scores the size of its largest connected region, and the larger wins.
 
 The engine and robots are plain JavaScript, shared by the browser page and the Node scripts (no Python or GPU needed):
 
 ```bash
-# Round robin between all robots: 50 random starting layouts per pair, each played with both colour assignments
-node case6/scripts/tournament.mjs 50
+# Round robin between the hand-written robots: 25 random starting layouts per pair, each played both ways round
+node case6/scripts/trail_tournament.mjs 25
 
-# Retrain the Learned robot (linear policy, evolution strategy) for 300 generations; about 35 minutes on 4 cores
-node case6/scripts/train_learned.mjs 300
+# Test your own robot (a file holding a function body) against the built-in ones, and get a link to watch a game
+node case6/scripts/duel.mjs --red mine.js --blue lancer
 ```
 
-`tournament.mjs` writes `case6/data/tournament.json`; `train_learned.mjs` writes `case6/frontend/learnedWeights.js` and `case6/data/learned_training.csv`. Rerun the tournament after retraining.
+`trail_tournament.mjs` writes `case6/data/trail_tournament.json`. `public/llms.txt` describes the rules, the robot interface and the link format for AI agents.
+
+The page used to describe an earlier set of rules (two strengths of paint, lay and erase actions, score by coloured cells) under which linear policies were trained by evolution strategy. That engine, its robots, the trained weights, the training scripts and their results are still in `case6/` (`frontend/engine.js`, `frontend/bots.js`, `scripts/tournament.mjs`, `scripts/train_learned.mjs`, `scripts/modal_train_learned.py`, `data/`); `case6/NOTES.md` has the history.
 
 ## Deployment
 

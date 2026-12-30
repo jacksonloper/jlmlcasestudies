@@ -9,65 +9,57 @@
 
 ## Colour Wars in one screen
 
-- Board: a 40×40 torus. Each cell holds a number 0..5 (all 0 at the start) and a colour: blank,
-  red half, red full, blue half or blue full.
-- Teams: 16 robots a side on random start cells. A game is 16,000 turns: red 1, blue 1, red 2,
-  blue 2, ... so each robot acts 500 times.
-- Score: the number of cells carrying your colour at the end. Half counts the same as full.
+- Board: a 40×40 torus. Each cell is blank, red or blue, and holds a number 0..5 (all 0 at the
+  start).
+- Teams: 16 robots a side on random start cells, which begin painted. A game is 6,000 turns:
+  red 1, blue 1, red 2, blue 2, ... so each robot acts 187 or 188 times.
 - A robot sees only the 5×5 window centred on itself. It does not know where it is, has no
   memory, and every robot of a team runs the same function.
-- The floor numbers are the only memory and the only channel between team-mates: each turn a
-  robot may rewrite, for free, the numbers of the 3×3 block centred on itself.
+- Each turn a robot writes a number 0..5 on the cell it is standing on, then steps north, east,
+  south or west, or stays. Those numbers are the only memory and the only channel between
+  team-mates.
+- Stepping onto a blank cell or your own colour moves you there and paints the cell your colour.
+- Stepping towards the other team's colour turns that cell blank (its number goes to 0) and you
+  stay where you are. So taking an enemy cell costs two turns.
+- Stepping towards a cell with a robot on it does nothing.
+- Score: the size of your largest connected region at the end (cells of your colour joined
+  north, east, south or west, wrapping round the edges). Colour outside that region scores
+  nothing. Being cut in two is what loses games.
 
-Actions (one per turn; anything else, or an illegal action, does nothing):
-
-| Return | Action | Legal when |
-|---|---|---|
-| 0, 1, 2, 3 | move N, E, S, W | the target cell is blank or your colour, and no robot is on it |
-| 4, 5, 6, 7 | lay N, E, S, W | the target is blank (becomes your half) or your half (becomes your full), and no enemy robot is on it |
-| 8, 9, 10, 11 | erase N, E, S, W | the target is coloured, either team's: full becomes half, half becomes blank, subject to the lock |
-
-The lock: a half cell cannot be erased to blank while one of its four neighbours is a full cell
-of the same colour. Exception ("encouragement"): if the erasing robot has a team-mate anywhere in
-its 5×5 window, it may erase an enemy half cell even when locked.
-
-Enemy colour, half or full, is a wall to you; your own colour is open ground. Numbers are written
-before the action, even if the action turns out to be illegal. A robot that throws an exception
-loses that turn, writes included.
+The number is written before the step, on the cell the robot is leaving or staying on. A robot
+that throws an exception loses that turn, write included.
 
 ## Writing a robot
 
 A robot is the *body* of a JavaScript function. In scope:
 
 - `nums` (Uint8Array, 25): the numbers 0..5 in the window, row by row, north row first.
-- `cells` (Uint8Array, 25): 0 blank, 1 your full colour, 2 your half, 3 enemy full, 4 enemy half.
+- `cells` (Uint8Array, 25): 0 blank, 1 your colour, 2 the other team's colour.
 - `who` (Uint8Array, 25): 0 nobody, 1 a team-mate, 2 an enemy robot. Your own cell reads 0.
 - `r`: a random integer 0..1024, the only randomness you get. Do not use Math.random: games
   must be reproducible from the seed.
-- `out` (Uint8Array, 9): the numbers of the 3×3 block around you, row by row. Whatever you leave
-  in it is written to the floor. Values above 5 are ignored.
-- `engine`: the exports of `case6/frontend/engine.js` (constants such as `engine.ADJ`, the helper
-  `engine.V(dx, dy)` giving the window index of an offset, and so on).
+- `out` (Uint8Array, 1): `out[0]` arrives holding the number under you; whatever you leave in it
+  is written there. Values above 5 are ignored.
+- `engine`: the exports of `case6/frontend/trail/engine.js` (constants such as `engine.ADJ`, the
+  helper `engine.V(dx, dy)` giving the window index of an offset, and so on).
 
-Window indices: your own cell is 12; neighbours are N = 7, E = 13, S = 17, W = 11. In `out` your
-own cell is 4; neighbours are N = 1, E = 5, S = 7, W = 3. Colours and robots are always given
-from your own team's point of view, so the same code plays red or blue.
+Window indices: your own cell is 12; neighbours are N = 7, E = 13, S = 17, W = 11. Colours and
+robots are always given from your own team's point of view, so the same code plays red or blue.
 
-Return an integer 0..11, or anything else to do nothing. Keep no state between calls: no
-globals, no closures over mutable data. The same function serves all 16 robots, and a robot that
-remembers things outside the floor numbers is outside the rules of the game.
+Return 0, 1, 2 or 3 to step N, E, S or W; anything else to stay. Keep no state between calls:
+no globals, no closures over mutable data. The same function serves all 16 robots, and a robot
+that remembers things outside the floor numbers is outside the rules of the game.
 
-Example (lays a stripe to its north as it walks east):
+Example (walks east, taking whatever is in the way, and counts its steps on the floor):
 
 ```js
-if (cells[7] === 0 && who[7] !== 2) return 4;   // colour the cell to the north
-if (cells[13] < 3 && who[13] === 0) return 1;   // step east
-if (cells[13] >= 3) return 9;                   // their colour in the way: erase it
-return r % 4;                                   // a robot is in the way: step somewhere else
+out[0] = (nums[11] + 1) % 6;        // one more than the cell to the west
+if (who[13] === 0) return 1;        // step east (or wear down their colour)
+return r % 2 ? 0 : 2;               // a robot is in the way: go round it
 ```
 
-The built-in robots are in `case6/frontend/bots.js`; reading `paint()` there is the quickest way
-to see what a competent hand-written robot looks like.
+The built-in robots are in `case6/frontend/trail/bots.js`; reading `walk()` there is the
+quickest way to see what a competent hand-written robot looks like.
 
 ## Testing robots
 
@@ -76,24 +68,24 @@ You need Node 18 or later and a clone of the repository. Nothing has to be insta
 ```bash
 git clone https://github.com/jacksonloper/jlmlcasestudies && cd jlmlcasestudies
 node case6/scripts/duel.mjs --list                       # the built-in robots
-node case6/scripts/duel.mjs --red mine.js --blue pair    # a file against a built-in robot
+node case6/scripts/duel.mjs --red mine.js --blue lancer  # a file against a built-in robot
 node case6/scripts/duel.mjs --red a.js --blue b.js --layouts 50 --vs all --json
 ```
 
 `--red` and `--blue` each take a built-in id or the path of a file holding a robot body. The two
 play each other on `--layouts` start layouts (default 20), once each way round, and every robot
 given as a file also plays each robot in `--vs` (default
-`painter,warden,pair,learned,scribe,learned2,scribe2`; also `all` or `none`). Output is
-wins/draws/losses and mean cells for the robot on the left; `--json` adds per-seed scores. A game
-takes about 40 ms, so the default run takes about 10 seconds per custom robot.
+`claimer,raider,pusher,mender,lancemender,lancer`; also `all` or `none`). Output is
+wins/draws/losses and mean largest region for the robot on the left; `--json` adds per-seed
+scores. A game takes a few milliseconds, so the default run takes a second or two.
 
 Judge by many games, not one: on a single layout the weaker robot quite often wins. 20 layouts
 (40 games) separates clearly different robots; use 50 or more for close ones. `--seed` sets the
 first layout (default 1); seeds are plain non-negative integers.
 
-To call the engine directly: `play(seed, redBot, blueBot)` from `case6/frontend/engine.js`
-returns `[redCells, blueCells]`, and `compileRobot(code)` from `case6/frontend/link.js` turns a
-body into a bot.
+To call the engine directly: `play(seed, redBot, blueBot)` from `case6/frontend/trail/engine.js`
+returns `[redLargestRegion, blueLargestRegion]`, and `compileRobot(code)` from
+`case6/frontend/link.js` turns a body into a bot.
 
 ## Linking a person to a battle
 
@@ -108,7 +100,7 @@ game in the browser as in Node, so you can quote a final score next to the link.
 
 ```js
 const side = (code) => 'code:' + Buffer.from(code, 'utf8').toString('base64url');
-const url = `https://jlmlcasestudies.netlify.app/case6#red=${side(mine)}&blue=pair&seed=7`;
+const url = `https://jlmlcasestudies.netlify.app/case6#red=${side(mine)}&blue=lancer&seed=7`;
 ```
 
 ```python
@@ -124,21 +116,22 @@ table of weights) survive; some chat apps still truncate very long links, so che
 
 ## The robots that exist
 
-Hand-written, weakest to strongest, each adding one idea to the one before: `painter`, `raider`,
-`vandal`, `warden`, `sapper`, `pair` (plus `sitter`, `random`, `mason`, and `herald` and `legion`,
-which write floor numbers and gain nothing from them).
+All hand-written so far; nothing has been trained under these rules.
 
-Learned (linear policies trained by evolution strategy):
+- `sitter`, `wanderer`: do nothing, walk at random.
+- `claimer`, `liner`, `blobber`: take blank cells and never attack. Every attacker below beats
+  each of them in 50 games of 50.
+- `raider`, `pusher`, `mender`, `beacon`: attackers. `beacon` is `mender` plus floor numbers that
+  point to the front; it is level with `mender` (26 wins to 24).
+- `lancemender`: second strongest.
+- `lancer`: the one to beat. It keeps going straight through enemy colour and wins by cutting
+  the other team into pieces: 66% to 90% of games against each other attacker.
 
-- `learned`: no floor numbers; trained against the hand-written teams. Beats all of them in
-  100 games of 100.
-- `scribe`: same, but reads the numbers and marks every cell it stands on.
-- `learned2`, `scribe2`: the two above trained further by self-play. These are the strongest
-  robots here and the ones to beat: each wins at least 93 games in 100 against `learned` and
-  against `scribe`, and `learned2` beats `scribe2` 69 to 31.
+Open questions a new robot could answer: can anything beat `lancer`, and can any use of the
+floor numbers beat the same robot without them?
 
-The full round robin (100 games a pair) is at
-https://jlmlcasestudies.netlify.app/case6/data/tournament.json and on the page.
+The full round robin (50 games a pair) is at
+https://jlmlcasestudies.netlify.app/case6/data/trail_tournament.json and on the page.
 
 ## Other case studies
 

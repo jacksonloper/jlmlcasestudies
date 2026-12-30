@@ -1,18 +1,18 @@
 // Test robots against each other and against the built-in ones, and print a link that opens a
 // chosen game in the browser arena.
 //   node case6/scripts/duel.mjs --red <robot> --blue <robot> [--layouts 20] [--seed 1]
-//                               [--vs pair,learned2,...|all|none] [--site https://...] [--json]
+//                               [--vs raider,lancer,...|all|none] [--site https://...] [--json]
 // A robot is the id of a built-in robot (run with --list to see them) or the path of a file
 // holding the body of a robot function: the same text as the page's "Write your own" box, with
-// nums, cells, who, r, out in scope and a return of 0..11 (see public/llms.txt).
+// nums, cells, who, r, out in scope and a return of 0..3 (see public/llms.txt).
 // The two robots play each other on `layouts` start layouts (seeds seed .. seed+layouts-1), once
 // each way round. Each robot given as a file also plays every --vs robot the same way.
 // Games are exactly reproducible: the browser arena with the same robots and seed plays the same
 // game, with --red as red. The link printed is for the first seed; change seed= for another.
 import { readFileSync, existsSync } from 'node:fs';
 import { basename } from 'node:path';
-import { play } from '../frontend/engine.js';
-import { BOTS } from '../frontend/bots.js';
+import { play } from '../frontend/trail/engine.js';
+import { BOTS } from '../frontend/trail/bots.js';
 import { encodeBattle, compileRobot } from '../frontend/link.js';
 
 const args = process.argv.slice(2);
@@ -24,7 +24,7 @@ if (args.includes('--list')) {
   for (const b of BOTS) console.log(`${b.id.padEnd(10)} ${b.blurb}`);
   process.exit(0);
 }
-const DEFAULT_VS = 'painter,warden,pair,learned,scribe,learned2,scribe2';
+const DEFAULT_VS = 'claimer,raider,pusher,mender,lancemender,lancer';
 
 function load(spec, label) {
   if (!spec) throw new Error(`--${label} is required (a built-in id or a file)`);
@@ -71,7 +71,7 @@ try {
   if (args.includes('--json')) console.log(JSON.stringify({ layouts, seed0, results, link }, null, 1));
   else {
     console.log(`${layouts} layouts (seeds ${seed0}..${seed0 + layouts - 1}), each played both ways round: ${2 * layouts} games a row.`);
-    console.log('wins/draws/losses and mean cells are for the robot on the left.\n');
+    console.log('wins/draws/losses and mean largest region are for the robot on the left.\n');
     for (const r of results) console.log(`${r.a.padEnd(28)} v ${r.b.padEnd(28)} ${r.wins}/${r.draws}/${r.losses}   ${r.cellsFor.toFixed(0)}-${r.cellsAgainst.toFixed(0)}`);
     const g = results[0].perSeed[0].aRed;
     console.log(`\nSeed ${seed0} with ${red.name} as red ends ${g[0]}-${g[1]}. Watch it:\n${link}`);

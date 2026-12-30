@@ -1,17 +1,17 @@
-// Round robin between the Trail Wars robots (experimental variant; see frontend/trail/engine.js).
+// Round robin between the hand-written robots (current rules; see frontend/trail/engine.js).
 //   node case6/scripts/trail_tournament.mjs [layouts] [--turns n] [--take n] [--only a,b,c]
 // Prints wins/draws/losses and mean largest region for the row team; writes
 // case6/data/trail_tournament.json unless --no-save is given.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { play } from '../frontend/trail/engine.js';
+import { play, TURNS } from '../frontend/trail/engine.js';
 import { BOTS } from '../frontend/trail/bots.js';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const layouts = Number(args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--')) || 20);
-const options = { turns: Number(opt('--turns', 16000)), take: Number(opt('--take', 2)) };
+const options = { turns: Number(opt('--turns', TURNS)), take: Number(opt('--take', 2)) };
 const only = opt('--only', '');
 const bots = only ? only.split(',').map((id) => BOTS.find((b) => b.id === id)) : BOTS;
 const SEED0 = 1000;
