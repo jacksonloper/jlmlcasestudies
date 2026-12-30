@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { makeGame, step, trees, DEFAULTS, TEAM, REL_NAMES } from './engine.js';
+import { makeGame, step, trees, DEFAULTS, TEAM, REL_NAMES, ARROW_DIR, ARROW_NOTCHES } from './engine.js';
 import { BOTS } from './bots.js';
 
 const CELL = 22;
@@ -38,7 +38,8 @@ function draw(canvas, g, showArrows) {
       }
     }
     if (showArrows >= 0 && g.arrows[showArrows][i]) {
-      const d = g.arrows[showArrows][i] - 1;
+      const d = ARROW_DIR(g.arrows[showArrows][i]);
+      const notches = ARROW_NOTCHES(g.arrows[showArrows][i]);
       ctx.save();
       ctx.translate(x + CELL / 2, y + CELL / 2);
       ctx.rotate((d * Math.PI) / 2);
@@ -49,6 +50,10 @@ function draw(canvas, g, showArrows) {
       ctx.moveTo(-3, -2);
       ctx.lineTo(0, -5);
       ctx.lineTo(3, -2);
+      for (let m = 1; m < notches; m++) {
+        ctx.moveTo(-3, 5 - 3 * m);
+        ctx.lineTo(3, 5 - 3 * m);
+      }
       ctx.stroke();
       ctx.restore();
     }
@@ -276,7 +281,7 @@ export default function Forest() {
             <li><strong>Planting</strong> takes k turns of work on one cell; the work stays on the cell as a sapling, which anyone can walk over.</li>
             <li><strong>Trees</strong> block the other team; a team walks through its own. A tree seeds its four neighbours n rounds after it appears. If both teams seed the same cell at once it stays empty, and nothing is seeded onto a robot, a sapling or a flag.</li>
             <li><strong>Cutting</strong> a tree takes j cuts, which stay on the tree, so two robots fell it in half the time. A sapling goes in one cut.</li>
-            <li><strong>Arrows:</strong> each turn a robot may write an arrow, or rub one out, on each of the nine cells around it, for free. Each team sees only its own arrows.</li>
+            <li><strong>Arrows:</strong> each turn a robot may write an arrow, or rub one out, on each of the nine cells around it, for free. An arrow has a direction and one, two or three notches, so there are twelve different arrows. Each team sees only its own arrows.</li>
             <li><strong>Capturing:</strong> stepping onto the other flag scores one, and the robot is put back at its start. Most captures wins.</li>
             <li><strong>No standing next to your own flag.</strong> Your trees may grow there; your robots may not stand there. Without this rule four robots standing round their flag can never be beaten: Sitter drew every game 0–0.</li>
           </ul>
@@ -314,6 +319,28 @@ export default function Forest() {
               <li><strong>Games are full of captures,</strong> 15 to 38 a game, because a robot that captures is put back home and sets off again down the same tunnel.</li>
               <li><strong>Seeding once or again and again makes little difference</strong> for these robots, and neither do the costs of planting and cutting, within the ranges tried. Faster spread makes more scoreless games.</li>
             </ul>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>Training: a first attempt</h2>
+          <div className="text-gray-700 space-y-3">
+            <p>
+              Linear policies were trained from all-zero weights by evolution strategy against six of the hand-written teams: three
+              runs without arrows and three that see their team&apos;s arrows and write one on their own cell. The trainer was
+              changed part way, so there are seven runs in all, none of them long. They did not learn the game.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><strong>They capture only undefended flags.</strong> The runs that learned to attack beat Rush (the arrow runs won 148 of 150 games on held-out seeds) by walking straight on and planting behind them. Against every team that keeps anything at home, Sitter included, no trained policy captured once in 50 games.</li>
+              <li><strong>Trained against trained, nothing happens.</strong> All 350 games between an arrow policy and a mute policy ended 0–0.</li>
+              <li><strong>Two of the first three mute runs never attacked at all.</strong> They plant a forest and stand in it. Unopposed, such a forest covered 455 of the 465 cells by the end of a game.</li>
+              <li><strong>The arrows they write do nothing measurable.</strong> Each arrow policy writes arrows on 6% to 10% of the board, mostly along its line of march. With its arrows switched off it does as well against Rush, and against Rush + arrows it does better in one run and worse in two.</li>
+            </ul>
+            <p>
+              So this says nothing yet about whether arrows pay under training. What it does show is two things about the rules: a
+              robot cannot be walked through, so three or four bodies near a flag stop anything that only walks straight; and a
+              forest is free to keep once planted, so standing still in it is a safe way to draw.
+            </p>
           </div>
         </section>
       </div>

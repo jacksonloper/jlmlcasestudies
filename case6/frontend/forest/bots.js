@@ -2,7 +2,7 @@
 //   (cells, work, who, arrows, r, out) => action
 // over the 7x7 window turned so its heading is up (see engine.js). All relative directions are
 // 0 forward, 1 right, 2 back, 3 left.
-import { VIEW, ADJ, STEP, PLANT, CUT, EMPTY, OWN_TREE, ENEMY_TREE, OWN_SAPLING, ENEMY_SAPLING, EDGE, OWN_FLAG, ENEMY_FLAG, FRIEND, FOE } from './engine.js';
+import { ARROW, ARROW_DIR, VIEW, ADJ, STEP, PLANT, CUT, EMPTY, OWN_TREE, ENEMY_TREE, OWN_SAPLING, ENEMY_SAPLING, EDGE, OWN_FLAG, ENEMY_FLAG, FRIEND, FOE } from './engine.js';
 
 const REL = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // (forward, right) of each relative direction
 const ALL = [];
@@ -50,13 +50,13 @@ function forest(cells, work, who, arrows, rnd, out, s) {
   let east = -1;
   if (s.compass) {
     const votes = [0, 0, 0, 0];
-    for (let v = 0; v < 49; v++) if (arrows[v]) votes[arrows[v] - 1]++;
+    for (let v = 0; v < 49; v++) if (arrows[v]) votes[ARROW_DIR(arrows[v])]++;
     const top = Math.max(...votes);
     if (top > 0) east = votes.indexOf(top);
   }
   const fresh = ownFlag && dist(...ownFlag) === 2 && (ownFlag[0] === 0 || ownFlag[1] === 0) && !arrows.some((a) => a); // as at the start
   if (east < 0 && fresh) east = 0;
-  if (s.compass && east >= 0) out.fill(east + 1);
+  if (s.compass && east >= 0) out.fill(ARROW(east));
   if (east < 0) east = 0; // no better idea than straight on
 
   // Finish a sapling of ours that is next to us before anything else.

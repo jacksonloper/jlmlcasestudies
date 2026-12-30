@@ -21,7 +21,8 @@
 // E, S, W) with a full tree of its team. With seeding 'once' that happens one time per tree;
 // with 'every' it happens again every n rounds. A cell both teams seed at once stays empty, and
 // nothing is seeded onto a robot, a sapling or a flag.
-// Arrows: each team has its own layer, which the other team cannot see. An arrow is stored as a
+// Arrows: each team has its own layer, which the other team cannot see. An arrow has a direction
+// and one, two or three notches, so there are twelve different arrows. It is stored as a
 // direction on the board and shown to each robot relative to that robot's heading.
 // Score: captures.
 import { mulberry32 } from '../engine.js';
@@ -47,6 +48,12 @@ export const STEP = 0;
 export const PLANT = 4;
 export const CUT = 8;
 export const REL_NAMES = ['forward', 'right', 'back', 'left'];
+// Arrow codes as a robot sees and writes them: 0 = no arrow, else ARROW(direction, notches) with
+// direction 0 forward, 1 right, 2 back, 3 left and notches 1..3. So 1..12.
+export const ARROW = (direction, notches = 1) => 1 + direction * 3 + (notches - 1);
+export const ARROW_DIR = (code) => Math.floor((code - 1) / 3);
+export const ARROW_NOTCHES = (code) => ((code - 1) % 3) + 1;
+export const N_ARROWS = 12;
 // Window index of the cell `f` ahead and `r` to the right (each -3..3). The robot is at 24.
 export const VIEW = (f, r) => (3 - f) * 7 + (3 + r);
 export const ADJ = [VIEW(1, 0), VIEW(0, 1), VIEW(-1, 0), VIEW(0, -1)]; // forward, right, back, left
@@ -76,7 +83,7 @@ export function makeGame(seed, options = {}) {
     notch: new Uint8Array(W * H),
     age: new Uint16Array(W * H), // rounds since it became a tree
     seeded: new Uint8Array(W * H),
-    arrows: [new Uint8Array(W * H), new Uint8Array(W * H)], // per team: 0 none, 1..4 = N, E, S, W
+    arrows: [new Uint8Array(W * H), new Uint8Array(W * H)], // per team: 0 none, else ARROW(world direction, notches)
     at: new Int8Array(W * H).fill(-1),
     flag,
     start,
@@ -84,6 +91,7 @@ export function makeGame(seed, options = {}) {
     pos: [start[0].slice(), start[1].slice()],
     heading: [[1, 1, 1, 1], [3, 3, 3, 3]],
     captures: [0, 0],
+    closest: [Infinity, Infinity], // the nearest any robot of the team has been to the other flag (in steps)
     turn: 0,
     turns: o.rounds * 2 * TEAM,
     rng: mulberry32(seed),
@@ -96,7 +104,15 @@ export function makeGame(seed, options = {}) {
     claim: new Uint8Array(W * H),
   };
   g.pos.forEach((list, team) => list.forEach((p) => (g.at[p] = team)));
+  g.span = Math.abs((flag[0] % W) - (flag[1] % W));
+  for (const team of [0, 1]) for (const p of g.pos[team]) note(g, team, p);
   return g;
+}
+
+function note(g, team, p) {
+  const f = g.flag[1 - team];
+  const d = Math.abs((p % g.W) - (f % g.W)) + Math.abs(Math.floor(p / g.W) - Math.floor(f / g.W));
+  if (d < g.closest[team]) g.closest[team] = d;
 }
 
 const isTree = (g, i) => g.owner[i] !== 0 && g.grow[i] >= g.k;
@@ -128,7 +144,7 @@ function look(g, team, p, h) {
       g.vk[v] = own === 0 ? 0 : isTree(g, i) ? g.notch[i] : g.grow[i];
       g.vw[v] = g.at[i] < 0 || i === p ? 0 : g.at[i] === team ? FRIEND : FOE;
       const a = g.arrows[team][i];
-      g.va[v] = a === 0 ? 0 : ((a - 1 - h + 4) & 3) + 1; // 1 forward, 2 right, 3 back, 4 left
+      g.va[v] = a === 0 ? 0 : ARROW((ARROW_DIR(a) - h + 4) & 3, ARROW_NOTCHES(a));
     }
 }
 
@@ -185,7 +201,7 @@ function grow(g) {
 
 // bots = [redBot, blueBot]; a bot is (cells49, work49, who49, arrows49, r, out9) => action.
 //   work:   notches on a tree, or units of planting work in a sapling.
-//   arrows: its own team's arrows, 0 none, 1 forward, 2 right, 3 back, 4 left.
+//   arrows: its own team's arrows, 0 none, else ARROW(direction, notches): 1..12.
 //   out:    the arrows of the 3x3 block, same code; what the bot leaves is written back.
 export function step(g, bots) {
   if (g.turn >= g.turns) return false;
@@ -201,7 +217,8 @@ export function step(g, bots) {
     a = bots[team](g.vc, g.vk, g.vw, g.va, r, g.out);
     for (let b = 0; b < 9; b++) {
       const i = offset(g, p, h, BLOCK_OFFSET[b][0], BLOCK_OFFSET[b][1]);
-      if (i >= 0 && g.out[b] <= 4) g.arrows[team][i] = g.out[b] === 0 ? 0 : ((g.out[b] - 1 + h) & 3) + 1;
+      const c = g.out[b];
+      if (i >= 0 && c <= N_ARROWS) g.arrows[team][i] = c === 0 ? 0 : ARROW((ARROW_DIR(c) + h) & 3, ARROW_NOTCHES(c));
     }
   } catch {
     a = -1;
@@ -217,6 +234,7 @@ export function step(g, bots) {
       if (a < PLANT) {
         if (t === g.flag[1 - team]) {
           g.captures[team]++;
+          g.closest[team] = 0;
           sendHome(g, team, k);
           g.last.result = 'captured the flag';
         } else if (g.at[t] < 0 && t !== g.flag[team] && !g.barred[team][t] && !(isTree(g, t) && g.owner[t] !== mine)) {
@@ -225,6 +243,7 @@ export function step(g, bots) {
           g.pos[team][k] = t;
           g.heading[team][k] = d;
           g.last.result = 'moved';
+          note(g, team, t);
         }
       } else if (a < CUT) {
         const ok = g.at[t] < 0 && t !== g.flag[0] && t !== g.flag[1] && (g.owner[t] === 0 || (g.owner[t] === mine && !isTree(g, t)));
@@ -254,5 +273,7 @@ export function play(seed, redBot, blueBot, options) {
   const g = makeGame(seed, options);
   const bots = [redBot, blueBot];
   while (step(g, bots));
-  return { captures: g.captures.slice(), trees: trees(g) };
+  // reach: 0 at the start line, 1 once a robot has touched the other flag.
+  const reach = g.closest.map((d) => Math.max(0, 1 - d / (g.span - 2)));
+  return { captures: g.captures.slice(), trees: trees(g), reach };
 }

@@ -1,0 +1,78 @@
+{
+ "seeds": 25,
+ "note": "arrow policies with and without their arrows, against the two rushing hand-written teams",
+ "results": {
+  "v1_pooled_ranks/arrows_seed0 hearing v rush": {
+   "wins": 48,
+   "games": 50,
+   "capFor": 15.94,
+   "capAgainst": 6.76
+  },
+  "v1_pooled_ranks/arrows_seed0 deaf v rush": {
+   "wins": 49,
+   "games": 50,
+   "capFor": 15.58,
+   "capAgainst": 7.1
+  },
+  "v1_pooled_ranks/arrows_seed0 hearing v rush-arrows": {
+   "wins": 40,
+   "games": 50,
+   "capFor": 14.16,
+   "capAgainst": 12.78
+  },
+  "v1_pooled_ranks/arrows_seed0 deaf v rush-arrows": {
+   "wins": 38,
+   "games": 50,
+   "capFor": 14.78,
+   "capAgainst": 18.42
+  },
+  "v1_pooled_ranks/arrows_seed2 hearing v rush": {
+   "wins": 50,
+   "games": 50,
+   "capFor": 15.8,
+   "capAgainst": 6
+  },
+  "v1_pooled_ranks/arrows_seed2 deaf v rush": {
+   "wins": 50,
+   "games": 50,
+   "capFor": 15.68,
+   "capAgainst": 5.7
+  },
+  "v1_pooled_ranks/arrows_seed2 hearing v rush-arrows": {
+   "wins": 43,
+   "games": 50,
+   "capFor": 14.14,
+   "capAgainst": 9.44
+  },
+  "v1_pooled_ranks/arrows_seed2 deaf v rush-arrows": {
+   "wins": 38,
+   "games": 50,
+   "capFor": 13.1,
+   "capAgainst": 10.9
+  },
+  "v2_ranks_per_opponent/arrows_seed1 hearing v rush": {
+   "wins": 50,
+   "games": 50,
+   "capFor": 16.26,
+   "capAgainst": 6.92
+  },
+  "v2_ranks_per_opponent/arrows_seed1 deaf v rush": {
+   "wins": 50,
+   "games": 50,
+   "capFor": 15.72,
+   "capAgainst": 7.06
+  },
+  "v2_ranks_per_opponent/arrows_seed1 hearing v rush-arrows": {
+   "wins": 18,
+   "games": 50,
+   "capFor": 12.94,
+   "capAgainst": 19.74
+  },
+  "v2_ranks_per_opponent/arrows_seed1 deaf v rush-arrows": {
+   "wins": 36,
+   "games": 50,
+   "capFor": 14.46,
+   "capAgainst": 12.9
+  }
+ }
+}

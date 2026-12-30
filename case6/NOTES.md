@@ -138,7 +138,36 @@ any of the four relative directions.
   robots are crude (defenders plant a ring and get in the way), so do not read much into
   what the options do until better robots exist.
 - Untried: any second meaning for arrows (alarm, "tunnel here"), better defence, shared or
-  readable arrow layers, carrying the flag home, training.
+  readable arrow layers, carrying the flag home.
+
+### Forest flags training, first attempt (cost $3.52 on Modal, more than double my estimate)
+
+At the user's request arrows got 1-3 notches (12 symbols, `ARROW(direction, notches)`), then
+training. `frontend/forest/policy.js`: linear, left-right symmetric by construction, 4,860
+weights mute, 15,960 with arrows (sees arrows on the inner 5x5, writes one on its own cell).
+`scripts/forest_train.mjs` (ES, same settings as before; score = capture margin + "reach"
+margin, reach = how near the other flag any robot got), `scripts/modal_forest_train.py`,
+`scripts/forest_compare.mjs --dir <runs dir>`. Runs in `data/forest_runs/`:
+
+- `v1_pooled_ranks/`: mute 0-2 (1,500 generations), arrows 0 and 2 (stopped by me at about
+  1,400). Mute 1 and 2 never left home: they plant a forest and stand in it.
+- `v2_ranks_per_opponent/`: after changing the trainer to rank candidates against each
+  opponent separately (so the sitter and turtle games are not drowned out). Mute 1 and
+  arrows 1, 400 generations. This un-stuck seed 1 but changed nothing else.
+- Result: every policy that attacks only walks straight and plants. It beats Rush and
+  captures nothing, ever, against any team with a robot or a tree in front of its flag.
+  All 350 arrows-v-mute games were 0-0. `deaf_ablation.json`: arrows off makes no consistent
+  difference. So the question "do arrows pay under training" is still open.
+- Why it stalls, as far as I can tell: robots block robots, so the straight lane is shut by
+  one body, and going round needs "blocked ahead -> sidestep, then turn back", which the
+  reach score does not reward step by step (reach is already at its ceiling next to the
+  flag). And a forest costs nothing to keep, so planting and standing is a safe draw.
+- Modal cost: 6 containers x 40 CPUs is about $12 an hour, and a generation of this game on
+  80 threads takes about 0.35 s (mute) to 0.6 s (arrows). Estimate from that, not from the
+  old game.
+- Ideas not tried: a curriculum (train first against Sitter alone until it captures), reach
+  measured as the mean over robots, hand-seeding the weights with "walk forward, sidestep
+  when blocked", a small hidden layer, or changing the rules so bodies do not block.
 
 ## Open questions, in the order I would take them
 
