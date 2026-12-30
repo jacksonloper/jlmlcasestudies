@@ -7,7 +7,7 @@
 //   out[9]    : the numbers of the 3x3 block around the robot (index 4 is its own cell). Whatever
 //               the robot leaves here is written to the board for free. This is the only memory,
 //               and the only way team-mates can leave each other messages.
-import { V, ADJ, OUT_SELF, MOVE, LAY, ERASE, NONE, OWN, OWN_HALF, ENEMY, ENEMY_HALF, FOE } from './engine.js';
+import { V, ADJ, OUT_SELF, MOVE, LAY, ERASE, NONE, OWN, OWN_HALF, ENEMY, ENEMY_HALF, FRIEND, FOE } from './engine.js';
 
 const DIRS4 = [0, 1, 2, 3];
 const OFFSET = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -24,13 +24,22 @@ const SIDE = DIRS4.map((d) => {
   return out;
 });
 
+// View indices that will still be in the window after a step in direction d.
+const FRIENDS_AFTER = OFFSET.map(([x, y]) => {
+  const out = [];
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) if (Math.abs(dx - x) <= 2 && Math.abs(dy - y) <= 2 && (dx !== x || dy !== y)) out.push(V(dx, dy));
+  return out;
+});
 const theirs = (c) => c === ENEMY || c === ENEMY_HALF;
 const canMove = (cells, who, d) => !theirs(cells[ADJ[d]]) && who[ADJ[d]] === 0;
-// Can the neighbour in direction d be erased? A half cell cannot while it touches a full cell of its colour.
-const erasable = (cells, d) => {
+// Can the neighbour in direction d be erased? A half cell cannot while it touches a full cell of its
+// colour, unless it is enemy colour and a team-mate is in sight.
+const erasable = (cells, who, d) => {
   const c = cells[ADJ[d]];
   if (c === OWN || c === ENEMY) return true;
   if (c === NONE) return false;
+  if (c === ENEMY_HALF && who.includes(FRIEND)) return true;
   return !AROUND[d].some((i) => cells[i] === c - 1);
 };
 // Pick the direction with the best score among `dirs`; ties are broken by the random integer.
@@ -64,10 +73,13 @@ export function randomBot(nums, cells, who, r) {
 //   solid: finish every cell in reach to full before moving on (slow, hard to undo).
 //   raid:  wipe out the other team's unprotected half cells and repaint them.
 //   guard: finish just enough cells that every half cell in reach has a full neighbour.
-//   sap:   attack protected colour in earnest, starting with the full cell that protects most.
+//   sap:   next to full enemy colour, always wear down the cell that protects the most half cells
+//          (a plain raider walks up and down beside protected colour and attacks it only by chance).
+//   buddy: stay within sight of a team-mate once one is in sight (an encouraged robot can wipe
+//          protected enemy colour).
 //   beacon: mark the way to the front line on the floor, and follow the marks when idle.
 const exposed = (cells, d) => cells[ADJ[d]] === OWN_HALF && !AROUND[d].some((i) => cells[i] === OWN);
-function paint(nums, cells, who, r, out, { solid = false, raid = false, guard = false, sap = false, beacon = false } = {}) {
+function paint(nums, cells, who, r, out, { solid = false, raid = false, guard = false, sap = false, beacon = false, buddy = false } = {}) {
   const pick = (list) => list[r % list.length];
   let here = 0;
   if (beacon) {
@@ -79,7 +91,7 @@ function paint(nums, cells, who, r, out, { solid = false, raid = false, guard = 
   const fresh = DIRS4.filter((d) => cells[ADJ[d]] === NONE && who[ADJ[d]] !== FOE);
   const harden = DIRS4.filter((d) => cells[ADJ[d]] === OWN_HALF);
   if (raid) {
-    const wipe = DIRS4.filter((d) => cells[ADJ[d]] === ENEMY_HALF && erasable(cells, d));
+    const wipe = DIRS4.filter((d) => cells[ADJ[d]] === ENEMY_HALF && erasable(cells, who, d));
     if (wipe.length) return ERASE + pick(wipe);
   }
   if (fresh.length) return LAY + pick(fresh);
@@ -89,13 +101,24 @@ function paint(nums, cells, who, r, out, { solid = false, raid = false, guard = 
     const open = DIRS4.filter((d) => exposed(cells, d));
     if (open.length) return LAY + best(open, (d) => count(cells, AROUND[d], (c) => c === OWN_HALF), r);
   }
-  const moves = DIRS4.filter((d) => canMove(cells, who, d));
+  let moves = DIRS4.filter((d) => canMove(cells, who, d));
+  if (buddy && cells.some(theirs) && !cells.includes(NONE)) {
+    // At the front line, with no blank cells left to claim: do not walk out of sight of every
+    // team-mate now in sight.
+    const stays = moves.filter((d) => FRIENDS_AFTER[d].some((i) => who[i] === FRIEND));
+    if (stays.length) moves = stays;
+  }
   const towards = (test) => {
     const pull = (d) => count(cells, SIDE[d], test);
     return moves.some((d) => pull(d) > 0) ? MOVE + best(moves, pull, r) : -1;
   };
   let a = towards((c) => c === NONE);
   if (a >= 0) return a;
+  if (raid && sap) {
+    // Next to full enemy colour: wear down the cell that is protecting the most half cells.
+    const full = DIRS4.filter((d) => cells[ADJ[d]] === ENEMY);
+    if (full.length) return ERASE + best(full, (d) => count(cells, AROUND[d], (c) => c === ENEMY_HALF), r);
+  }
   if (raid) {
     a = towards((c) => c === ENEMY_HALF);
     if (a >= 0) return a;
@@ -109,16 +132,9 @@ function paint(nums, cells, who, r, out, { solid = false, raid = false, guard = 
   if (raid) {
     // Wear down full enemy colour: once a half cell has no full neighbour left it can be wiped.
     const full = DIRS4.filter((d) => cells[ADJ[d]] === ENEMY);
-    if (sap) {
-      // Pick the full cell that is protecting the most half cells, and keep at it.
-      if (full.length) return ERASE + best(full, (d) => count(cells, AROUND[d], (c) => c === ENEMY_HALF), r);
-      a = towards(theirs);
-      if (a >= 0) return a;
-    } else {
-      if (full.length && r % 2) return ERASE + pick(full);
-      a = towards(theirs);
-      if (a >= 0 && r % 4) return a;
-    }
+    if (full.length && r % 2) return ERASE + pick(full);
+    a = towards(theirs);
+    if (a >= 0 && (sap || r % 4)) return a;
   }
   if (!moves.length) return -1;
   if (beacon) {
@@ -136,6 +152,8 @@ export const raider = make({ raid: true });
 export const vandal = make({ solid: true, raid: true });
 export const warden = make({ raid: true, guard: true });
 export const herald = make({ raid: true, guard: true, beacon: true });
+export const pair = make({ raid: true, guard: true, sap: true, buddy: true });
+export const legion = make({ raid: true, guard: true, sap: true, buddy: true, beacon: true });
 export const sapper = make({ raid: true, guard: true, sap: true });
 
 export const BOTS = [
@@ -147,5 +165,7 @@ export const BOTS = [
   { id: 'vandal', name: 'Vandal', bot: vandal, blurb: 'Wipes out unprotected enemy colour like Raider, and finishes its own cells to full like Mason.' },
   { id: 'warden', name: 'Warden', bot: warden, blurb: 'Raider, plus it finishes just enough of its own cells that every half cell it leaves behind has a full neighbour and so cannot be wiped.' },
   { id: 'herald', name: 'Herald', bot: herald, blurb: 'Warden, plus a message to its team-mates: a robot that can see the other team writes a 5 under itself, and every other robot writes one less than the largest number beside it. A robot with nothing to do walks up the numbers, which lead to the front line.' },
-  { id: 'sapper', name: 'Sapper', bot: sapper, blurb: 'Warden, with a more determined attack on protected colour: it wears down the full cell that is protecting the most half cells, then wipes those.' },
+  { id: 'pair', name: 'Pair', bot: pair, blurb: 'Sapper, plus: once a team-mate is in sight, it will not walk out of sight of it. Robots that meet stay together and encourage each other.' },
+  { id: 'legion', name: 'Legion', bot: legion, blurb: 'Pair with Herald\'s floor numbers, so that robots with nothing to do find the front line, and each other.' },
+  { id: 'sapper', name: 'Sapper', bot: sapper, blurb: 'Warden, with a methodical attack on protected colour: whenever it stands next to a full enemy cell it wears down the one protecting the most half cells, then wipes those.' },
 ];

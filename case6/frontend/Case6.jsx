@@ -346,8 +346,11 @@ export default function Case6() {
             </li>
             <li>
               A half-coloured cell cannot be erased to blank while any of its four neighbours is the full colour of the
-              same team. So a lone half cell falls to a single erase, and full colour two cells thick cannot be opened from
-              outside.
+              same team. So a lone half cell falls to a single erase, and a half cell next to a full one is protected.
+            </li>
+            <li>
+              <strong>Encouragement.</strong> A robot with a team-mate anywhere in its 5×5 window may erase the other
+              team&apos;s half colour to blank even when it is protected.
             </li>
             <li>
               For free, every turn, a robot reads the numbers and colours in the 5×5 window centred on it, sees any
@@ -388,7 +391,7 @@ export default function Case6() {
             ))}
           </dl>
           <p className="text-gray-700 mt-4">
-            All of them are one routine with different switches. Only Herald writes numbers on the floor.
+            All of them are one routine with different switches. Only Herald and Legion write numbers on the floor.
           </p>
         </section>
 
@@ -397,21 +400,24 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading tournament results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              Warden beats each of the four simpler teams in at least 93 games of 100. Its one idea is to finish just
-              enough cells that every half cell has a full neighbour. Left to itself this produces a checkerboard of
-              full and half colour, which costs about three lays for two cells and cannot be wiped with single erases.
+              The teams now form a ladder, each rung adding one idea to the one below.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>Raider (wipe unprotected enemy colour) beats Painter in all 100 games.</li>
+              <li>Vandal (also finish your own cells) beats Raider 82 to 18.</li>
+              <li>Warden (finish only as many cells as protection needs) beats Vandal 95 to 5.</li>
+              <li>Sapper (attack protected colour methodically) beats Warden 75 to 24.</li>
+              <li>Pair (stay with a team-mate at the front, to use encouragement) beats Sapper 65 to 35 and Warden 85 to 15.</li>
+            </ul>
+            <p>
+              The floor numbers have not paid for themselves. Herald is level with Warden (48 to 52) and Legion is level
+              with Pair (47 to 53).
             </p>
             <p>
-              The four simpler teams still beat each other in a circle: Raider beats Painter (100 to 0), Painter beats
-              Mason (100 to 0), Mason beats Vandal (66 to 33) and Vandal beats Raider (74 to 26).
+              The steps get smaller towards the top: 100, 82, 95, 75, then 65 wins in 100. Mean scores between
+              neighbouring rungs at the top are close, 769 to 732 for Pair against Sapper.
             </p>
-            <p>
-              Two attempts to improve on Warden did not. Sapper attacks protected colour more methodically and scores
-              52 to 48 against Warden. Herald marks the way to the front line on the floor so that idle robots gather
-              there, and scores 43 to 57. Neither differs from an even match by more than chance would allow over 100
-              games. These games do not freeze: between two Wardens the score is still changing in the last turns, and
-              the lead changes hands about 24 times a game.
-            </p>
+          </div>
           </div>
         </section>
 

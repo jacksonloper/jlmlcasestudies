@@ -40,7 +40,8 @@ export const MOVE = 0; // MOVE + d  : step one cell in direction d (onto blank o
 export const LAY = 4; // LAY + d   : raise the neighbour in direction d one level of own colour: blank -> half, own half -> full
 export const ERASE = 8; // ERASE + d : wear the coloured neighbour in direction d down one level (either colour):
 //                         full -> half, half -> blank. A half cell cannot go to blank while it
-//                         touches a full cell of the same colour (N, E, S or W).
+//                         touches a full cell of the same colour (N, E, S or W), unless it is the
+//                         other team's colour and the robot has a team-mate in its 5x5 window.
 export const N_ACTIONS = 12;
 export const DIRS = ['N', 'E', 'S', 'W'];
 export const DX = [0, 1, 0, -1];
@@ -125,6 +126,15 @@ export function look(g, team, p) {
   }
 }
 
+// Is there a team-mate in the 5x5 window centred on cell p?
+function encouraged(g, team, p) {
+  const px = p % N;
+  const py = (p - px) / N;
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) if ((dx || dy) && g.at[wrap(py + dy) * N + wrap(px + dx)] === team) return true;
+  return false;
+}
+
 // Apply `action` for robot k of `team`. Returns true if it was legal (and so happened).
 export function apply(g, team, k, action) {
   if (!Number.isInteger(action) || action < 0 || action >= N_ACTIONS) return false;
@@ -156,8 +166,10 @@ export function apply(g, team, k, action) {
     g.cols[t] = c + 1; // full -> half
     return true;
   }
-  const full = fullOf(c);
-  for (let j = 0; j < 4; j++) if (g.cols[wrap(ty + DY[j]) * N + wrap(tx + DX[j])] === full) return false;
+  if (mine || !encouraged(g, team, p)) {
+    const full = fullOf(c);
+    for (let j = 0; j < 4; j++) if (g.cols[wrap(ty + DY[j]) * N + wrap(tx + DX[j])] === full) return false;
+  }
   g.cols[t] = NONE;
   return true;
 }
