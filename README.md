@@ -13,7 +13,7 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
 - `case2/` - Case Study 2: Distribution Sampling
   - `frontend/` - Case 2 specific frontend pages (Case2.jsx, Case2Solutions.jsx)
   - `scripts/` - Case 2 specific Python scripts (generate_reference.py, generate_groundtruth.py)
-- `case6/` - Case Study 6: Paint Wars (memoryless robots competing to colour a torus)
+- `case6/` - Case Study 6: Void Wars (robots with a 5×5 view walling off territory on a torus)
   - `frontend/` - `engine.js` (game rules), `bots.js` (the robots), `Case6.jsx` (interactive page)
   - `scripts/` - `tournament.mjs` (round robin), `train_evolved.mjs` (evolution-strategy training)
 - `dataset1/` - Shared dataset for case studies
@@ -164,9 +164,9 @@ python case2/scripts/generate_groundtruth.py
 ```
 This achieves Energy Score: ~0.5 (best possible with oracle access to true distribution).
 
-## Case Study 6: Paint Wars
+## Case Study 6: Void Wars
 
-Two robots, red and blue, take turns on a 20×20 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, blue or void. A robot's action (move N/S/E/W, paint a blank neighbour its own colour, erase a neighbour of either colour, or turn a blank neighbour into void, which takes two erases to undo; a half-erased void cannot be cleared while it touches full void, so a void wall two cells thick is permanent) is a deterministic function of the 5×5 window around it (numbers, colours and the other robot if present) and one random integer in 0..1024. Each turn it may also, for free, rewrite the numbers in the 3×3 block around it; that is its only memory. Robots cannot enter coloured or void cells, and illegal actions are cancelled. After 2000 turns, the robot with more cells in its colour wins.
+Two robots, red and blue, take turns on a 20×20 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, void or half-erased void. A robot can move N/S/E/W onto a blank cell, turn a blank neighbour into void, or erase a void neighbour by one step (void → half-erased → blank); a half-erased void cannot be cleared while it touches full void, so a void wall two cells thick is permanent. The action is a deterministic function of the 5×5 window around the robot (numbers, cell states and the other robot if present) and one random integer in 0..1024. Each turn the robot may also, for free, rewrite the numbers in the 3×3 block around it; that is its only memory. Illegal actions are cancelled. After 4000 turns, each non-void cell belongs to the robot with the shorter walking path to it (paths cannot cross void), and the robot with more cells wins.
 
 The engine and robots are plain JavaScript, shared by the browser page and the Node scripts (no Python or GPU needed):
 

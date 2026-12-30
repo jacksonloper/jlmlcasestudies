@@ -29,8 +29,8 @@ export default function Landing() {
     },
     {
       id: 'case6',
-      title: 'Case Study 6: Paint Wars',
-      description: 'Memoryless robots that see only a 5×5 window compete to colour a 20×20 torus',
+      title: 'Case Study 6: Void Wars',
+      description: 'Robots that see only a 5×5 window wall off territory on a 20×20 torus',
     },
   ];
 

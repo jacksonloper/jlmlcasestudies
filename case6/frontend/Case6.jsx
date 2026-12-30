@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Plot from '../../src/components/Plot';
-import { makeGame, step, N, TURNS, RED, BLUE, VOID, HALF, ACTION_NAMES } from './engine.js';
+import { makeGame, step, territory, N, TURNS, VOID, HALF, ACTION_NAMES } from './engine.js';
 import * as engine from './engine.js';
 import { BOTS } from './bots.js';
 
@@ -12,24 +12,21 @@ const BLUE_FILL = '#3b82f6';
 const SIDE_NAMES = ['Red', 'Blue'];
 const SIDE_TEXT = ['text-red-600', 'text-blue-600'];
 
-const SAMPLE_CODE = `// nums[25], cols[25]: the 5x5 window, row by row, north first. Index 12 is your own cell.
-// cols: 0 = blank, 1 = your colour, 2 = enemy colour, 3 = the other robot, 4 = void, 5 = half-erased void.
+const SAMPLE_CODE = `// nums[25], cells[25]: the 5x5 window, row by row, north first. Index 12 is your own cell.
+// cells: 0 = blank, 1 = the other robot, 2 = void, 3 = half-erased void.
 // r: a random integer 0..1024.
 // out[9]: the numbers in the 3x3 block around you (index 4 is your cell). Change them to write.
-// Neighbours are at N = 7, E = 13, S = 17, W = 11 in nums/cols and 1, 5, 7, 3 in out.
-// Return 0-3 to move N/E/S/W, 4-7 to paint, 8-11 to erase, 12-15 to lay void.
-const ADJ = [7, 13, 17, 11];
-const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === 0);
-const enemy = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === 2);
-const own = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === 1 || cols[ADJ[d]] >= 4);
-out[4] = Math.min(5, nums[12] + 1);                      // count visits to this cell
-if (enemy.length) return 8 + enemy[r % enemy.length];    // erase enemy paint
-if (blank.length > 1) return 4 + blank[r % blank.length]; // paint, but keep one exit
-if (blank.length === 1) return blank[0];                  // leave by the last exit
-return own.length ? 8 + own[r % own.length] : -1;         // boxed in: dig out
+// Neighbours are at N = 7, E = 13, S = 17, W = 11 in nums/cells and 1, 5, 7, 3 in out.
+// Return 0-3 to move N/E/S/W, 4-7 to lay void, 8-11 to erase void.
+// This one walks east, laying void to its north: one wall right round the torus.
+out[4] = 1;                                 // leave a trail
+if (cells[7] === 0) return 4;               // void the cell to the north
+if (cells[13] === 0) return 1;              // step east
+if (cells[13] >= 2) return 9;               // void in the way: erase it
+return -1;                                  // the other robot is in the way: wait
 `;
 
-function draw(canvas, g) {
+function draw(canvas, g, owner) {
   const ctx = canvas.getContext('2d');
   const scale = canvas.width / SIZE;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -41,12 +38,12 @@ function draw(canvas, g) {
     const x = (i % N) * CELL;
     const y = Math.floor(i / N) * CELL;
     const c = g.cols[i];
-    ctx.fillStyle = c === RED ? RED_FILL : c === BLUE ? BLUE_FILL : c === VOID ? '#1f2937' : c === HALF ? '#9ca3af' : '#ffffff';
+    ctx.fillStyle = c === VOID ? '#1f2937' : c === HALF ? '#9ca3af' : owner[i] === 1 ? '#fecaca' : owner[i] === 2 ? '#bfdbfe' : '#ffffff';
     ctx.fillRect(x, y, CELL, CELL);
     ctx.strokeStyle = '#e5e7eb';
     ctx.strokeRect(x + 0.5, y + 0.5, CELL, CELL);
     if (g.nums[i]) {
-      ctx.fillStyle = c ? 'rgba(255,255,255,0.9)' : '#6b7280';
+      ctx.fillStyle = c === VOID ? 'rgba(255,255,255,0.9)' : '#374151';
       ctx.fillText(g.nums[i], x + CELL / 2, y + CELL / 2 + 1);
     }
   }
@@ -72,11 +69,11 @@ function ScoreTrace({ history }) {
   // history: [[red, blue], ...] sampled every 10 turns
   const w = 520;
   const h = 90;
-  const top = Math.max(50, ...history.map((s) => Math.max(s[0], s[1])));
+  const top = 400;
   const line = (k) =>
     history.map((s, i) => `${((i * 10) / TURNS) * w},${h - (s[k] / top) * (h - 4) - 2}`).join(' ');
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px] border border-gray-200 rounded bg-white" role="img" aria-label="Cells held by each robot over the game">
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px] border border-gray-200 rounded bg-white" role="img" aria-label="Territory of each robot over the game">
       <polyline points={line(0)} fill="none" stroke={RED_FILL} strokeWidth="2" />
       <polyline points={line(1)} fill="none" stroke={BLUE_FILL} strokeWidth="2" />
       <text x="4" y="12" fontSize="10" fill="#6b7280">{top} cells</text>
@@ -86,8 +83,8 @@ function ScoreTrace({ history }) {
 
 function Arena({ bots }) {
   const canvasRef = useRef(null);
-  const [redId, setRedId] = useState('scribe');
-  const [blueId, setBlueId] = useState(bots.some((b) => b.id === 'evolved') ? 'evolved' : 'raider');
+  const [redId, setRedId] = useState('warden');
+  const [blueId, setBlueId] = useState(bots.some((b) => b.id === 'evolved') ? 'evolved' : 'jailer');
   const [seed, setSeed] = useState(1);
   const [speed, setSpeed] = useState(4);
   const [running, setRunning] = useState(false);
@@ -99,7 +96,7 @@ function Arena({ bots }) {
 
   const reset = useCallback(() => {
     gameRef.current = makeGame(seed);
-    historyRef.current = [[0, 0]];
+    historyRef.current = [territory(gameRef.current).score];
     setTick((t) => t + 1);
   }, [seed]);
 
@@ -112,7 +109,7 @@ function Arena({ bots }) {
       const g = gameRef.current;
       const pair = [find(redId), find(blueId)];
       for (let i = 0; i < n && step(g, pair); i++) {
-        if (g.turn % 10 === 0) historyRef.current.push([g.score[0], g.score[1]]);
+        if (g.turn % 10 === 0) historyRef.current.push(territory(g).score);
       }
       if (g.turn >= TURNS) setRunning(false);
       setTick((t) => t + 1);
@@ -127,8 +124,9 @@ function Arena({ bots }) {
   }, [running, speed, advance]);
 
   const g = gameRef.current;
+  const land = g ? territory(g) : null;
   useEffect(() => {
-    if (canvasRef.current && g) draw(canvasRef.current, g);
+    if (canvasRef.current && g) draw(canvasRef.current, g, land.owner);
   });
 
   if (!g) return null;
@@ -181,11 +179,11 @@ function Arena({ bots }) {
       />
       <div className="mt-2 text-sm text-gray-700 flex flex-wrap gap-x-6 gap-y-1">
         <span>Turn {g.turn} / {TURNS}</span>
-        <span className="text-red-600 font-medium" data-testid="red-score">Red {g.score[0]}</span>
-        <span className="text-blue-600 font-medium" data-testid="blue-score">Blue {g.score[1]}</span>
+        <span className="text-red-600 font-medium" data-testid="red-score">Red {land.score[0]}</span>
+        <span className="text-blue-600 font-medium" data-testid="blue-score">Blue {land.score[1]}</span>
         {done && (
           <span className="font-medium text-gray-900">
-            {g.score[0] === g.score[1] ? 'Draw' : `${g.score[0] > g.score[1] ? 'Red' : 'Blue'} wins`}
+            {land.score[0] === land.score[1] ? 'Draw' : `${land.score[0] > land.score[1] ? 'Red' : 'Blue'} wins`}
           </span>
         )}
       </div>
@@ -260,7 +258,7 @@ function Tournament({ data }) {
       </table>
       <p className="text-xs text-gray-500 mt-2">
         Each pair played {data.boards} random starting positions twice, swapping colours ({2 * data.boards} games of {data.turns} turns).
-        Top line: share of games the row robot won (draws count half). Bottom line: mean cells held at the end, row robot –
+        Top line: share of games the row robot won (draws count half). Bottom line: mean territory at the end, row robot –
         column robot. Overall excludes mirror matches.
       </p>
     </div>
@@ -275,15 +273,15 @@ function parseCsv(text) {
   return cols;
 }
 
-const TRACE_COLORS = { random: '#9ca3af', vandal: '#a855f7', plough: '#f59e0b', magpie: '#10b981', raider: '#ef4444', scribe: '#3b82f6', mason: '#111827', warden: '#ec4899', jammer: '#92400e' };
+const TRACE_COLORS = { random: '#9ca3af', sitter: '#a855f7', digger: '#f59e0b', jailer: '#ef4444', fencer: '#10b981', warden: '#3b82f6' };
 
 function Workshop({ onCompile, active }) {
   const [code, setCode] = useState(SAMPLE_CODE);
   const [message, setMessage] = useState(null);
   const compile = () => {
     try {
-      const fn = new Function('nums', 'cols', 'r', 'out', 'engine', code);
-      const bot = (nums, cols, r, out) => fn(nums, cols, r, out, engine);
+      const fn = new Function('nums', 'cells', 'r', 'out', 'engine', code);
+      const bot = (nums, cells, r, out) => fn(nums, cells, r, out, engine);
       bot(new Uint8Array(25), new Uint8Array(25), 0, new Uint8Array(9)); // smoke test
       onCompile(bot);
       setMessage({ ok: true, text: 'Compiled. "Custom" is now in the robot menus above.' });
@@ -333,37 +331,32 @@ export default function Case6() {
       <div className="max-w-4xl mx-auto px-6 py-16">
         <Link to="/" className="text-blue-600 hover:text-blue-800 text-sm">← Back to case studies</Link>
         <header className="mt-6 mb-10">
-          <h1 className="text-4xl font-light text-gray-900 mb-2">Case Study 6: Paint Wars</h1>
+          <h1 className="text-4xl font-light text-gray-900 mb-2">Case Study 6: Void Wars</h1>
           <p className="text-gray-600">
-            Two robots, one red and one blue, compete to colour a 20×20 torus. Each sees only the 5×5 patch around
-            it, and the only memory either has is the numbers it scribbles on the floor. Whoever holds more cells at the end wins.
+            Two robots share a 20×20 torus and can do only three things: walk, turn a blank cell into void, and
+            wear void back down. At the end, each cell belongs to whichever robot can walk to it sooner. Each robot
+            sees only the 5×5 patch around it, and its only memory is the numbers it scribbles on the floor.
           </p>
         </header>
 
         <section className="mb-12">
           <h2 className={h2}>Rules</h2>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
-            <li>The world is a 20×20 grid that wraps around at the edges. Every cell has a number from 0 to 5 (all 0 at the start) and is blank, red, blue or void. Everything starts blank.</li>
-            <li>Robots take turns, red first, for {TURNS} turns in total ({TURNS / 2} each).</li>
+            <li>The world is a 20×20 grid that wraps around at the edges. Every cell has a number from 0 to 5 and is blank, void or half-erased void. At the start every cell is blank and every number is 0.</li>
+            <li>Two robots, red and blue, take turns, red first, for {TURNS} turns in total ({TURNS / 2} each).</li>
             <li>
-              On its turn a robot picks one of 16 actions: <strong>move</strong> north, south, east or west;{' '}
-              <strong>paint</strong> a blank neighbouring cell its own colour; <strong>erase</strong> a neighbouring cell of
-              either colour back to blank; or turn a blank neighbouring cell into <strong>void</strong>.
-            </li>
-            <li>
-              Void belongs to nobody. It takes two erases to turn void back into blank (void, then half-erased void,
-              then blank), and there is no direct step between void and a colour.
+              On its turn a robot picks one of 12 actions: <strong>move</strong> north, south, east or west onto a blank
+              cell; turn a blank neighbouring cell into <strong>void</strong>; or <strong>erase</strong> a neighbouring void
+              by one step (void becomes half-erased void, half-erased void becomes blank).
             </li>
             <li>
               A half-erased void cannot be erased to blank while any of its four neighbours is full void. So a void wall
               two cells thick can never be opened from one side: the attacker can only reach the outer layer, and every
-              outer cell has a full void behind it. On a torus, two such walls that wrap right round seal off a strip
-              for good.
+              outer cell has a full void behind it.
             </li>
-            <li>Robots can move only onto blank cells: not onto paint (even their own), and not onto void. Paint is both score and wall.</li>
             <li>
-              For free, every turn, a robot reads the numbers and colours in the 5×5 window centred on it, sees the other
-              robot if it is inside that window, and may rewrite the numbers in the 3×3 block centred on it.
+              For free, every turn, a robot reads the numbers and cell states in the 5×5 window centred on it, sees the
+              other robot if it is inside that window, and may rewrite the numbers in the 3×3 block centred on it.
             </li>
             <li>
               What it does is a deterministic function of that window and one random integer from 0 to 1024. It has no
@@ -371,14 +364,18 @@ export default function Case6() {
               robot can read it and overwrite it.
             </li>
             <li>An illegal action is cancelled and the turn is lost. A robot can always tell from its window whether an action is legal.</li>
-            <li>The goal is to have as many cells as possible in your colour when the game ends.</li>
+            <li>
+              <strong>Scoring.</strong> When the game ends, remove every void and half-erased cell. Each remaining cell
+              belongs to the robot with the shorter walking path to it. The robot with more cells wins.
+            </li>
           </ul>
           <p className="text-sm text-gray-500 mt-4">
-            Details the rules above leave open, as implemented here: paint and erase act on one of the four neighbouring
-            cells; a robot cannot move onto, paint or void the cell the other robot is standing on; a half-erased void stays
-            half-erased until someone erases it again; numbers are written before
-            the action, even if the action turns out to be illegal; the robots start on two random cells. In the arena, a
-            number is drawn only where it is not 0, void is dark grey and half-erased void is light grey.
+            Details the rules above leave open, as implemented here: a cell that is equally far from both robots, or that
+            neither can reach, belongs to nobody; the other robot does not block a path; a robot cannot move onto or void
+            the cell the other robot is standing on; a half-erased void stays half-erased until someone erases it again;
+            numbers are written before the action, even if the action turns out to be illegal; the robots start on two
+            random cells. In the arena, void is dark grey, half-erased void is light grey, and blank cells are tinted with
+            the colour of the robot that would own them if the game ended now. A number is drawn only where it is not 0.
           </p>
         </section>
 
@@ -398,61 +395,26 @@ export default function Case6() {
             ))}
           </dl>
           <p className="text-gray-700 mt-4">
-            Magpie shows what having no memory costs. When it has walled itself in it tunnels out by erasing a cell,
-            stepping in and repainting behind. Just after erasing and just after stepping, it sees the same picture
-            rotated by half a turn, so a rule that ignores direction either dithers forever or never moves. Magpie&apos;s
-            fix is to tunnel only north or east. Scribe instead writes its heading on the floor, which lets it tunnel
-            in any direction.
+            With no walls at all the game is always an exact draw: on a torus, the cells nearer to one robot are a mirror
+            image of the cells nearer to the other. Territory is won only by building.
           </p>
         </section>
 
         <section className="mb-12">
           <h2 className={h2}>Tournament</h2>
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
-          <div className="text-gray-700 mt-4 space-y-3">
-            <p>
-              The Evolved robot beats every hand-written robot, and by wide margins: 276 cells to 48 against Magpie and
-              263 to 10 against Raider. Scribe resists best, losing 107 to 213 and taking 17% of the games.
-            </p>
-            <p>
-              Void is how it does it. Trained under an earlier version of the rules, where void could always be cleared
-              in two erases, the same kind of policy laid less than one void per game and beat Raider only 39 to 11. With
-              the rule that half-erased void is locked while it touches full void, it lays 50 to 70 voids per game. (Warden was also added to its training opponents in the same run, so the
-              rule change is not the only difference.) Its
-              opponents&apos; territory then shrinks as the game goes on: over 50 games Magpie held 137 cells on average
-              at turn 500 and 40 at the end. In the games inspected, the Evolved robot hems the other robot into a small
-              pocket walled with void and repaints everything outside it.
-            </p>
-            <p>
-              Building an enclosure by hand is much harder. Warden&apos;s plan works when nothing disturbs it, and it
-              wins when the other robot ends up sealed outside its strip. But it cannot tell which side the other robot
-              is on, its walls protect the enemy&apos;s paint on the far side just as well, and a robot that keeps
-              repainting a cell in its path stalls it for good. It wins 29% of its games against Magpie and 4% against
-              Evolved.
-            </p>
-            <p>
-              Memory now matters. &quot;Evolved, mute&quot; is the same robot with its writing switched off. It still
-              beats the hand-written robots, but the writing version beats it 59% to 41%, and against Scribe the mute
-              version takes 65% where the writing one takes 83%.
-            </p>
-            <p>
-              Among the hand-written robots the earlier pattern holds. Raider&apos;s erasing keeps Magpie, Scribe
-              and Jammer to under 60 cells, and Mason&apos;s simple void rule crushes Plough (360 to 16) but loses
-              narrowly to Magpie (187 to 190).
-            </p>
-          </div>
         </section>
 
         <section className="mb-12">
           <h2 className={h2}>Training the Evolved robot</h2>
           <p className="text-gray-700 mb-4">
-            The Evolved robot scores each of the 12 actions with a linear function of its window (colours, numbers and
-            the other robot), masks the illegal ones, and uses the random integer to sample from the softmax. The same
-            weights are reused for all four directions by rotating the window. A second linear head picks the number it
-            writes on its own cell. That is 3,010 weights in all. They start at zero (a uniformly random legal action,
-            always writing 0) and are trained with an evolution strategy: each generation, 80 perturbed copies each play 36
-            games (four against each of the nine hand-written robots), and the weights move towards the perturbations
-            that won by more.
+            The Evolved robot scores each of the 12 actions with a linear function of its window (cell states, numbers
+            and the other robot), masks the illegal ones, and uses the random integer to sample from the softmax. The
+            same weights are reused for all four directions by rotating the window. A second linear head picks the number
+            it writes on its own cell. That is 1,809 weights in all. They start at zero (a uniformly random legal action,
+            always writing 0) and are trained with an evolution strategy: each generation, 80 perturbed copies each play 24
+            games (four against each of the six hand-written robots), and the weights move towards the perturbations
+            that finished with more territory.
           </p>
           {training ? (
             <Plot
@@ -466,7 +428,7 @@ export default function Case6() {
               layout={{
                 title: { text: 'Evolved robot: mean winning margin over 50 held-out games per opponent', font: { size: 15 } },
                 xaxis: { title: { text: 'Generation' } },
-                yaxis: { title: { text: 'Own cells − enemy cells' }, zeroline: true, zerolinecolor: '#6b7280' },
+                yaxis: { title: { text: 'Own territory − enemy territory (cells)' }, zeroline: true, zerolinecolor: '#6b7280' },
                 margin: { t: 50, r: 20 },
                 legend: { orientation: 'h', y: -0.25 },
                 autosize: true,
@@ -478,19 +440,12 @@ export default function Case6() {
           ) : (
             <p className="text-gray-500">Loading training history…</p>
           )}
-          <p className="text-gray-700 mt-4">
-            Training ran for 500 generations (1.44 million games). The robot starts far behind most opponents (285 cells
-            behind Magpie) and is ahead of all but Scribe by generation 50. The margins against the robots that erase
-            keep growing for a long time: against Vandal from +81 at generation 50 to about +240 by generation 300,
-            and against Raider from +123 to about +260. Scribe stays the hardest opponent, at +76 at the end. The
-            curves are noisy because each point averages only 50 games per opponent.
-          </p>
         </section>
 
         <section className="mb-12">
           <h2 className={h2}>Write your own robot</h2>
           <p className="text-gray-700 mb-3">
-            Write the body of a JavaScript function of <code>nums</code>, <code>cols</code> and <code>r</code> that returns an
+            Write the body of a JavaScript function of <code>nums</code>, <code>cells</code>, <code>r</code> and <code>out</code> that returns an
             action number. It runs only in your browser. Compile it, then pick &quot;Custom&quot; in the arena.
           </p>
           <Workshop onCompile={(bot) => setCustom(() => bot)} active={!!custom} />
