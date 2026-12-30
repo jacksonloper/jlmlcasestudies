@@ -409,6 +409,38 @@ export default function Case6() {
         <section className="mb-12">
           <h2 className={h2}>Tournament</h2>
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
+          <div className="text-gray-700 mt-4 space-y-3">
+            <p>
+              The Evolved robot beats every hand-written robot, and by wide margins: 276 cells to 48 against Magpie and
+              263 to 10 against Raider. Scribe resists best, losing 107 to 213 and taking 17% of the games.
+            </p>
+            <p>
+              Void is how it does it. Trained under an earlier version of the rules, where void could always be cleared
+              in two erases, the same kind of policy laid less than one void per game and beat Raider only 39 to 11. With
+              the rule that half-erased void is locked while it touches full void, it lays 50 to 70 voids per game. (Warden was also added to its training opponents in the same run, so the
+              rule change is not the only difference.) Its
+              opponents&apos; territory then shrinks as the game goes on: over 50 games Magpie held 137 cells on average
+              at turn 500 and 40 at the end. In the games inspected, the Evolved robot hems the other robot into a small
+              pocket walled with void and repaints everything outside it.
+            </p>
+            <p>
+              Building an enclosure by hand is much harder. Warden&apos;s plan works when nothing disturbs it, and it
+              wins when the other robot ends up sealed outside its strip. But it cannot tell which side the other robot
+              is on, its walls protect the enemy&apos;s paint on the far side just as well, and a robot that keeps
+              repainting a cell in its path stalls it for good. It wins 29% of its games against Magpie and 4% against
+              Evolved.
+            </p>
+            <p>
+              Memory now matters. &quot;Evolved, mute&quot; is the same robot with its writing switched off. It still
+              beats the hand-written robots, but the writing version beats it 59% to 41%, and against Scribe the mute
+              version takes 65% where the writing one takes 83%.
+            </p>
+            <p>
+              Among the hand-written robots the earlier pattern holds. Raider&apos;s erasing keeps Magpie, Scribe
+              and Jammer to under 60 cells, and Mason&apos;s simple void rule crushes Plough (360 to 16) but loses
+              narrowly to Magpie (187 to 190).
+            </p>
+          </div>
         </section>
 
         <section className="mb-12">
@@ -446,6 +478,13 @@ export default function Case6() {
           ) : (
             <p className="text-gray-500">Loading training history…</p>
           )}
+          <p className="text-gray-700 mt-4">
+            Training ran for 500 generations (1.44 million games). The robot starts far behind most opponents (285 cells
+            behind Magpie) and is ahead of all but Scribe by generation 50. The margins against the robots that erase
+            keep growing for a long time: against Vandal from +81 at generation 50 to about +240 by generation 300,
+            and against Raider from +123 to about +260. Scribe stays the hardest opponent, at +76 at the end. The
+            curves are noisy because each point averages only 50 games per opponent.
+          </p>
         </section>
 
         <section className="mb-12">
