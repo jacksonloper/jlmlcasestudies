@@ -7,6 +7,7 @@
 //   out[9]    : the numbers of the 3x3 block around the robot (index 4 is its own cell). Whatever
 //               the robot leaves here is written to the board for free. This is the only memory,
 //               and the only way team-mates can leave each other messages.
+import { LEARNED_WEIGHTS } from './learnedWeights.js';
 import { V, ADJ, OUT_SELF, MOVE, LAY, ERASE, NONE, OWN, OWN_HALF, ENEMY, ENEMY_HALF, FRIEND, FOE } from './engine.js';
 
 const DIRS4 = [0, 1, 2, 3];
@@ -156,6 +157,64 @@ export const pair = make({ raid: true, guard: true, sap: true, buddy: true });
 export const legion = make({ raid: true, guard: true, sap: true, buddy: true, beacon: true });
 export const sapper = make({ raid: true, guard: true, sap: true });
 
+// --- Learned: a linear policy trained by evolution strategy (case6/scripts/train_learned.mjs). --
+// For each direction the window is turned so that direction points north, and three scores are
+// read off it: move, lay, erase. A score is a sum of one weight per cell for the cell's colour and
+// one for who is standing on it. Illegal actions are struck out and the action is drawn from the
+// softmax of the rest, using the random integer. It neither reads nor writes the floor numbers.
+export const N_WEIGHTS = 3 * (25 * 8 + 1);
+// TURN[d][i]: the view index that sits at index i once the window is turned so that d is north.
+const TURN = DIRS4.map((d) => {
+  const map = new Uint8Array(25);
+  for (let y = -2; y <= 2; y++)
+    for (let x = -2; x <= 2; x++) {
+      let [sx, sy] = [x, y];
+      for (let k = 0; k < d; k++) [sx, sy] = [-sy, sx]; // turn a quarter clockwise, d times
+      map[V(x, y)] = V(sx, sy);
+    }
+  return map;
+});
+export function makeLinearBot(w) {
+  const score = new Float64Array(12);
+  return (nums, cells, who, r) => {
+    let top = -Infinity;
+    for (let d = 0; d < 4; d++) {
+      const t = ADJ[d];
+      const c = cells[t];
+      const legal = [
+        !theirs(c) && who[t] === 0,
+        (c === NONE || c === OWN_HALF) && who[t] !== FOE,
+        c !== NONE && erasable(cells, who, d),
+      ];
+      const turn = TURN[d];
+      for (let h = 0; h < 3; h++) {
+        const a = h * 4 + d;
+        if (!legal[h]) {
+          score[a] = -Infinity;
+          continue;
+        }
+        const base = h * 201;
+        let sum = w[base + 200];
+        for (let i = 0; i < 25; i++) {
+          const j = turn[i];
+          sum += w[base + i * 8 + cells[j]] + w[base + i * 8 + 5 + who[j]];
+        }
+        score[a] = sum;
+        if (sum > top) top = sum;
+      }
+    }
+    if (top === -Infinity) return -1;
+    let total = 0;
+    for (let a = 0; a < 12; a++) total += score[a] = Math.exp(score[a] - top);
+    let u = ((r + 0.5) / 1025) * total;
+    for (let a = 0; a < 12; a++) {
+      u -= score[a];
+      if (u <= 0) return a;
+    }
+    return -1;
+  };
+}
+
 export const BOTS = [
   { id: 'sitter', name: 'Sitter', bot: sitter, blurb: 'Never does anything.' },
   { id: 'random', name: 'Random', bot: randomBot, blurb: 'Picks one of the 12 actions uniformly at random.' },
@@ -168,4 +227,5 @@ export const BOTS = [
   { id: 'pair', name: 'Pair', bot: pair, blurb: 'Sapper, plus: once a team-mate is in sight, it will not walk out of sight of it. Robots that meet stay together and encourage each other.' },
   { id: 'legion', name: 'Legion', bot: legion, blurb: 'Pair with Herald\'s floor numbers, so that robots with nothing to do find the front line, and each other.' },
   { id: 'sapper', name: 'Sapper', bot: sapper, blurb: 'Warden, with a methodical attack on protected colour: whenever it stands next to a full enemy cell it wears down the one protecting the most half cells, then wipes those.' },
+  { id: 'learned', name: 'Learned', bot: makeLinearBot(LEARNED_WEIGHTS), blurb: 'A linear policy with 603 weights, trained by evolution strategy against Painter, Raider, Vandal, Warden, Sapper and Pair. It sees colours and robots but neither reads nor writes the floor numbers.' },
 ];

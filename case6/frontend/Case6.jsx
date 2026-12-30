@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Plot from '../../src/components/Plot';
 import { makeGame, step, tally, N, TURNS, TEAM, RED, RED_HALF, BLUE, BLUE_HALF, ACTION_NAMES } from './engine.js';
 import * as engine from './engine.js';
 import { BOTS } from './bots.js';
@@ -265,6 +266,17 @@ function Tournament({ data }) {
   );
 }
 
+function parseCsv(text) {
+  const [head, ...lines] = text.trim().split('\n');
+  const names = head.split(',');
+  const cols = Object.fromEntries(names.map((n) => [n, []]));
+  for (const line of lines) line.split(',').forEach((v, i) => cols[names[i]].push(Number(v)));
+  return cols;
+}
+
+// Opponents the Learned robot was trained against, weakest first, with the colours of their traces.
+const TRACE_COLORS = { painter: '#9ca3af', raider: '#f59e0b', vandal: '#a855f7', warden: '#10b981', sapper: '#3b82f6', pair: '#ef4444' };
+
 function Workshop({ onCompile, active }) {
   const [code, setCode] = useState(SAMPLE_CODE);
   const [message, setMessage] = useState(null);
@@ -302,10 +314,12 @@ function Workshop({ onCompile, active }) {
 export default function Case6() {
   const [tournament, setTournament] = useState(null);
   const [custom, setCustom] = useState(null);
+  const [training, setTraining] = useState(null);
 
   useEffect(() => {
     const base = `${import.meta.env.BASE_URL}case6/data/`;
     fetch(`${base}tournament.json`).then((r) => r.json()).then(setTournament).catch(() => {});
+    fetch(`${base}learned_training.csv`).then((r) => r.text()).then((t) => setTraining(parseCsv(t))).catch(() => {});
   }, []);
 
   const bots = useMemo(
@@ -381,7 +395,7 @@ export default function Case6() {
 
         <section className="mb-12">
           <h2 className={h2}>The robots</h2>
-          <p className="text-gray-700 mb-4">All hand-written. Nothing on this page was trained.</p>
+          <p className="text-gray-700 mb-4">All hand-written except the last.</p>
           <dl className="space-y-3">
             {BOTS.map((b) => (
               <div key={b.id}>
@@ -391,7 +405,7 @@ export default function Case6() {
             ))}
           </dl>
           <p className="text-gray-700 mt-4">
-            All of them are one routine with different switches. Only Herald and Legion write numbers on the floor.
+            The hand-written ones are one routine with different switches. Only Herald and Legion write numbers on the floor.
           </p>
         </section>
 
@@ -418,6 +432,36 @@ export default function Case6() {
               neighbouring rungs at the top are close, 769 to 732 for Pair against Sapper.
             </p>
           </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>The learned robot</h2>
+          {/*LEARNED_TEXT_1*/}
+          {training ? (
+            <Plot
+              data={Object.keys(TRACE_COLORS).map((id) => ({
+                x: training.generation,
+                y: training[id],
+                mode: 'lines',
+                name: `vs ${BOTS.find((b) => b.id === id).name}`,
+                line: { color: TRACE_COLORS[id], width: 2 },
+              }))}
+              layout={{
+                title: { text: 'Learned robot: mean margin over 20 held-out games per opponent', font: { size: 15 } },
+                xaxis: { title: { text: 'Generation' } },
+                yaxis: { title: { text: 'Own cells − their cells' }, zeroline: true, zerolinecolor: '#6b7280' },
+                margin: { t: 50, r: 20 },
+                legend: { orientation: 'h', y: -0.25 },
+                autosize: true,
+              }}
+              useResizeHandler
+              style={{ width: '100%', height: '420px' }}
+              config={{ displayModeBar: false }}
+            />
+          ) : (
+            <p className="text-gray-500">Loading training history…</p>
+          )}
+          {/*LEARNED_TEXT_2*/}
         </section>
 
         <section className="mb-12">
