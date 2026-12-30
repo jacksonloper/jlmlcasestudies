@@ -1,17 +1,19 @@
 // Train the Learned robot: a linear policy, by evolution strategy, against the hand-written teams.
-//   node case6/scripts/train_learned.mjs [generations] [seed]
+//   node case6/scripts/train_learned.mjs [generations] [seed] [--speak] [--workers n] [--weights file.json] [--csv file.csv]
+// --speak trains the version that reads the floor numbers and writes one on its own cell.
 // Each generation tries 40 pairs of opposite random changes to the weights. A candidate plays
 // every opponent on one random layout, once as red and once as blue; its fitness is the mean
 // margin in cells. Every 10 generations the current weights are scored on 10 held-out layouts
 // (both colours) against every opponent, and the weights and history are saved.
-// Writes case6/frontend/learnedWeights.js and case6/data/learned_training.csv.
+// Writes case6/frontend/learnedWeights.js and case6/data/learned_training.csv, or, when --weights
+// and --csv are given, a JSON file of weights and a CSV there instead.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { play, mulberry32, CELLS } from '../frontend/engine.js';
-import { BOTS, makeLinearBot, N_WEIGHTS } from '../frontend/bots.js';
+import { BOTS, makeLinearBot, N_WEIGHTS as N_MUTE, N_WEIGHTS_SPEAK } from '../frontend/bots.js';
 
 const OPPONENTS = ['painter', 'raider', 'vandal', 'warden', 'sapper', 'pair'].map((id) => BOTS.find((b) => b.id === id));
 
@@ -32,8 +34,20 @@ function margins(w, seeds) {
 if (!isMainThread) {
   parentPort.on('message', ({ id, w, seeds }) => parentPort.postMessage({ id, m: margins(w, seeds) }));
 } else {
-  const generations = Number(process.argv[2] || 200);
-  const rng = mulberry32(Number(process.argv[3] || 0));
+  const args = process.argv.slice(2);
+  const flag = (name, takesValue = true) => {
+    const i = args.indexOf(name);
+    if (i < 0) return undefined;
+    return takesValue ? args.splice(i, 2)[1] : (args.splice(i, 1), true);
+  };
+  const speak = flag('--speak', false);
+  const nWorkers = Number(flag('--workers') || availableParallelism());
+  const weightsFile = flag('--weights');
+  const csvFile = flag('--csv');
+  const generations = Number(args[0] || 200);
+  const seed = Number(args[1] || 0);
+  const N_WEIGHTS = speak ? N_WEIGHTS_SPEAK : N_MUTE;
+  const rng = mulberry32(seed);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
   const PAIRS = 40;
   const SIGMA = 0.1;
@@ -41,7 +55,7 @@ if (!isMainThread) {
   const EVAL_SEEDS = Array.from({ length: 10 }, (_, k) => 500000 + k);
   const here = dirname(fileURLToPath(import.meta.url));
 
-  const workers = Array.from({ length: Math.max(1, availableParallelism()) }, () => new Worker(fileURLToPath(import.meta.url), { workerData }));
+  const workers = Array.from({ length: Math.max(1, nWorkers) }, () => new Worker(fileURLToPath(import.meta.url), { workerData }));
   const waiting = new Map();
   let next = 0;
   workers.forEach((wk) => wk.on('message', ({ id, m }) => waiting.get(id)(m)));
@@ -56,16 +70,22 @@ if (!isMainThread) {
   const m1 = new Float64Array(N_WEIGHTS);
   const m2 = new Float64Array(N_WEIGHTS);
   const rows = [['generation', 'fitness', ...OPPONENTS.map((o) => o.id)].join(',')];
-  const save = () => {
-    writeFileSync(join(here, '..', 'frontend', 'learnedWeights.js'), `// Written by case6/scripts/train_learned.mjs. Do not edit.\nexport const LEARNED_WEIGHTS = [${Array.from(theta, (v) => +v.toFixed(4)).join(',')}];\n`);
-    mkdirSync(join(here, '..', 'data'), { recursive: true });
-    writeFileSync(join(here, '..', 'data', 'learned_training.csv'), rows.join('\n') + '\n');
-  };
   const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  let done = 0;
+  const save = () => {
+    const weights = Array.from(theta, (v) => +v.toFixed(4));
+    if (weightsFile) writeFileSync(weightsFile, JSON.stringify({ speak: !!speak, seed, generations: done, weights }) + '\n');
+    else writeFileSync(join(here, '..', 'frontend', 'learnedWeights.js'), `// Written by case6/scripts/train_learned.mjs. Do not edit.\nexport const LEARNED_WEIGHTS = [${weights.join(',')}];\n`);
+    mkdirSync(join(here, '..', 'data'), { recursive: true });
+    writeFileSync(csvFile || join(here, '..', 'data', 'learned_training.csv'), rows.join('\n') + '\n');
+  };
 
   for (let gen = 0; gen <= generations; gen++) {
+    done = gen;
     if (gen % 10 === 0) {
-      const m = await run(theta, EVAL_SEEDS);
+      // One job per layout, so the check is spread over the workers; then average.
+      const per = await Promise.all(EVAL_SEEDS.map((seed) => run(theta, [seed])));
+      const m = OPPONENTS.map((o, i) => mean(per.map((row) => row[i])));
       rows.push([gen, mean(m).toFixed(1), ...m.map((v) => v.toFixed(1))].join(','));
       console.log(`gen ${gen}  mean margin ${mean(m).toFixed(1)} of ${CELLS}  ` + OPPONENTS.map((o, i) => `${o.id} ${m[i].toFixed(0)}`).join('  '));
       save();

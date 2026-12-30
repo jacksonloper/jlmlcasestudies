@@ -8,6 +8,7 @@
 //               the robot leaves here is written to the board for free. This is the only memory,
 //               and the only way team-mates can leave each other messages.
 import { LEARNED_WEIGHTS } from './learnedWeights.js';
+import { SCRIBE_WEIGHTS } from './scribeWeights.js';
 import { V, ADJ, OUT_SELF, MOVE, LAY, ERASE, NONE, OWN, OWN_HALF, ENEMY, ENEMY_HALF, FRIEND, FOE } from './engine.js';
 
 const DIRS4 = [0, 1, 2, 3];
@@ -163,6 +164,14 @@ export const sapper = make({ raid: true, guard: true, sap: true });
 // one for who is standing on it. Illegal actions are struck out and the action is drawn from the
 // softmax of the rest, using the random integer. It neither reads nor writes the floor numbers.
 export const N_WEIGHTS = 3 * (25 * 8 + 1);
+// The speaking version sees the floor numbers too (six more weights per cell, one for each number),
+// and has six more scores, one for each number it could write. Each of those is the sum of the same
+// kind of score over the four turns of the window, so that what it writes does not depend on which
+// way the window is facing. It writes the number with the highest score on its own cell, and
+// leaves the other eight cells of its block alone.
+const SPEAK_CELL = 14; // weights per cell: 5 colours, 3 kinds of occupant, 6 numbers
+const SPEAK_HEAD = 25 * SPEAK_CELL + 1;
+export const N_WEIGHTS_SPEAK = 9 * SPEAK_HEAD; // 3 action scores, 6 write scores
 // TURN[d][i]: the view index that sits at index i once the window is turned so that d is north.
 const TURN = DIRS4.map((d) => {
   const map = new Uint8Array(25);
@@ -174,9 +183,42 @@ const TURN = DIRS4.map((d) => {
     }
   return map;
 });
-export function makeLinearBot(w) {
+// `deaf` (speaking weights only): the robot is shown 0 for every number and writes nothing, which
+// measures how much of its play depends on the numbers.
+export function makeLinearBot(w, { deaf = false } = {}) {
+  const speak = w.length === N_WEIGHTS_SPEAK;
+  if (!speak && w.length !== N_WEIGHTS) throw new Error(`expected ${N_WEIGHTS} or ${N_WEIGHTS_SPEAK} weights, got ${w.length}`);
+  const per = speak ? SPEAK_CELL : 8;
+  const head = 25 * per + 1;
   const score = new Float64Array(12);
-  return (nums, cells, who, r) => {
+  // The write scores, with the four turns already added up: say[v * head + cell * per + feature].
+  let say = null;
+  if (speak && !deaf) {
+    say = new Float64Array(6 * head);
+    for (let v = 0; v < 6; v++) {
+      const from = (3 + v) * head;
+      say[v * head + 25 * per] = 4 * w[from + 25 * per];
+      for (let d = 0; d < 4; d++)
+        for (let i = 0; i < 25; i++) for (let f = 0; f < per; f++) say[v * head + TURN[d][i] * per + f] += w[from + i * per + f];
+    }
+  }
+  const zeros = new Uint8Array(25);
+  return (nums, cells, who, r, out) => {
+    const seen = deaf ? zeros : nums;
+    if (say) {
+      let bestV = 0;
+      let bestS = -Infinity;
+      for (let v = 0; v < 6; v++) {
+        const base = v * head;
+        let sum = say[base + 25 * per];
+        for (let i = 0; i < 25; i++) sum += say[base + i * per + cells[i]] + say[base + i * per + 5 + who[i]] + say[base + i * per + 8 + nums[i]];
+        if (sum > bestS) {
+          bestS = sum;
+          bestV = v;
+        }
+      }
+      out[OUT_SELF] = bestV;
+    }
     let top = -Infinity;
     for (let d = 0; d < 4; d++) {
       const t = ADJ[d];
@@ -193,11 +235,12 @@ export function makeLinearBot(w) {
           score[a] = -Infinity;
           continue;
         }
-        const base = h * 201;
-        let sum = w[base + 200];
+        const base = h * head;
+        let sum = w[base + 25 * per];
         for (let i = 0; i < 25; i++) {
           const j = turn[i];
-          sum += w[base + i * 8 + cells[j]] + w[base + i * 8 + 5 + who[j]];
+          sum += w[base + i * per + cells[j]] + w[base + i * per + 5 + who[j]];
+          if (speak) sum += w[base + i * per + 8 + seen[j]];
         }
         score[a] = sum;
         if (sum > top) top = sum;
@@ -228,4 +271,5 @@ export const BOTS = [
   { id: 'legion', name: 'Legion', bot: legion, blurb: 'Pair with Herald\'s floor numbers, so that robots with nothing to do find the front line, and each other.' },
   { id: 'sapper', name: 'Sapper', bot: sapper, blurb: 'Warden, with a methodical attack on protected colour: whenever it stands next to a full enemy cell it wears down the one protecting the most half cells, then wipes those.' },
   { id: 'learned', name: 'Learned', bot: makeLinearBot(LEARNED_WEIGHTS), blurb: 'A linear policy with 603 weights, trained by evolution strategy against Painter, Raider, Vandal, Warden, Sapper and Pair. It sees colours and robots but neither reads nor writes the floor numbers.' },
+  { id: 'scribe', name: 'Scribe', bot: makeLinearBot(SCRIBE_WEIGHTS), blurb: 'The same kind of linear policy as Learned, trained the same way for 600 generations, but it also sees the floor numbers and writes one on its own cell (3,159 weights). It learned to mark every cell it stands on and to prefer stepping onto cells that are not yet marked.' },
 ];

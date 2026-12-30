@@ -39,16 +39,33 @@ cores) wins 100–0 against every hand-written team, about 1,246–305 against P
 read or write numbers. It wins the late game, not the opening: it erases about twice as often
 as Pair, moves less, and keeps a team-mate in sight far more (59% of turns vs 22%).
 
+## Speaking learner (floor numbers), done
+
+Six runs on Modal, 600 generations, from zero, same trainer and opponents: mute and speaking,
+seeds 0, 1, 2 (`data/runs/`). Mute seed 0 reproduces the committed 300-generation history
+exactly. Speaking = number inputs on every score plus six write scores for the robot's own
+cell (3,159 weights). `scripts/compare_learned.mjs` plays them on 50 fresh layouts
+(`data/speaker_comparison.json`). Scribe in the arena is speaking seed 0.
+
+- All three speakers learned the same thing: always write one fixed number on the cell they
+  stand on, and prefer stepping onto unmarked cells (52% of steps onto marked cells when 70%
+  of the open neighbours are marked). A "been here" trail, not a message about the enemy.
+- They depend on it: shown zeros and not writing, they lose 298 of 300 to themselves.
+- It does not make them better. Against Pair: 1,300–230 speaking, 1,272–259 mute. Head to
+  head over 900 games the speakers won 279 and lost 620. Seed matters a lot (mute seed 1
+  loses to two speakers and to the original Learned; mute seeds 0 and 2 beat everything).
+- The 300-generation Learned is level with the 600-generation mute policies (151 of 300), so
+  more training against the ladder is not buying strength against other learners.
+
 ## Open questions, in the order I would take them
 
-1. Is Learned actually strong, or only good against my six teams? Self-play: train a new
-   policy against the current one (and the ladder) and see whether it wins, and by how much.
-2. Do numbers help a learner? Add number inputs and a write head to the linear policy, train
-   the same way, play speaking vs mute. No rule change needed.
-3. If not, try sparser robots (same board, 4–6 a side). My guess is numbers are useless now
-   because the front line is always in sight and team-mates are easy to find; sparsity removes
-   both. Compare mute and speaking learners at each density.
-4. Unanswered by the user: none outstanding.
+1. Is any of these actually strong, or only good against my six teams? None has trained
+   against a learned policy. Self-play (or a league of the seven learned policies) is the
+   obvious next step, for mute and speaking alike; only then is "do numbers help" settled.
+2. Sparser robots (same board, 4–6 a side). A trail of visited cells should be worth more
+   when team-mates rarely see each other. Compare mute and speaking at each density.
+3. A richer write: only the robot's own cell is written now. Writing a neighbour would let a
+   robot mark a cell without standing on it.
 
 ## Things I learned the hard way
 
@@ -66,7 +83,7 @@ as Pair, moves less, and keeps a team-mate in sight far more (59% of turns vs 22
 
 ## Practical
 
-- Tournament: `node case6/scripts/tournament.mjs 50` (≈5 min with 12 robots). Rerun after
+- Tournament: `node case6/scripts/tournament.mjs 50` (≈8 min with 13 robots). Rerun after
   any change to rules, robots or weights; the page's findings text quotes its numbers by hand.
 - Training: `node case6/scripts/train_learned.mjs 300`. It overwrites `learnedWeights.js`
   and the CSV every 10 generations, so the working tree is dirty while it runs.
@@ -76,12 +93,19 @@ as Pair, moves less, and keeps a team-mate in sight far more (59% of turns vs 22
 - Browser tests: the repo's pinned Playwright has no browser here. Use a temporary config
   with `launchOptions.executablePath: '/opt/pw-browsers/chromium'`, run
   `npx playwright test tests/case6.spec.js -c <that config> --trace off`, then delete it.
-- Modal works from a cloud session (checked with a hello-world run), with three catches:
-  the key is in `MODAL_COMMAND` (repo `CLAUDE.md` says `MODAL_TOKEN_COMMAND`); its value is
-  wrapped in double quotes, so strip them before running it; and the client cannot get
-  through the session proxy until `pip install 'modal[api-proxy-support]'` (without it the
-  only error is "Could not connect to the Modal server"). Run the command without echoing
-  it and keep it out of the transcript; the user asked to be told if it ever leaks. Modal
-  has not been needed yet: the trainer is plain JavaScript on CPU, so using Modal means
-  wrapping or porting it.
+- Modal works from a cloud session, with three catches: the key is in `MODAL_COMMAND` (repo
+  `CLAUDE.md` says `MODAL_TOKEN_COMMAND`); its value is wrapped in double quotes, so strip
+  them before running it; and the client cannot get through the session proxy until
+  `pip install 'modal[api-proxy-support]'` (without it the only error is "Could not connect
+  to the Modal server"). Run the command without echoing it and keep it out of the
+  transcript; the user asked to be told if it ever leaks.
+- Modal training: `modal run case6/scripts/modal_train_learned.py --generations 600 --seeds 0,1,2`.
+  It runs the Node trainer as is, one 40-CPU container per run, all runs at once. Measured
+  with a fixed workload (Learned v Pair games per second): this container, 4 threads, 90;
+  Modal cpu=4 276, cpu=16 1,110, cpu=32 2,516, cpu=64 2,181. A Modal CPU is a physical core,
+  so use two worker threads per CPU; past 32 CPUs one container stops scaling, so add
+  containers instead. Modal offers no choice of CPU model and a GPU would not help: the
+  game is branchy integer code. 100 generations take 55 s there against about 12 min here.
+- `modal app logs <app-id> --timestamps` shows progress; piping `modal run` through grep
+  buffers everything until the end.
 - Repo rule: never show results that did not come from a real run.

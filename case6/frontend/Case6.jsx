@@ -405,7 +405,7 @@ export default function Case6() {
             ))}
           </dl>
           <p className="text-gray-700 mt-4">
-            The hand-written ones are one routine with different switches. Only Herald and Legion write numbers on the floor.
+            The hand-written ones are one routine with different switches; of those, only Herald and Legion write numbers on the floor. Scribe, a learned robot, writes them too.
           </p>
         </section>
 
@@ -414,7 +414,7 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading tournament results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              The Learned robot beats every hand-written team in all 100 games; see below. The hand-written teams
+              The Learned and Scribe robots beat every hand-written team in all 100 games; see below. The hand-written teams
               form a ladder, each rung adding one idea to the one below.
             </p>
             <ul className="list-disc pl-6 space-y-1">
@@ -486,6 +486,42 @@ export default function Case6() {
               Over the last 10,000 turns of three such games it erased about twice as often as Pair (4,609 erases to
               2,272), moved less (6,030 moves to 8,901), and had a team-mate in sight on 59% of its turns against
               Pair&apos;s 22%.
+            </p>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>A learner that uses the numbers</h2>
+          <div className="text-gray-700 space-y-3">
+            <p>
+              The Scribe robot is the same kind of policy with the floor numbers added. Each of its scores also adds
+              one weight per cell for the number on that cell, and six further scores, one per number, decide what it
+              writes on its own cell: it writes the number with the highest score. That is 3,159 weights. To compare
+              like with like, six policies were trained from all-zero weights in exactly the same way for 600
+              generations: three that see and write numbers and three that do not, with three different random seeds.
+              Scribe is the first of the three that use numbers.
+            </p>
+            <p>
+              All three learned the same habit. A robot writes one fixed number (2 in two runs, 5 in the third) on
+              every cell it stands on, whatever the cell&apos;s colour, so the team leaves a trail of where it has
+              been: about 1,350 of the 1,600 cells carry the mark at the end of a game against Pair. When a robot
+              moves, it steps onto a marked cell about half the time, although about 70% of the cells open to it are
+              marked. It prefers ground nobody on its team has stood on.
+            </p>
+            <p>
+              The numbers matter to these robots. Shown 0 everywhere and stopped from writing, the same three
+              policies lose to their own unaltered selves in 298 of 300 games, and their mean score against Pair
+              falls from 1,300 cells to 986. That measures how much they lean on the marks, not what the marks are
+              worth: they were never trained to play without them.
+            </p>
+            <p>
+              What the marks are worth is the comparison with the three policies trained without them, and there the
+              numbers have not paid. Against Pair the two kinds are close: 1,300 cells to 230 with numbers, 1,272 to
+              259 without, every game won either way. Against each other, over 900 games (each of the three against
+              each of the other three, 100 games a pairing), the policies with numbers won 279 and lost 620, 701 cells
+              to 824 on average. None of them was trained against another learned policy, and the result depends a
+              good deal on the seed: one of the three mute policies lost to two of the three that use numbers. In the
+              tournament above, Scribe loses to the original Learned robot 33 to 67.
             </p>
           </div>
         </section>
