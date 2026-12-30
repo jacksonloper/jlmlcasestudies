@@ -1,10 +1,12 @@
 // Case Study 6: Paint Wars — the robots.
-// A robot is a pure function (nums, cols, r) => action where
+// A robot is a pure function (nums, cols, r, out) => action where
 //   nums[25] : the numbers 0..5 in the 5x5 window (row by row, north first; index 12 is the robot's cell)
-//   cols[25] : the colours in the window: 0 = blank, 1 = own colour, 2 = enemy colour
+//   cols[25] : the window's colours: 0 = blank, 1 = own colour, 2 = enemy colour,
+//              3 = the (blank) cell the other robot is standing on, 4 = void, 5 = half-erased void
 //   r        : one random integer in 0..1024
-// Robots have no memory and cannot see each other: the board is their only memory.
-import { V, ADJ, MOVE, PAINT, ERASE, NONE, OWN, ENEMY, RAND_MAX } from './engine.js';
+//   out[9]   : the numbers of the 3x3 block around the robot (index 4 is its own cell). Whatever
+//              the robot leaves here is written to the board for free. This is its only memory.
+import { V, ADJ, OUT_ADJ, OUT_SELF, MOVE, PAINT, ERASE, FILL, NONE, OWN, ENEMY, FOE, VOID, RAND_MAX } from './engine.js';
 import EVOLVED_WEIGHTS from './evolvedWeights.js';
 
 // View indices of the cells on each side of the robot (the two rows/columns facing direction d).
@@ -24,6 +26,9 @@ const BEYOND = [
   [V(0, 2), V(-1, 1), V(1, 1)],
   [V(-2, 0), V(-1, -1), V(-1, 1)],
 ];
+
+// Cells a boxed-in robot can dig through: its own paint, or void (which takes two erases).
+const soft = (c) => c === OWN || c >= VOID;
 
 const count = (cols, cells, colour) => {
   let n = 0;
@@ -47,7 +52,7 @@ function best(dirs, score, r) {
 
 // --- Random: a uniformly random action, most of which are illegal. -----------------------
 export function randomBot(nums, cols, r) {
-  return r % 12;
+  return r % 16;
 }
 
 // --- Magpie: paint everything next to you, but always keep one way out. ------------------
@@ -71,7 +76,12 @@ function magpieCore(cols, r) {
   // Otherwise tunnel through own paint, north or east only, towards whichever side shows more
   // cells that are not yet ours. Together with the dead-end rule this makes a straight tunnel:
   // erase ahead, step in, repaint behind.
-  return ERASE + best([0, 1], (d) => SIDE[d].length - count(cols, SIDE[d], OWN), r);
+  const walls = [0, 1].filter((d) => soft(cols[ADJ[d]]));
+  if (!walls.length) {
+    const rest = [2, 3].filter((d) => soft(cols[ADJ[d]]));
+    return rest.length ? ERASE + rest[0] : -1;
+  }
+  return ERASE + best(walls, (d) => SIDE[d].length - count(cols, SIDE[d], OWN), r);
 }
 export function magpie(nums, cols, r) {
   return magpieCore(cols, r);
@@ -94,26 +104,37 @@ export function vandal(nums, cols, r) {
   const enemy = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === ENEMY);
   if (enemy.length) return ERASE + enemy[r % enemy.length];
   const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE);
-  if (!blank.length) return ERASE + (r % 4);
+  if (!blank.length) {
+    const own = [0, 1, 2, 3].filter((d) => soft(cols[ADJ[d]]));
+    return own.length ? ERASE + own[r % own.length] : -1;
+  }
   // Mostly head for enemy paint; one move in eight is random so it does not get stuck.
   if (r % 8 === 0) return MOVE + blank[(r >> 3) % blank.length];
   return MOVE + best(blank, (d) => count(cols, SIDE[d], ENEMY), r >> 3);
 }
 
 // --- Plough: drive east painting the cells to the north and south. -----------------------
-// It uses the numbers as a convention: cells numbered 0 are never painted, so they stay
-// open as doors between its lanes.
-export function plough(nums, cols, r) {
+// It needs doors between its lanes, and uses the numbers to remember where they are: before
+// painting a cell it flips a coin (one in eight) and, if it comes up "door", writes a 5 there
+// instead. A cell marked 5 is never painted.
+const DOOR = 5;
+export function plough(nums, cols, r, out) {
   const [n, e, s, w] = ADJ;
   // Own paint to the east or west means it is standing in a door: go through without painting.
   if (cols[e] === OWN || cols[w] === OWN) {
     if (cols[s] === NONE) return MOVE + 2;
     if (cols[n] === NONE) return MOVE + 0;
   }
-  if (cols[n] === NONE && nums[n] !== 0) return PAINT + 0;
-  if (cols[s] === NONE && nums[s] !== 0) return PAINT + 2;
+  if (cols[n] === NONE && nums[n] !== DOOR) {
+    if (r % 8 !== 0) return PAINT + 0;
+    out[OUT_ADJ[0]] = DOOR;
+  }
+  if (cols[s] === NONE && nums[s] !== DOOR) {
+    if ((r >> 3) % 8 !== 0) return PAINT + 2;
+    out[OUT_ADJ[2]] = DOOR;
+  }
   // Nothing to paint here. One time in four, change lane if there is a door.
-  if (r % 4 === 0) {
+  if ((r >> 6) % 4 === 0) {
     if (cols[s] === NONE) return MOVE + 2;
     if (cols[n] === NONE) return MOVE + 0;
   }
@@ -122,16 +143,81 @@ export function plough(nums, cols, r) {
   if (cols[s] === NONE) return MOVE + 2;
   if (cols[n] === NONE) return MOVE + 0;
   if (cols[w] === NONE) return MOVE + 3;
-  return ERASE + 1;
+  return soft(cols[e]) ? ERASE + 1 : -1;
+}
+
+// --- Scribe: Magpie with a compass. -------------------------------------------------------
+// Magpie can only tunnel north or east, because it cannot remember which way it was going.
+// Scribe writes its heading (1..4 = N, E, S, W) on its own cell and on the cell it is about to
+// open, so it can tunnel in any direction and keep going straight.
+export function scribe(nums, cols, r, out) {
+  const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE);
+  if (blank.length >= 2) {
+    out[OUT_SELF] = 0;
+    return magpieCore(cols, r);
+  }
+  if (blank.length === 1) {
+    const d = blank[0];
+    if (count(cols, BEYOND[d], NONE) > 0) {
+      out[OUT_SELF] = 0;
+      return MOVE + d;
+    }
+    // A dead end marked with a heading that points into it is the tunnel it just opened: step in.
+    // Any other dead end gets filled.
+    return nums[ADJ[d]] === d + 1 ? MOVE + d : PAINT + d;
+  }
+  const enemy = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === ENEMY);
+  if (enemy.length) return ERASE + enemy[r % enemy.length];
+  const walls = [0, 1, 2, 3].filter((d) => soft(cols[ADJ[d]]));
+  if (!walls.length) return -1;
+  // Head for cells that are not ours if any are in sight; otherwise keep the heading written
+  // underfoot; otherwise pick a new one at random.
+  const pull = (d) => SIDE[d].length - count(cols, SIDE[d], OWN);
+  let d = best(walls, pull, r);
+  const kept = nums[V(0, 0)] - 1;
+  if (pull(d) === 0 && walls.includes(kept)) d = kept;
+  out[OUT_SELF] = d + 1;
+  out[OUT_ADJ[d]] = d + 1;
+  return ERASE + d;
+}
+
+// --- Mason: Magpie that walls the other robot in with void. -------------------------------
+// Void costs one turn to lay and two to clear. Whenever the other robot is close enough that
+// a blank cell touches both robots, Mason turns that cell into void.
+const TOUCHES = [0, 1, 2, 3].map((d) => {
+  // view indices of the cells adjacent to the neighbour in direction d (other than the robot's own)
+  const dx = [0, 1, 0, -1][d];
+  const dy = [-1, 0, 1, 0][d];
+  return [[0, -1], [1, 0], [0, 1], [-1, 0]]
+    .map(([ex, ey]) => [dx + ex, dy + ey])
+    .filter(([x, y]) => x !== 0 || y !== 0)
+    .map(([x, y]) => V(x, y));
+});
+export function mason(nums, cols, r) {
+  const shared = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE && TOUCHES[d].some((i) => cols[i] === FOE));
+  if (shared.length) return FILL + shared[r % shared.length];
+  return magpieCore(cols, r);
+}
+
+// --- Jammer: Magpie that also scribbles 5 over every number it can reach. -----------------
+// It does not use the numbers itself; the point is to wreck the notes of robots that do.
+export function jammer(nums, cols, r, out) {
+  out.fill(5);
+  return magpieCore(cols, r);
 }
 
 // --- Evolved: a linear softmax policy whose weights were found by an evolution strategy. --
-// For each action type (move / paint / erase) and direction, the view is rotated so that
-// direction points north, and the logit is
-//     bias[type] + sum over the 25 cells of  A[type][cell][colour] + B[type][cell][colour] * number / 5.
-// Actions the view shows to be illegal are masked out, and the random integer picks from
-// the softmax. 3 * (1 + 25 * 3 * 2) = 453 weights in all.
-export const N_WEIGHTS = 3 * (1 + 150);
+// Each cell of the window is in one of 6 states (blank / own / enemy / other robot / void /
+// half-erased void). For each action type (move / paint / erase / void) and direction, the view is rotated so that direction
+// points north, and the logit is
+//     bias[type] + sum over the 25 cells of  A[type][cell][state] + B[type][cell][state] * number / 5.
+// Actions the view shows to be illegal are masked out, and the random integer picks from the
+// softmax. A second, unrotated head of the same form scores the six numbers 0..5, and the
+// highest-scoring one is written on the robot's own cell.
+const STATES = 6;
+const TYPES = 4; // move, paint, erase, void
+const HEAD = 1 + 25 * STATES * 2; // weights per head
+export const N_WEIGHTS = (TYPES + 6) * HEAD;
 // ROT[d][k]: the view index that sits at canonical position k once direction d is rotated to north.
 const ROT = [0, 1, 2, 3].map((d) => {
   const out = new Uint8Array(25);
@@ -145,17 +231,34 @@ const ROT = [0, 1, 2, 3].map((d) => {
   return out;
 });
 
-export function makeLinearBot(w) {
-  const logits = new Float64Array(12);
-  return (nums, cols, r) => {
+export function makeLinearBot(w, { writes = true } = {}) {
+  const logits = new Float64Array(16);
+  return (nums, cols, r, out) => {
+    if (writes) {
+      let top = -Infinity;
+      let value = 0;
+      for (let v = 0; v < 6; v++) {
+        const base = (TYPES + v) * HEAD;
+        let z = w[base];
+        for (let k = 0; k < 25; k++) {
+          const j = base + 1 + (k * STATES + cols[k]) * 2;
+          z += w[j] + w[j + 1] * nums[k] * 0.2;
+        }
+        if (z > top) {
+          top = z;
+          value = v;
+        }
+      }
+      out[OUT_SELF] = value;
+    }
     let max = -Infinity;
-    for (let t = 0; t < 3; t++) {
-      const base = t * 151;
+    for (let t = 0; t < TYPES; t++) {
+      const base = t * HEAD;
       for (let d = 0; d < 4; d++) {
         const a = t * 4 + d;
         const target = cols[ADJ[d]];
-        // move and paint need a blank target; erase needs a coloured one
-        if (t === 2 ? target === NONE : target !== NONE) {
+        // move, paint and void need a blank target; erase needs a coloured or void one
+        if (t === 2 ? target === NONE || target === FOE : target !== NONE) {
           logits[a] = -Infinity;
           continue;
         }
@@ -163,39 +266,49 @@ export function makeLinearBot(w) {
         let z = w[base];
         for (let k = 0; k < 25; k++) {
           const i = rot[k];
-          const j = base + 1 + (k * 3 + cols[i]) * 2;
+          const j = base + 1 + (k * STATES + cols[i]) * 2;
           z += w[j] + w[j + 1] * nums[i] * 0.2;
         }
         logits[a] = z;
         if (z > max) max = z;
       }
     }
+    if (max === -Infinity) return -1; // hemmed in by the other robot with nothing to erase
     let total = 0;
-    for (let a = 0; a < 12; a++) {
+    for (let a = 0; a < 16; a++) {
       logits[a] = Math.exp(logits[a] - max);
       total += logits[a];
     }
     let u = ((r + 0.5) / (RAND_MAX + 1)) * total;
-    for (let a = 0; a < 12; a++) {
+    for (let a = 0; a < 16; a++) {
       u -= logits[a];
       if (u <= 0) return a;
     }
-    return 11;
+    return 15;
   };
 }
 
 export const BOTS = [
-  { id: 'random', name: 'Random', bot: randomBot, blurb: 'Picks one of the 12 actions uniformly at random. Most of them are illegal and get cancelled.' },
-  { id: 'vandal', name: 'Vandal', bot: vandal, blurb: 'Never paints. Walks towards enemy paint and erases it.' },
-  { id: 'plough', name: 'Plough', bot: plough, blurb: 'Drives east painting the cells to its north and south. Cells numbered 0 are left blank as doors between lanes.' },
-  { id: 'magpie', name: 'Magpie', bot: magpie, blurb: 'Paints every blank neighbour but one, leaves through the last, and digs its way out when boxed in.' },
-  { id: 'raider', name: 'Raider', bot: raider, blurb: 'Magpie, except that any enemy paint in view comes first: walk to it and erase it.' },
+  { id: 'random', name: 'Random', bot: randomBot, blurb: 'Picks one of the 16 actions uniformly at random. Most of them are illegal and get cancelled. Writes nothing.' },
+  { id: 'vandal', name: 'Vandal', bot: vandal, blurb: 'Never paints. Walks towards enemy paint and erases it. Writes nothing.' },
+  { id: 'plough', name: 'Plough', bot: plough, blurb: 'Drives east painting the cells to its north and south. One cell in eight it marks with a 5 instead, and leaves blank as a door between lanes.' },
+  { id: 'magpie', name: 'Magpie', bot: magpie, blurb: 'Paints every blank neighbour but one, leaves through the last, and digs its way out when boxed in. Ignores the numbers.' },
+  { id: 'raider', name: 'Raider', bot: raider, blurb: 'Magpie, except that any enemy paint in view comes first: walk to it and erase it. Ignores the numbers.' },
+  { id: 'scribe', name: 'Scribe', bot: scribe, blurb: 'Magpie with a compass: it writes its heading on the board so it can tunnel straight in any direction.' },
+  { id: 'mason', name: 'Mason', bot: mason, blurb: 'Magpie that lays void on any blank cell touching both robots, to wall the other one in. Ignores the numbers.' },
+  { id: 'jammer', name: 'Jammer', bot: jammer, blurb: 'Magpie that also overwrites every number within reach with a 5, to spoil other robots\' notes.' },
 ];
 if (EVOLVED_WEIGHTS) {
   BOTS.push({
     id: 'evolved',
     name: 'Evolved',
     bot: makeLinearBot(EVOLVED_WEIGHTS),
-    blurb: 'A 453-weight linear softmax policy trained by an evolution strategy against the hand-written robots.',
+    blurb: 'A linear softmax policy trained by an evolution strategy against the hand-written robots. It reads the numbers and writes one on its own cell each turn.',
+  });
+  BOTS.push({
+    id: 'evolved_mute',
+    name: 'Evolved (no writing)',
+    bot: makeLinearBot(EVOLVED_WEIGHTS, { writes: false }),
+    blurb: 'The same weights with the writing switched off, to show how much the Evolved robot relies on its own notes.',
   });
 }

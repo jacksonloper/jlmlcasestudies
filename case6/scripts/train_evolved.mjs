@@ -1,4 +1,4 @@
-// Train the "Evolved" robot: a 453-weight linear softmax policy (see makeLinearBot in
+// Train the "Evolved" robot: a linear softmax policy with a number-writing head (see makeLinearBot in
 // case6/frontend/bots.js), optimised with an OpenAI-style evolution strategy
 // (antithetic Gaussian perturbations, rank-shaped fitness, Adam).
 //
@@ -25,7 +25,7 @@ const LR = 0.03;
 const EVAL_EVERY = 10;
 const EVAL_BOARDS = 25; // fixed held-out boards (seeds 500000+), x2 sides
 
-const OPPONENTS = BOTS.filter((b) => b.id !== 'evolved');
+const OPPONENTS = BOTS.filter((b) => !b.id.startsWith('evolved'));
 const rng = mulberry32(SEED);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
 const path = (rel) => fileURLToPath(new URL(rel, import.meta.url));
