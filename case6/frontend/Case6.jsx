@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { makeGame, step, territory, N, TURNS, TEAM, RED, RED_HALF, BLUE, BLUE_HALF, ACTION_NAMES } from './engine.js';
+import { makeGame, step, tally, N, TURNS, TEAM, RED, RED_HALF, BLUE, BLUE_HALF, ACTION_NAMES } from './engine.js';
 import * as engine from './engine.js';
 import { BOTS } from './bots.js';
 
@@ -28,7 +28,7 @@ if (cells[13] >= 3) return 9;                      // their colour in the way: e
 return r % 4;                                      // a robot is in the way: step somewhere else
 `;
 
-function draw(canvas, g, owner) {
+function draw(canvas, g) {
   const ctx = canvas.getContext('2d');
   const scale = canvas.width / SIZE;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -40,7 +40,7 @@ function draw(canvas, g, owner) {
     const x = (i % N) * CELL;
     const y = Math.floor(i / N) * CELL;
     const c = g.cols[i];
-    ctx.fillStyle = CELL_FILL[c] || (owner[i] === 1 ? '#fee2e2' : owner[i] === 2 ? '#dbeafe' : '#ffffff');
+    ctx.fillStyle = CELL_FILL[c] || '#ffffff';
     ctx.fillRect(x, y, CELL, CELL);
     ctx.strokeStyle = '#e5e7eb';
     ctx.strokeRect(x + 0.5, y + 0.5, CELL, CELL);
@@ -73,7 +73,7 @@ function ScoreTrace({ history }) {
   const line = (k) =>
     history.map((s, i) => `${((i * 8) / TURNS) * w},${h - (s[k] / top) * (h - 4) - 2}`).join(' ');
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px] border border-gray-200 rounded bg-white" role="img" aria-label="Territory of each team over the game">
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px] border border-gray-200 rounded bg-white" role="img" aria-label="Coloured cells of each team over the game">
       <polyline points={line(0)} fill="none" stroke={RED_FILL} strokeWidth="2" />
       <polyline points={line(1)} fill="none" stroke={BLUE_FILL} strokeWidth="2" />
       <text x="4" y="12" fontSize="10" fill="#6b7280">{top} cells</text>
@@ -96,7 +96,7 @@ function Arena({ bots }) {
 
   const reset = useCallback(() => {
     gameRef.current = makeGame(seed);
-    historyRef.current = [territory(gameRef.current).score];
+    historyRef.current = [tally(gameRef.current)];
     setTick((t) => t + 1);
   }, [seed]);
 
@@ -109,7 +109,7 @@ function Arena({ bots }) {
       const g = gameRef.current;
       const pair = [find(redId), find(blueId)];
       for (let i = 0; i < n && step(g, pair); i++) {
-        if (g.turn % 8 === 0) historyRef.current.push(territory(g).score);
+        if (g.turn % 8 === 0) historyRef.current.push(tally(g));
       }
       if (g.turn >= TURNS) setRunning(false);
       setTick((t) => t + 1);
@@ -124,9 +124,9 @@ function Arena({ bots }) {
   }, [running, speed, advance]);
 
   const g = gameRef.current;
-  const land = g ? territory(g) : null;
+  const land = g ? { score: tally(g) } : null;
   useEffect(() => {
-    if (canvasRef.current && g) draw(canvasRef.current, g, land.owner);
+    if (canvasRef.current && g) draw(canvasRef.current, g);
   });
 
   if (!g) return null;
@@ -258,7 +258,7 @@ function Tournament({ data }) {
       </table>
       <p className="text-xs text-gray-500 mt-2">
         Each pair played {2 * data.seeds} games of {data.turns} turns: {data.seeds} random seeds, each with the row team as red and
-        again as blue. Top line: share of games the row team won (draws count half). Bottom line: mean territory at the
+        again as blue. Top line: share of games the row team won (draws count half). Bottom line: mean coloured cells at the
         end, row team – column team. Overall excludes mirror matches.
       </p>
     </div>
@@ -322,7 +322,8 @@ export default function Case6() {
           <h1 className="text-4xl font-light text-gray-900 mb-2">Case Study 6: Colour Wars</h1>
           <p className="text-gray-600">
             Two teams of four robots share a 20×20 torus. A robot can walk, lay its team&apos;s colour, and wear colour
-            away. Its own colour is open ground to its team and a wall to the other. Each robot sees only the 5×5 patch
+            away. Its own colour is open ground to its team and a wall to the other, and the team with more colour on
+            the board at the end wins. Each robot sees only the 5×5 patch
             around it and does not know where it is; the only memory, and the only way to talk to a team-mate, is the
             numbers the robots write on the floor.
           </p>
@@ -339,13 +340,14 @@ export default function Case6() {
             <li>One robot acts per turn, the teams alternating, red first, for {TURNS} turns in total ({TURNS / (2 * TEAM)} per robot). All four robots of a team run the same program.</li>
             <li>
               On its turn a robot picks one of 12 actions: <strong>move</strong> north, south, east or west onto a cell
-              that is blank or its own team&apos;s colour; <strong>lay</strong> its colour on a neighbouring cell that is
-              blank or its own half colour; or <strong>erase</strong> a neighbouring coloured cell by one step (full
-              becomes half, half becomes blank).
+              that is blank or its own team&apos;s colour; <strong>lay</strong> its colour on a neighbouring cell, which raises it one
+              step (blank becomes half colour, its own half colour becomes full); or <strong>erase</strong> a
+              neighbouring coloured cell of either team by one step (full becomes half, half becomes blank).
             </li>
             <li>
               A half-coloured cell cannot be erased to blank while any of its four neighbours is the full colour of the
-              same team. So colour two cells thick cannot be opened from outside.
+              same team. So a lone half cell falls to a single erase, and full colour two cells thick cannot be opened from
+              outside.
             </li>
             <li>
               For free, every turn, a robot reads the numbers and colours in the 5×5 window centred on it, sees any
@@ -357,17 +359,15 @@ export default function Case6() {
             </li>
             <li>An illegal action is cancelled and the turn is lost.</li>
             <li>
-              <strong>Scoring.</strong> When the game ends, each cell belongs to the team whose nearest robot has the
-              shorter walk to it, walking only where that team can walk. The team with more cells wins.
+              <strong>Scoring.</strong> When the game ends, a team scores one point for every cell carrying its colour.
+              Half colour counts the same as full. The team with more wins.
             </li>
           </ul>
           <p className="text-sm text-gray-500 mt-4">
-            Details the rules above leave open, as implemented here: a cell equally far from both teams, or that neither
-            can reach, belongs to nobody; robots do not block paths when scoring; two robots cannot share a cell; a robot
+            Details the rules above leave open, as implemented here: two robots cannot share a cell; a robot
             cannot colour a cell one of the other team&apos;s robots is standing on; a robot may erase its own team&apos;s
             colour; half colour blocks the other team just as full colour does; numbers are written before the action,
-            even if the action turns out to be illegal. In the arena, full colour is strong, half colour is pale, and
-            blank cells are faintly tinted with the colour of the team that would own them if the game ended now.
+            even if the action turns out to be illegal. In the arena, full colour is strong and half colour is pale.
           </p>
         </section>
 
@@ -391,7 +391,7 @@ export default function Case6() {
             Fence and Squeeze are the two that coordinate. Each robot builds five cells of wall and the four stretches
             join into a ring round the torus. A robot knows its stretch is finished when it sees the start of its
             team-mate&apos;s, and if the team-mate never got there it carries on and builds that stretch too. Distances
-            are counted by writing numbers on the floor.
+            are counted by writing numbers on the floor. The other teams use no numbers at all.
           </p>
         </section>
 
@@ -400,20 +400,20 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading tournament results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              The three serious teams beat each other in a circle. Fence beats Painter (122 games to 78). Painter beats
-              Squeeze (166 to 34). Squeeze beats Fence (200 to 0).
+              The two teams that coordinate come first and second. Squeeze has a winning record against every other
+              team: 182 games to 17 against Painter, 161 to 39 against Fence, 130 to 70 against Raider. Fence beats
+              Painter 142 to 57 and is level with Raider (102 to 98). The walls are only 40 cells; their
+              job is to keep the other team out of ground that can then be painted without interference.
             </p>
             <p>
-              Fence beats Painter because a wall claims ground faster than paint does: 40 cells of wall secure 11
-              columns, and the robots then go and paint in what is left. Squeeze asks for 15 columns and its second wall
-              takes too long; Painter&apos;s colour is usually across the line before the wall arrives, the plan is
-              abandoned, and what is left is a painting race that Squeeze starts late. Squeeze beats Fence because its
-              first wall goes up across the path Fence walks to build its second.
+              The four teams with no plan beat each other in a circle. Raider beats Painter (199 to 1) by wiping out
+              its unfinished half cells. Painter beats Mason (199 to 1) because finishing every cell is slow and Painter
+              reaches the blank cells first. Mason beats Vandal (125 to 68), and Vandal beats Raider (121 to 78).
             </p>
             <p>
-              The margins are small: the winners above average between 212 and 228 cells of 400. Raider loses to
-              Painter 195 games of 200, because colour two cells thick cannot be erased and Painter lays solid blocks.
-              Sitter ends with about 5 cells against anything that paints: its robots are simply painted in.
+              How to read that circle: half colour is fast to lay and easy to wipe; full colour is slow to lay and hard
+              to wipe. Against a team that does not erase, speed wins. Against a team that does, unfinished colour is
+              lost.
             </p>
           </div>
         </section>

@@ -28,6 +28,7 @@ const SIDE = DIRS4.map((d) => {
 const mine = (c) => c === OWN || c === OWN_HALF;
 const theirs = (c) => c === ENEMY || c === ENEMY_HALF;
 const canMove = (cells, who, d) => !theirs(cells[ADJ[d]]) && who[ADJ[d]] === 0;
+// Laying raises a cell one level: blank -> half -> full. A wall builder keeps laying until it is full.
 const canLay = (cells, who, d) => (cells[ADJ[d]] === NONE || cells[ADJ[d]] === OWN_HALF) && who[ADJ[d]] !== FOE;
 // Can the neighbour in direction d be erased? A half cell cannot while it touches a full cell of its colour.
 const erasable = (cells, d) => {
@@ -61,37 +62,55 @@ export function randomBot(nums, cells, who, r) {
   return r % 12;
 }
 
-// --- Painter: colour every blank cell in reach, then walk towards more blank cells. -------
-// No plan and no messages. Own colour does not block a team-mate, so the four never get in
-// each other's way.
-function paint(cells, who, r) {
-  const lay = DIRS4.filter((d) => canLay(cells, who, d));
-  if (lay.length) return LAY + lay[r % lay.length];
+// --- Painting, shared by every robot below. -----------------------------------------------
+// A blank cell takes two lays to become full colour. Half colour scores the same as full, but a
+// half cell with no full neighbour of its colour can be wiped out with a single erase.
+//   solid: finish every cell in reach to full before moving on (slower, but hard to undo).
+//   raid:  wipe out the other team's unprotected half cells and repaint them.
+const blankish = (c) => c === NONE;
+function paint(cells, who, r, { solid = false, raid = false } = {}) {
+  const pick = (list) => list[r % list.length];
+  const fresh = DIRS4.filter((d) => cells[ADJ[d]] === NONE && who[ADJ[d]] !== FOE);
+  const harden = DIRS4.filter((d) => cells[ADJ[d]] === OWN_HALF);
+  const wipe = raid ? DIRS4.filter((d) => cells[ADJ[d]] === ENEMY_HALF && erasable(cells, d)) : [];
+  if (wipe.length) return ERASE + pick(wipe);
+  if (fresh.length) return LAY + pick(fresh);
+  if (solid && harden.length) return LAY + pick(harden);
   const moves = DIRS4.filter((d) => canMove(cells, who, d));
+  const towards = (test) => {
+    const pull = (d) => count(cells, SIDE[d], test);
+    return moves.some((d) => pull(d) > 0) ? MOVE + best(moves, pull, r) : -1;
+  };
+  let a = towards(blankish);
+  if (a >= 0) return a;
+  if (raid) {
+    a = towards((c) => c === ENEMY_HALF);
+    if (a >= 0) return a;
+  }
+  // No blank cells in sight: finish our own half cells.
+  if (harden.length) return LAY + pick(harden);
+  a = towards((c) => c === OWN_HALF);
+  if (a >= 0) return a;
+  if (raid) {
+    // Wear down full enemy colour: once a half cell has no full neighbour left it can be wiped.
+    const full = DIRS4.filter((d) => cells[ADJ[d]] === ENEMY);
+    if (full.length && r % 2) return ERASE + pick(full);
+    a = towards(theirs);
+    if (a >= 0 && r % 4) return a;
+  }
   if (!moves.length) return -1;
-  const pull = (d) => count(cells, SIDE[d], (c) => c === NONE || c === OWN_HALF);
-  if (moves.some((d) => pull(d) > 0)) return MOVE + best(moves, pull, r);
-  // Nothing left to paint in sight: drift east, with the odd random turn.
+  // Nothing to do in sight: drift east, with the odd random turn.
   if (r % 8 !== 0 && moves.includes(1)) return MOVE + 1;
   return MOVE + moves[(r >> 3) % moves.length];
 }
-export function painter(nums, cells, who, r) {
-  return paint(cells, who, r);
-}
-
-// --- Raider: erase the other team's colour wherever it is found; otherwise paint. ---------
-export function raider(nums, cells, who, r) {
-  // Finish half-erased cells first (they turn blank), then start on full ones.
-  const finish = DIRS4.filter((d) => cells[ADJ[d]] === ENEMY_HALF && erasable(cells, d));
-  if (finish.length) return ERASE + finish[r % finish.length];
-  const full = DIRS4.filter((d) => cells[ADJ[d]] === ENEMY);
-  if (full.length) return ERASE + full[r % full.length];
-  const moves = DIRS4.filter((d) => canMove(cells, who, d));
-  const pull = (d) => count(cells, SIDE[d], (c) => c === ENEMY);
-  const towards = moves.filter((d) => pull(d) > 0);
-  if (towards.length) return MOVE + best(towards, pull, r);
-  return paint(cells, who, r);
-}
+// --- Painter: half-colour every blank cell first; go back and finish them when none are left. --
+export const painter = (nums, cells, who, r) => paint(cells, who, r);
+// --- Mason: like Painter, but finishes every cell to full before moving on. ---------------
+export const mason = (nums, cells, who, r) => paint(cells, who, r, { solid: true });
+// --- Raider: like Painter, but wipes out and repaints the other team's unprotected colour. -
+export const raider = (nums, cells, who, r) => paint(cells, who, r, { raid: true });
+// --- Vandal: Raider's attack with Mason's care. --------------------------------------------
+export const vandal = (nums, cells, who, r) => paint(cells, who, r, { solid: true, raid: true });
 
 // --- Wall building, shared by Fence and Squeeze. ------------------------------------------
 // The four robots start in one column, five rows apart. If each lays the cell on one side of
@@ -131,14 +150,14 @@ const untouched = (nums, cells) => nums.every((v) => v === 0) && cells.every((c)
 // `west` columns west of that, then paint outside them. The plan is carried by the numbers:
 // 1..4 count steps, and a robot standing on a 5 has finished with the plan (or given it up
 // because the other team got in the way) and just paints.
-function fencer(east, west) {
+function fencer(east, west, style) {
   const repE = east > 8 ? 3 : 2;
   const repW = west > 8 ? 3 : 2;
   return (nums, cells, who, r, out) => {
     const t = nums[ME];
     const [, e, , w] = ADJ;
     const freestyle = () => {
-      const a = paint(cells, who, r);
+      const a = paint(cells, who, r, style);
       out[OUT_SELF] = 5;
       if (a >= 0 && a < LAY) out[OUT_ADJ[a]] = 5;
       return a;
@@ -190,15 +209,17 @@ function fencer(east, west) {
   };
 }
 // Fence: walls midway between the teams (5 columns from each), enclosing 11 columns of 20.
-export const fence = fencer(4, 8);
+export const fence = fencer(4, 8, { raid: true });
 // Squeeze: walls 3 columns from the other team's start, enclosing 15 columns of 20.
-export const squeeze = fencer(6, 12);
+export const squeeze = fencer(6, 12, { raid: true });
 
 export const BOTS = [
   { id: 'sitter', name: 'Sitter', bot: sitter, blurb: 'Never does anything.' },
   { id: 'random', name: 'Random', bot: randomBot, blurb: 'Picks one of the 12 actions uniformly at random.' },
-  { id: 'painter', name: 'Painter', bot: painter, blurb: 'Colours every blank cell in reach and walks towards more. No plan, no messages.' },
-  { id: 'raider', name: 'Raider', bot: raider, blurb: 'Erases the other team\'s colour wherever it finds it, and paints when there is none in sight.' },
-  { id: 'fence', name: 'Fence', bot: fence, blurb: 'Builds two walls right round the torus, midway between the teams on either side, which encloses 11 columns of the 20. Then it steps through and paints on the far side. If the other team gets in the way of the plan, it gives up and paints.' },
-  { id: 'squeeze', name: 'Squeeze', bot: squeeze, blurb: 'The same plan as Fence with the walls pushed out to three columns from where the other team starts, to enclose 15 columns of the 20.' },
+  { id: 'painter', name: 'Painter', bot: painter, blurb: 'Half-colours every blank cell in reach and walks towards more. Only when no blank cell is in sight does it go back and finish cells to full.' },
+  { id: 'mason', name: 'Mason', bot: mason, blurb: 'Like Painter, but finishes every cell in reach to full colour before moving on.' },
+  { id: 'raider', name: 'Raider', bot: raider, blurb: 'Like Painter, but also wipes out any enemy half cell that is not protected by a full neighbour, and repaints it.' },
+  { id: 'vandal', name: 'Vandal', bot: vandal, blurb: 'Wipes out unprotected enemy colour like Raider, and finishes its own cells to full like Mason.' },
+  { id: 'fence', name: 'Fence', bot: fence, blurb: 'The four robots first build two full-colour walls right round the torus, midway between the teams, to keep the other team out of 11 columns of the 20. Then they play as Raider. If the other team gets in the way of the plan, they give it up at once.' },
+  { id: 'squeeze', name: 'Squeeze', bot: squeeze, blurb: 'The same plan as Fence with the walls pushed out to three columns from where the other team starts, to keep 15 columns of the 20.' },
 ];

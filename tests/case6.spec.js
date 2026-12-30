@@ -5,7 +5,7 @@ test.describe('Case Study 6', () => {
     await page.goto('/case6');
     await expect(page.locator('h1')).toContainText('Colour Wars');
     await page.getByRole('button', { name: 'Skip to end' }).click();
-    await expect(page.getByText('Turn 8000 / 8000')).toBeVisible();
+    await expect(page.getByText('Turn 4000 / 4000')).toBeVisible();
     const red = Number((await page.getByTestId('red-score').textContent()).replace('Red ', ''));
     const blue = Number((await page.getByTestId('blue-score').textContent()).replace('Blue ', ''));
     expect(red + blue).toBeGreaterThan(0);
@@ -17,6 +17,6 @@ test.describe('Case Study 6', () => {
     await page.getByRole('button', { name: 'Compile' }).click();
     await page.locator('select').first().selectOption('custom');
     await page.getByRole('button', { name: 'Skip to end' }).click();
-    await expect(page.getByText('Turn 8000 / 8000')).toBeVisible();
+    await expect(page.getByText('Turn 4000 / 4000')).toBeVisible();
   });
 });

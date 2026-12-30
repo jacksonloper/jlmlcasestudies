@@ -11,13 +11,13 @@
 // team-mates can leave each other messages.
 //
 // A robot can walk on blank cells and on its own team's colour (full or half), never on the
-// other team's. Score: at the end, each cell belongs to the team whose nearest robot has the
-// strictly shorter walk to it. The team with more cells wins.
+// other team's. Score: the number of cells carrying the team's colour at the end. Half colour
+// counts the same as full.
 
 export const N = 20;
 export const CELLS = N * N;
 export const TEAM = 4; // robots per team
-export const TURNS = 8000; // total turns per game (1000 per robot)
+export const TURNS = 4000; // total turns per game (500 per robot)
 export const RAND_MAX = 1024; // random integer is uniform on 0..1024 inclusive
 
 // Cell colours on the board.
@@ -38,7 +38,7 @@ export const FOE = 2;
 
 // Actions. Anything else (or an illegal action) is cancelled: the robot does nothing.
 export const MOVE = 0; // MOVE + d  : step one cell in direction d (onto blank or own colour, if no robot is there)
-export const LAY = 4; // LAY + d   : make the neighbour in direction d full own colour (from blank or own half)
+export const LAY = 4; // LAY + d   : raise the neighbour in direction d one level of own colour: blank -> half, own half -> full
 export const ERASE = 8; // ERASE + d : wear the coloured neighbour in direction d down one level (either colour):
 //                         full -> half, half -> blank. A half cell cannot go to blank while it
 //                         touches a full cell of the same colour (N, E, S or W).
@@ -140,10 +140,10 @@ export function apply(g, team, k, action) {
     return true;
   }
   if (action < ERASE) {
-    // Blank or own half becomes full own colour. Not under one of the other team's robots.
+    // Blank becomes own half, own half becomes full. Not under one of the other team's robots.
     const full = team === 0 ? RED : BLUE;
     if (c === full || (c !== NONE && !mine) || g.at[t] === 1 - team) return false;
-    g.cols[t] = full;
+    g.cols[t] = c === NONE ? full + 1 : full;
     return true;
   }
   if (c === NONE) return false;
@@ -196,55 +196,16 @@ export function step(g, bots) {
   return true;
 }
 
-// Walking distance from the nearest robot of `team` to every cell (-1 if unreachable).
-// A team walks through blank cells and its own colour. Robots do not block.
-function distances(g, team) {
-  const dist = new Int16Array(CELLS).fill(-1);
-  const queue = new Int16Array(CELLS);
-  let head = 0;
-  let tail = 0;
-  for (const p of g.pos[team]) {
-    dist[p] = 0;
-    queue[tail++] = p;
-  }
-  while (head < tail) {
-    const p = queue[head++];
-    const px = p % N;
-    const py = (p - px) / N;
-    for (let j = 0; j < 4; j++) {
-      const t = wrap(py + DY[j]) * N + wrap(px + DX[j]);
-      const c = g.cols[t];
-      if (dist[t] < 0 && (c === NONE || teamOf(c) === team)) {
-        dist[t] = dist[p] + 1;
-        queue[tail++] = t;
-      }
-    }
-  }
-  return dist;
-}
-
-// Who holds each cell right now: 0 = nobody, 1 = red, 2 = blue. A cell belongs to the team
-// with the strictly shorter walk to it; ties and cells nobody can reach belong to nobody.
-export function territory(g) {
-  const a = distances(g, 0);
-  const b = distances(g, 1);
-  const owner = new Uint8Array(CELLS);
+// The score right now: how many cells carry each team's colour, full or half.
+export function tally(g) {
   const score = [0, 0];
-  for (let i = 0; i < CELLS; i++) {
-    if (a[i] >= 0 && (b[i] < 0 || a[i] < b[i])) {
-      owner[i] = 1;
-      score[0]++;
-    } else if (b[i] >= 0 && (a[i] < 0 || b[i] < a[i])) {
-      owner[i] = 2;
-      score[1]++;
-    }
-  }
-  return { owner, score };
+  for (let i = 0; i < CELLS; i++) if (g.cols[i] !== NONE) score[teamOf(g.cols[i])]++;
+  return score;
 }
 
 export function play(seed, redBot, blueBot) {
   const g = makeGame(seed);
   const bots = [redBot, blueBot];
   while (step(g, bots));
-  return territory(g).score;
+  return tally(g);
 }
