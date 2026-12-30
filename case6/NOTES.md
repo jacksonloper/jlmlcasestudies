@@ -1,0 +1,84 @@
+# Case 6 working notes
+
+Notes for whoever picks this up next (most likely a fresh session). Everything stated as a
+result here came from a real run; rerun before quoting a number that matters.
+
+## Where things stand
+
+The world has been redesigned several times. The current one ("Colour Wars"):
+
+- 40×40 torus, 16 robots a side on random start cells, 16,000 turns (500 per robot).
+- Cell = number 0..5 plus blank / own half / own full / enemy half / enemy full.
+- Actions: move (blank or own colour), lay (blank → half → full, one step per action),
+  erase (full → half → blank, either team's colour).
+- Lock: a half cell cannot be erased to blank while it touches a full cell of its colour.
+- Encouragement: a robot with a team-mate anywhere in its 5×5 window may erase enemy half
+  colour even when locked.
+- Read 5×5 (numbers, colours, robots), write the 3×3 numbers for free, one random integer
+  0..1024, no other memory. All robots of a team run the same function.
+- Score: cells carrying your colour at the end; half counts the same as full.
+
+Files: `frontend/engine.js` (rules), `frontend/bots.js` (all robots, incl. the linear policy),
+`frontend/Case6.jsx` (page), `scripts/tournament.mjs`, `scripts/train_learned.mjs`,
+`data/tournament.json`, `data/learned_training.csv`, `frontend/learnedWeights.js`.
+
+## What the user wants from the world
+
+Their words, roughly: rules as simple as possible; a good strategy should beat a mid strategy
+consistently; finding ever better strategies should be possible but ever harder. They also
+hoped it would be a coordination problem, with the floor numbers as the channel.
+
+## Results so far (100 games per pair: 50 layouts × both colours)
+
+Hand-written ladder, each rung = the one below plus one idea:
+Painter < Raider (100–0) < Vandal (82–18) < Warden (95–5) < Sapper (75–24) < Pair (65–35).
+Herald ≈ Warden and Legion ≈ Pair: the two robots that write floor numbers gain nothing.
+
+Learned (linear, 603 weights, evolution strategy from zero, 300 generations ≈ 35 min on 4
+cores) wins 100–0 against every hand-written team, about 1,246–305 against Pair. It does not
+read or write numbers. It wins the late game, not the opening: it erases about twice as often
+as Pair, moves less, and keeps a team-mate in sight far more (59% of turns vs 22%).
+
+## Open questions, in the order I would take them
+
+1. Is Learned actually strong, or only good against my six teams? Self-play: train a new
+   policy against the current one (and the ladder) and see whether it wins, and by how much.
+2. Do numbers help a learner? Add number inputs and a write head to the linear policy, train
+   the same way, play speaking vs mute. No rule change needed.
+3. If not, try sparser robots (same board, 4–6 a side). My guess is numbers are useless now
+   because the front line is always in sight and team-mates are easy to find; sparsity removes
+   both. Compare mute and speaking learners at each density.
+4. Unanswered by the user: none outstanding.
+
+## Things I learned the hard way
+
+- Larger board + more robots cut the noise a lot: the same kind of edge that gave 60–65% on
+  20×20 gives 93–100% on 40×40.
+- Sticking together from the start loses (pairs cover less ground). It only pays once no
+  blank cell is in sight.
+- A raider that moves towards locked enemy half cells before trying to wear down the full
+  cell beside it just walks up and down. That bug hid a whole rung (Sapper).
+- Earlier worlds, for the record: void walls owned by nobody made sealing a coin flip;
+  one-step laying made the game a land grab with no fighting; fixed start positions let
+  scripted wall-building win by knowing the layout (those robots are gone).
+- The first attempt at training (old void world) learned nothing: no reward until a whole
+  enclosure was complete. Here every coloured cell moves the score and ES climbs at once.
+
+## Practical
+
+- Tournament: `node case6/scripts/tournament.mjs 50` (≈5 min with 12 robots). Rerun after
+  any change to rules, robots or weights; the page's findings text quotes its numbers by hand.
+- Training: `node case6/scripts/train_learned.mjs 300`. It overwrites `learnedWeights.js`
+  and the CSV every 10 generations, so the working tree is dirty while it runs.
+- Do not `git checkout case6` to discard training output: it also reverts source edits.
+- `Case6.jsx` edits: I broke the page three times by replacing a block up to its first
+  `</div>` and leaving a second one behind. Run eslint before every commit; it catches it.
+- Browser tests: the repo's pinned Playwright has no browser here. Use a temporary config
+  with `launchOptions.executablePath: '/opt/pw-browsers/chromium'`, run
+  `npx playwright test tests/case6.spec.js -c <that config> --trace off`, then delete it.
+- Modal: the user saved a throwaway key on the Default environment as `MODAL_COMMAND`
+  (repo `CLAUDE.md` says `MODAL_TOKEN_COMMAND`; ask or reconcile). It only appears in a
+  session started after it was saved. Run it without echoing it and keep it out of the
+  transcript; the user asked to be told if it ever leaks. Modal has not been needed yet:
+  the trainer is plain JavaScript on CPU, so using Modal means wrapping or porting it.
+- Repo rule: never show results that did not come from a real run.
