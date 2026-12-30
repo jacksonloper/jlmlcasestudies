@@ -13,7 +13,7 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
 - `case2/` - Case Study 2: Distribution Sampling
   - `frontend/` - Case 2 specific frontend pages (Case2.jsx, Case2Solutions.jsx)
   - `scripts/` - Case 2 specific Python scripts (generate_reference.py, generate_groundtruth.py)
-- `case6/` - Case Study 6: Void Wars (robots with a 5×5 view walling off territory on a torus)
+- `case6/` - Case Study 6: Colour Wars (teams of robots with a 5×5 view claiming territory on a torus)
   - `frontend/` - `engine.js` (game rules), `bots.js` (the robots), `Case6.jsx` (interactive page)
   - `scripts/` - `tournament.mjs` (round robin), `train_evolved.mjs` (evolution-strategy training)
 - `dataset1/` - Shared dataset for case studies
@@ -164,21 +164,18 @@ python case2/scripts/generate_groundtruth.py
 ```
 This achieves Energy Score: ~0.5 (best possible with oracle access to true distribution).
 
-## Case Study 6: Void Wars
+## Case Study 6: Colour Wars
 
-Two robots, red and blue, take turns on a 20×20 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, void or half-erased void. A robot can move N/S/E/W onto a blank cell, turn a blank neighbour into void, or erase a void neighbour by one step (void → half-erased → blank); a half-erased void cannot be cleared while it touches full void, so a void wall two cells thick is permanent. The action is a deterministic function of the 5×5 window around the robot (numbers, cell states and the other robot if present) and one random integer in 0..1024. Each turn the robot may also, for free, rewrite the numbers in the 3×3 block around it; that is its only memory. Illegal actions are cancelled. After 4000 turns, each non-void cell belongs to the robot with the shorter walking path to it (paths cannot cross void), and the robot with more cells wins.
+Two teams of four robots, red and blue, share a 20×20 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, half-red, blue or half-blue. The robots start at fixed places (red in one column, blue ten columns east, five rows apart) but are not told where they are. One robot acts per turn, teams alternating. A robot can move N/S/E/W onto a blank cell or its own team's colour, lay its colour on a blank or own-half neighbour, or erase a coloured neighbour by one step (full → half → blank); a half cell cannot be cleared while it touches a full cell of the same colour. The action is a deterministic function of the 5×5 window around the robot (numbers, colours, other robots) and one random integer in 0..1024. Each turn the robot may also, for free, rewrite the numbers in the 3×3 block around it; that is the only memory and the only channel between team-mates. Illegal actions are cancelled. After 8000 turns, each cell belongs to the team whose nearest robot has the shorter walk to it, and the team with more cells wins.
 
-The engine and robots are plain JavaScript, shared by the browser page and the Node scripts (no Python or GPU needed):
+The engine and robots are plain JavaScript, shared by the browser page and the Node script (no Python or GPU needed). All robots are hand-written; nothing is trained.
 
 ```bash
-# Round robin between all robots: 200 starting positions per pair, each played with both colour assignments
-node case6/scripts/tournament.mjs 200
-
-# Retrain the Evolved robot (linear softmax policy, evolution strategy) for 500 generations
-node case6/scripts/train_evolved.mjs 500
+# Round robin between all robots: 100 seeds per pair, each played with both colour assignments
+node case6/scripts/tournament.mjs 100
 ```
 
-`tournament.mjs` writes `case6/data/tournament.json`; `train_evolved.mjs` writes `case6/frontend/evolvedWeights.js` and `case6/data/evolved_training.csv`. Rerun the tournament after retraining.
+`tournament.mjs` writes `case6/data/tournament.json`.
 
 ## Deployment
 

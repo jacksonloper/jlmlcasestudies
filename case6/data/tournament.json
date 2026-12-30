@@ -1,1049 +1,394 @@
 {
- "turns": 4000,
- "boards": 200,
+ "turns": 8000,
+ "team": 4,
+ "seeds": 100,
  "seed0": 1000,
  "bots": [
-  {
-   "id": "random",
-   "name": "Random"
-  },
   {
    "id": "sitter",
    "name": "Sitter"
   },
   {
-   "id": "digger",
-   "name": "Digger"
+   "id": "random",
+   "name": "Random"
   },
   {
-   "id": "jailer",
-   "name": "Jailer"
+   "id": "painter",
+   "name": "Painter"
   },
   {
-   "id": "hunter",
-   "name": "Hunter"
+   "id": "raider",
+   "name": "Raider"
   },
   {
-   "id": "keeper",
-   "name": "Keeper"
+   "id": "fence",
+   "name": "Fence"
   },
   {
-   "id": "fencer",
-   "name": "Fencer"
-  },
-  {
-   "id": "warden",
-   "name": "Warden"
-  },
-  {
-   "id": "evolved",
-   "name": "Evolved"
-  },
-  {
-   "id": "evolved_mute",
-   "name": "Evolved, mute"
+   "id": "squeeze",
+   "name": "Squeeze"
   }
  ],
  "results": [
   {
-   "a": "random",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 1.0275,
-   "cellsAgainst": 1.0275,
-   "wins": 9,
-   "draws": 382,
-   "losses": 9
-  },
-  {
-   "a": "random",
+   "a": "sitter",
    "b": "sitter",
-   "games": 400,
-   "cellsFor": 1.305,
-   "cellsAgainst": 352.6025,
+   "games": 200,
+   "cellsFor": 180,
+   "cellsAgainst": 180,
    "wins": 0,
-   "draws": 2,
-   "losses": 398
-  },
-  {
-   "a": "random",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 20.4275,
-   "cellsAgainst": 313.4025,
-   "wins": 21,
-   "draws": 10,
-   "losses": 369
-  },
-  {
-   "a": "random",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 1.205,
-   "cellsAgainst": 363.0625,
-   "wins": 0,
-   "draws": 2,
-   "losses": 398
-  },
-  {
-   "a": "random",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 1.2425,
-   "cellsAgainst": 372.9825,
-   "wins": 0,
-   "draws": 0,
-   "losses": 400
-  },
-  {
-   "a": "random",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 1.015,
-   "cellsAgainst": 298.64,
-   "wins": 0,
-   "draws": 1,
-   "losses": 399
-  },
-  {
-   "a": "random",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 1.0275,
-   "cellsAgainst": 246.8375,
-   "wins": 0,
-   "draws": 3,
-   "losses": 397
-  },
-  {
-   "a": "random",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 1.0175,
-   "cellsAgainst": 258.0225,
-   "wins": 0,
-   "draws": 3,
-   "losses": 397
-  },
-  {
-   "a": "random",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 2.4975,
-   "cellsAgainst": 355.23,
-   "wins": 1,
-   "draws": 0,
-   "losses": 399
-  },
-  {
-   "a": "random",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 3.1025,
-   "cellsAgainst": 353.7325,
-   "wins": 0,
-   "draws": 0,
-   "losses": 400
+   "draws": 200,
+   "losses": 0
   },
   {
    "a": "sitter",
    "b": "random",
-   "games": 400,
-   "cellsFor": 352.6025,
-   "cellsAgainst": 1.305,
-   "wins": 398,
-   "draws": 2,
-   "losses": 0
-  },
-  {
-   "a": "sitter",
-   "b": "sitter",
-   "games": 400,
-   "cellsFor": 187.005,
-   "cellsAgainst": 187.005,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "sitter",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 187.4,
-   "cellsAgainst": 187.4,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "sitter",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 122.4125,
-   "cellsAgainst": 272.965,
-   "wins": 0,
-   "draws": 21,
-   "losses": 379
-  },
-  {
-   "a": "sitter",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 1.4975,
-   "cellsAgainst": 390.5225,
-   "wins": 0,
-   "draws": 1,
-   "losses": 399
-  },
-  {
-   "a": "sitter",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 36.0975,
-   "cellsAgainst": 288.405,
+   "games": 200,
+   "cellsFor": 32.31,
+   "cellsAgainst": 364.265,
    "wins": 0,
    "draws": 0,
-   "losses": 400
-  },
-  {
-   "a": "sitter",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 151.6875,
-   "cellsAgainst": 140.3075,
-   "wins": 200,
-   "draws": 1,
-   "losses": 199
-  },
-  {
-   "a": "sitter",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 142.4675,
-   "cellsAgainst": 134.485,
-   "wins": 214,
-   "draws": 1,
-   "losses": 185
-  },
-  {
-   "a": "sitter",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 188.3775,
-   "cellsAgainst": 188.3775,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "sitter",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 188.4575,
-   "cellsAgainst": 188.4575,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "digger",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 313.4025,
-   "cellsAgainst": 20.4275,
-   "wins": 369,
-   "draws": 10,
-   "losses": 21
-  },
-  {
-   "a": "digger",
-   "b": "sitter",
-   "games": 400,
-   "cellsFor": 187.4,
-   "cellsAgainst": 187.4,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "digger",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 188.2,
-   "cellsAgainst": 188.2,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "digger",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 180.26,
-   "cellsAgainst": 181.1025,
-   "wins": 0,
-   "draws": 371,
-   "losses": 29
-  },
-  {
-   "a": "digger",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 181.3125,
-   "cellsAgainst": 182.035,
-   "wins": 0,
-   "draws": 377,
-   "losses": 23
-  },
-  {
-   "a": "digger",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 124.3025,
-   "cellsAgainst": 171.625,
-   "wins": 64,
-   "draws": 76,
-   "losses": 260
-  },
-  {
-   "a": "digger",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 174.9775,
-   "cellsAgainst": 173.59,
-   "wins": 75,
-   "draws": 152,
-   "losses": 173
-  },
-  {
-   "a": "digger",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 127.3925,
-   "cellsAgainst": 169.0925,
-   "wins": 14,
-   "draws": 147,
-   "losses": 239
-  },
-  {
-   "a": "digger",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 188.26,
-   "cellsAgainst": 188.26,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "digger",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 187.5275,
-   "cellsAgainst": 187.5275,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "jailer",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 363.0625,
-   "cellsAgainst": 1.205,
-   "wins": 398,
-   "draws": 2,
-   "losses": 0
-  },
-  {
-   "a": "jailer",
-   "b": "sitter",
-   "games": 400,
-   "cellsFor": 272.965,
-   "cellsAgainst": 122.4125,
-   "wins": 379,
-   "draws": 21,
-   "losses": 0
-  },
-  {
-   "a": "jailer",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 181.1025,
-   "cellsAgainst": 180.26,
-   "wins": 29,
-   "draws": 371,
-   "losses": 0
-  },
-  {
-   "a": "jailer",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 182.37,
-   "cellsAgainst": 182.37,
-   "wins": 187,
-   "draws": 26,
-   "losses": 187
-  },
-  {
-   "a": "jailer",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 170.23,
-   "cellsAgainst": 189.265,
-   "wins": 196,
-   "draws": 2,
-   "losses": 202
-  },
-  {
-   "a": "jailer",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 146.035,
-   "cellsAgainst": 162.38,
-   "wins": 136,
-   "draws": 0,
-   "losses": 264
-  },
-  {
-   "a": "jailer",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 168.6825,
-   "cellsAgainst": 110.1825,
-   "wins": 246,
-   "draws": 1,
-   "losses": 153
-  },
-  {
-   "a": "jailer",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 156.8375,
-   "cellsAgainst": 93.5175,
-   "wins": 269,
-   "draws": 0,
-   "losses": 131
-  },
-  {
-   "a": "jailer",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 186.325,
-   "cellsAgainst": 186.9425,
-   "wins": 43,
-   "draws": 308,
-   "losses": 49
-  },
-  {
-   "a": "jailer",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 185.7475,
-   "cellsAgainst": 186.095,
-   "wins": 41,
-   "draws": 294,
-   "losses": 65
-  },
-  {
-   "a": "hunter",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 372.9825,
-   "cellsAgainst": 1.2425,
-   "wins": 400,
-   "draws": 0,
-   "losses": 0
-  },
-  {
-   "a": "hunter",
-   "b": "sitter",
-   "games": 400,
-   "cellsFor": 390.5225,
-   "cellsAgainst": 1.4975,
-   "wins": 399,
-   "draws": 1,
-   "losses": 0
-  },
-  {
-   "a": "hunter",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 182.035,
-   "cellsAgainst": 181.3125,
-   "wins": 23,
-   "draws": 377,
-   "losses": 0
-  },
-  {
-   "a": "hunter",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 189.265,
-   "cellsAgainst": 170.23,
-   "wins": 202,
-   "draws": 2,
-   "losses": 196
-  },
-  {
-   "a": "hunter",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 177.0675,
-   "cellsAgainst": 177.0675,
-   "wins": 199,
-   "draws": 2,
-   "losses": 199
-  },
-  {
-   "a": "hunter",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 151.045,
-   "cellsAgainst": 155.8075,
-   "wins": 155,
-   "draws": 0,
-   "losses": 245
-  },
-  {
-   "a": "hunter",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 197.2075,
-   "cellsAgainst": 79.6775,
-   "wins": 246,
-   "draws": 0,
-   "losses": 154
-  },
-  {
-   "a": "hunter",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 186.1425,
-   "cellsAgainst": 67.285,
-   "wins": 260,
-   "draws": 0,
-   "losses": 140
-  },
-  {
-   "a": "hunter",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 187.01,
-   "cellsAgainst": 186.775,
-   "wins": 50,
-   "draws": 309,
-   "losses": 41
-  },
-  {
-   "a": "hunter",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 185.9275,
-   "cellsAgainst": 186.015,
-   "wins": 46,
-   "draws": 312,
-   "losses": 42
-  },
-  {
-   "a": "keeper",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 298.64,
-   "cellsAgainst": 1.015,
-   "wins": 399,
-   "draws": 1,
-   "losses": 0
-  },
-  {
-   "a": "keeper",
-   "b": "sitter",
-   "games": 400,
-   "cellsFor": 288.405,
-   "cellsAgainst": 36.0975,
-   "wins": 400,
-   "draws": 0,
-   "losses": 0
-  },
-  {
-   "a": "keeper",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 171.625,
-   "cellsAgainst": 124.3025,
-   "wins": 260,
-   "draws": 76,
-   "losses": 64
-  },
-  {
-   "a": "keeper",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 162.38,
-   "cellsAgainst": 146.035,
-   "wins": 264,
-   "draws": 0,
-   "losses": 136
-  },
-  {
-   "a": "keeper",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 155.8075,
-   "cellsAgainst": 151.045,
-   "wins": 245,
-   "draws": 0,
-   "losses": 155
-  },
-  {
-   "a": "keeper",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 141.68,
-   "cellsAgainst": 141.68,
-   "wins": 193,
-   "draws": 14,
-   "losses": 193
-  },
-  {
-   "a": "keeper",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 171.2875,
-   "cellsAgainst": 128.2825,
-   "wins": 213,
-   "draws": 0,
-   "losses": 187
-  },
-  {
-   "a": "keeper",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 176.6275,
-   "cellsAgainst": 110.1125,
-   "wins": 233,
-   "draws": 14,
-   "losses": 153
-  },
-  {
-   "a": "keeper",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 150.4225,
-   "cellsAgainst": 149.3975,
-   "wins": 188,
-   "draws": 29,
-   "losses": 183
-  },
-  {
-   "a": "keeper",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 154.0575,
-   "cellsAgainst": 157.6675,
-   "wins": 193,
-   "draws": 32,
-   "losses": 175
-  },
-  {
-   "a": "fencer",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 246.8375,
-   "cellsAgainst": 1.0275,
-   "wins": 397,
-   "draws": 3,
-   "losses": 0
-  },
-  {
-   "a": "fencer",
-   "b": "sitter",
-   "games": 400,
-   "cellsFor": 140.3075,
-   "cellsAgainst": 151.6875,
-   "wins": 199,
-   "draws": 1,
    "losses": 200
   },
   {
-   "a": "fencer",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 173.59,
-   "cellsAgainst": 174.9775,
-   "wins": 173,
-   "draws": 152,
-   "losses": 75
-  },
-  {
-   "a": "fencer",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 110.1825,
-   "cellsAgainst": 168.6825,
-   "wins": 153,
-   "draws": 1,
-   "losses": 246
-  },
-  {
-   "a": "fencer",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 79.6775,
-   "cellsAgainst": 197.2075,
-   "wins": 154,
+   "a": "sitter",
+   "b": "painter",
+   "games": 200,
+   "cellsFor": 4.85,
+   "cellsAgainst": 395.15,
+   "wins": 0,
    "draws": 0,
-   "losses": 246
-  },
-  {
-   "a": "fencer",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 128.2825,
-   "cellsAgainst": 171.2875,
-   "wins": 187,
-   "draws": 0,
-   "losses": 213
-  },
-  {
-   "a": "fencer",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 150.225,
-   "cellsAgainst": 150.225,
-   "wins": 188,
-   "draws": 24,
-   "losses": 188
-  },
-  {
-   "a": "fencer",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 138.085,
-   "cellsAgainst": 152.7925,
-   "wins": 200,
-   "draws": 1,
-   "losses": 199
-  },
-  {
-   "a": "fencer",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 30.9325,
-   "cellsAgainst": 297.5075,
-   "wins": 8,
-   "draws": 8,
-   "losses": 384
-  },
-  {
-   "a": "fencer",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 27.885,
-   "cellsAgainst": 265.5125,
-   "wins": 4,
-   "draws": 3,
-   "losses": 393
-  },
-  {
-   "a": "warden",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 258.0225,
-   "cellsAgainst": 1.0175,
-   "wins": 397,
-   "draws": 3,
-   "losses": 0
-  },
-  {
-   "a": "warden",
-   "b": "sitter",
-   "games": 400,
-   "cellsFor": 134.485,
-   "cellsAgainst": 142.4675,
-   "wins": 185,
-   "draws": 1,
-   "losses": 214
-  },
-  {
-   "a": "warden",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 169.0925,
-   "cellsAgainst": 127.3925,
-   "wins": 239,
-   "draws": 147,
-   "losses": 14
-  },
-  {
-   "a": "warden",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 93.5175,
-   "cellsAgainst": 156.8375,
-   "wins": 131,
-   "draws": 0,
-   "losses": 269
-  },
-  {
-   "a": "warden",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 67.285,
-   "cellsAgainst": 186.1425,
-   "wins": 140,
-   "draws": 0,
-   "losses": 260
-  },
-  {
-   "a": "warden",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 110.1125,
-   "cellsAgainst": 176.6275,
-   "wins": 153,
-   "draws": 14,
-   "losses": 233
-  },
-  {
-   "a": "warden",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 152.7925,
-   "cellsAgainst": 138.085,
-   "wins": 199,
-   "draws": 1,
    "losses": 200
   },
   {
-   "a": "warden",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 139.405,
-   "cellsAgainst": 139.405,
-   "wins": 186,
-   "draws": 28,
-   "losses": 186
-  },
-  {
-   "a": "warden",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 93.815,
-   "cellsAgainst": 190.5,
-   "wins": 171,
-   "draws": 10,
-   "losses": 219
-  },
-  {
-   "a": "warden",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 93.1425,
-   "cellsAgainst": 142.29,
-   "wins": 174,
-   "draws": 10,
-   "losses": 216
-  },
-  {
-   "a": "evolved",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 355.23,
-   "cellsAgainst": 2.4975,
-   "wins": 399,
+   "a": "sitter",
+   "b": "raider",
+   "games": 200,
+   "cellsFor": 4.85,
+   "cellsAgainst": 395.15,
+   "wins": 0,
    "draws": 0,
-   "losses": 1
+   "losses": 200
   },
   {
-   "a": "evolved",
+   "a": "sitter",
+   "b": "fence",
+   "games": 200,
+   "cellsFor": 5.95,
+   "cellsAgainst": 394.05,
+   "wins": 0,
+   "draws": 0,
+   "losses": 200
+  },
+  {
+   "a": "sitter",
+   "b": "squeeze",
+   "games": 200,
+   "cellsFor": 4.68,
+   "cellsAgainst": 395.32,
+   "wins": 0,
+   "draws": 0,
+   "losses": 200
+  },
+  {
+   "a": "random",
    "b": "sitter",
-   "games": 400,
-   "cellsFor": 188.3775,
-   "cellsAgainst": 188.3775,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "evolved",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 188.26,
-   "cellsAgainst": 188.26,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "evolved",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 186.9425,
-   "cellsAgainst": 186.325,
-   "wins": 49,
-   "draws": 308,
-   "losses": 43
-  },
-  {
-   "a": "evolved",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 186.775,
-   "cellsAgainst": 187.01,
-   "wins": 41,
-   "draws": 309,
-   "losses": 50
-  },
-  {
-   "a": "evolved",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 149.3975,
-   "cellsAgainst": 150.4225,
-   "wins": 183,
-   "draws": 29,
-   "losses": 188
-  },
-  {
-   "a": "evolved",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 297.5075,
-   "cellsAgainst": 30.9325,
-   "wins": 384,
-   "draws": 8,
-   "losses": 8
-  },
-  {
-   "a": "evolved",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 190.5,
-   "cellsAgainst": 93.815,
-   "wins": 219,
-   "draws": 10,
-   "losses": 171
-  },
-  {
-   "a": "evolved",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 189.19,
-   "cellsAgainst": 189.19,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "evolved",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 187.5175,
-   "cellsAgainst": 187.5175,
-   "wins": 0,
-   "draws": 400,
-   "losses": 0
-  },
-  {
-   "a": "evolved_mute",
-   "b": "random",
-   "games": 400,
-   "cellsFor": 353.7325,
-   "cellsAgainst": 3.1025,
-   "wins": 400,
+   "games": 200,
+   "cellsFor": 364.265,
+   "cellsAgainst": 32.31,
+   "wins": 200,
    "draws": 0,
    "losses": 0
   },
   {
-   "a": "evolved_mute",
+   "a": "random",
+   "b": "random",
+   "games": 200,
+   "cellsFor": 198.575,
+   "cellsAgainst": 198.575,
+   "wins": 98,
+   "draws": 4,
+   "losses": 98
+  },
+  {
+   "a": "random",
+   "b": "painter",
+   "games": 200,
+   "cellsFor": 38.48,
+   "cellsAgainst": 349.85,
+   "wins": 0,
+   "draws": 0,
+   "losses": 200
+  },
+  {
+   "a": "random",
+   "b": "raider",
+   "games": 200,
+   "cellsFor": 10.215,
+   "cellsAgainst": 383.27,
+   "wins": 0,
+   "draws": 0,
+   "losses": 200
+  },
+  {
+   "a": "random",
+   "b": "fence",
+   "games": 200,
+   "cellsFor": 35.515,
+   "cellsAgainst": 354.325,
+   "wins": 0,
+   "draws": 0,
+   "losses": 200
+  },
+  {
+   "a": "random",
+   "b": "squeeze",
+   "games": 200,
+   "cellsFor": 32.885,
+   "cellsAgainst": 357.735,
+   "wins": 0,
+   "draws": 0,
+   "losses": 200
+  },
+  {
+   "a": "painter",
    "b": "sitter",
-   "games": 400,
-   "cellsFor": 188.4575,
-   "cellsAgainst": 188.4575,
-   "wins": 0,
-   "draws": 400,
+   "games": 200,
+   "cellsFor": 395.15,
+   "cellsAgainst": 4.85,
+   "wins": 200,
+   "draws": 0,
    "losses": 0
   },
   {
-   "a": "evolved_mute",
-   "b": "digger",
-   "games": 400,
-   "cellsFor": 187.5275,
-   "cellsAgainst": 187.5275,
-   "wins": 0,
-   "draws": 400,
+   "a": "painter",
+   "b": "random",
+   "games": 200,
+   "cellsFor": 349.85,
+   "cellsAgainst": 38.48,
+   "wins": 200,
+   "draws": 0,
    "losses": 0
   },
   {
-   "a": "evolved_mute",
-   "b": "jailer",
-   "games": 400,
-   "cellsFor": 186.095,
-   "cellsAgainst": 185.7475,
-   "wins": 65,
-   "draws": 294,
-   "losses": 41
+   "a": "painter",
+   "b": "painter",
+   "games": 200,
+   "cellsFor": 199.99,
+   "cellsAgainst": 199.99,
+   "wins": 97,
+   "draws": 6,
+   "losses": 97
   },
   {
-   "a": "evolved_mute",
-   "b": "hunter",
-   "games": 400,
-   "cellsFor": 186.015,
-   "cellsAgainst": 185.9275,
-   "wins": 42,
-   "draws": 312,
-   "losses": 46
-  },
-  {
-   "a": "evolved_mute",
-   "b": "keeper",
-   "games": 400,
-   "cellsFor": 157.6675,
-   "cellsAgainst": 154.0575,
-   "wins": 175,
-   "draws": 32,
-   "losses": 193
-  },
-  {
-   "a": "evolved_mute",
-   "b": "fencer",
-   "games": 400,
-   "cellsFor": 265.5125,
-   "cellsAgainst": 27.885,
-   "wins": 393,
-   "draws": 3,
+   "a": "painter",
+   "b": "raider",
+   "games": 200,
+   "cellsFor": 255.29,
+   "cellsAgainst": 111.215,
+   "wins": 195,
+   "draws": 1,
    "losses": 4
   },
   {
-   "a": "evolved_mute",
-   "b": "warden",
-   "games": 400,
-   "cellsFor": 142.29,
-   "cellsAgainst": 93.1425,
-   "wins": 216,
-   "draws": 10,
-   "losses": 174
+   "a": "painter",
+   "b": "fence",
+   "games": 200,
+   "cellsFor": 187.53,
+   "cellsAgainst": 212.135,
+   "wins": 78,
+   "draws": 0,
+   "losses": 122
   },
   {
-   "a": "evolved_mute",
-   "b": "evolved",
-   "games": 400,
-   "cellsFor": 187.5175,
-   "cellsAgainst": 187.5175,
-   "wins": 0,
-   "draws": 400,
+   "a": "painter",
+   "b": "squeeze",
+   "games": 200,
+   "cellsFor": 214.275,
+   "cellsAgainst": 185.135,
+   "wins": 166,
+   "draws": 0,
+   "losses": 34
+  },
+  {
+   "a": "raider",
+   "b": "sitter",
+   "games": 200,
+   "cellsFor": 395.15,
+   "cellsAgainst": 4.85,
+   "wins": 200,
+   "draws": 0,
    "losses": 0
   },
   {
-   "a": "evolved_mute",
-   "b": "evolved_mute",
-   "games": 400,
-   "cellsFor": 187.27,
-   "cellsAgainst": 187.27,
-   "wins": 0,
-   "draws": 400,
+   "a": "raider",
+   "b": "random",
+   "games": 200,
+   "cellsFor": 383.27,
+   "cellsAgainst": 10.215,
+   "wins": 200,
+   "draws": 0,
    "losses": 0
+  },
+  {
+   "a": "raider",
+   "b": "painter",
+   "games": 200,
+   "cellsFor": 111.215,
+   "cellsAgainst": 255.29,
+   "wins": 4,
+   "draws": 1,
+   "losses": 195
+  },
+  {
+   "a": "raider",
+   "b": "raider",
+   "games": 200,
+   "cellsFor": 187.32,
+   "cellsAgainst": 187.32,
+   "wins": 100,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "raider",
+   "b": "fence",
+   "games": 200,
+   "cellsFor": 143.5,
+   "cellsAgainst": 231.605,
+   "wins": 26,
+   "draws": 2,
+   "losses": 172
+  },
+  {
+   "a": "raider",
+   "b": "squeeze",
+   "games": 200,
+   "cellsFor": 160.195,
+   "cellsAgainst": 212.085,
+   "wins": 53,
+   "draws": 1,
+   "losses": 146
+  },
+  {
+   "a": "fence",
+   "b": "sitter",
+   "games": 200,
+   "cellsFor": 394.05,
+   "cellsAgainst": 5.95,
+   "wins": 200,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "fence",
+   "b": "random",
+   "games": 200,
+   "cellsFor": 354.325,
+   "cellsAgainst": 35.515,
+   "wins": 200,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "fence",
+   "b": "painter",
+   "games": 200,
+   "cellsFor": 212.135,
+   "cellsAgainst": 187.53,
+   "wins": 122,
+   "draws": 0,
+   "losses": 78
+  },
+  {
+   "a": "fence",
+   "b": "raider",
+   "games": 200,
+   "cellsFor": 231.605,
+   "cellsAgainst": 143.5,
+   "wins": 172,
+   "draws": 2,
+   "losses": 26
+  },
+  {
+   "a": "fence",
+   "b": "fence",
+   "games": 200,
+   "cellsFor": 200,
+   "cellsAgainst": 200,
+   "wins": 90,
+   "draws": 20,
+   "losses": 90
+  },
+  {
+   "a": "fence",
+   "b": "squeeze",
+   "games": 200,
+   "cellsFor": 172.37,
+   "cellsAgainst": 227.55,
+   "wins": 0,
+   "draws": 0,
+   "losses": 200
+  },
+  {
+   "a": "squeeze",
+   "b": "sitter",
+   "games": 200,
+   "cellsFor": 395.32,
+   "cellsAgainst": 4.68,
+   "wins": 200,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "squeeze",
+   "b": "random",
+   "games": 200,
+   "cellsFor": 357.735,
+   "cellsAgainst": 32.885,
+   "wins": 200,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "squeeze",
+   "b": "painter",
+   "games": 200,
+   "cellsFor": 185.135,
+   "cellsAgainst": 214.275,
+   "wins": 34,
+   "draws": 0,
+   "losses": 166
+  },
+  {
+   "a": "squeeze",
+   "b": "raider",
+   "games": 200,
+   "cellsFor": 212.085,
+   "cellsAgainst": 160.195,
+   "wins": 146,
+   "draws": 1,
+   "losses": 53
+  },
+  {
+   "a": "squeeze",
+   "b": "fence",
+   "games": 200,
+   "cellsFor": 227.55,
+   "cellsAgainst": 172.37,
+   "wins": 200,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "squeeze",
+   "b": "squeeze",
+   "games": 200,
+   "cellsFor": 199.985,
+   "cellsAgainst": 199.985,
+   "wins": 92,
+   "draws": 16,
+   "losses": 92
   }
  ]
 }

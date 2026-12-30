@@ -132,7 +132,7 @@ if (existsSync(case5Dir)) {
   console.log('Case5-specific files copied successfully!');
 }
 
-// Copy case6-specific files (robot tournament results and training history)
+// Copy case6-specific files (robot tournament results)
 const case6Dir = join(rootDir, 'case6', 'data');
 const targetCase6Dir = join(rootDir, 'public', 'case6', 'data');
 if (existsSync(case6Dir)) {
