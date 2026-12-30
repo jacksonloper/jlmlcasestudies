@@ -1,0 +1,445 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Plot from '../../src/components/Plot';
+import { makeGame, step, N, TURNS, RED, BLUE, ACTION_NAMES } from './engine.js';
+import * as engine from './engine.js';
+import { BOTS } from './bots.js';
+
+const CELL = 26;
+const SIZE = N * CELL;
+const RED_FILL = '#ef4444';
+const BLUE_FILL = '#3b82f6';
+const SIDE_NAMES = ['Red', 'Blue'];
+const SIDE_TEXT = ['text-red-600', 'text-blue-600'];
+
+const SAMPLE_CODE = `// nums[25], cols[25]: the 5x5 window, row by row, north first. Index 12 is your own cell.
+// cols: 0 = blank, 1 = your colour, 2 = enemy colour.     r: a random integer 0..1024.
+// Neighbours are at N = 7, E = 13, S = 17, W = 11.
+// Return 0-3 to move N/E/S/W, 4-7 to paint N/E/S/W, 8-11 to erase N/E/S/W.
+const ADJ = [7, 13, 17, 11];
+const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === 0);
+const enemy = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === 2);
+if (enemy.length) return 8 + enemy[r % enemy.length];   // erase enemy paint
+if (blank.length > 1) return 4 + blank[r % blank.length]; // paint, but keep one exit
+if (blank.length === 1) return blank[0];                  // leave by the last exit
+return 8 + (r % 4);                                       // boxed in: dig out
+`;
+
+function draw(canvas, g) {
+  const ctx = canvas.getContext('2d');
+  const scale = canvas.width / SIZE;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '11px ui-monospace, monospace';
+  for (let i = 0; i < N * N; i++) {
+    const x = (i % N) * CELL;
+    const y = Math.floor(i / N) * CELL;
+    const c = g.cols[i];
+    ctx.fillStyle = c === RED ? RED_FILL : c === BLUE ? BLUE_FILL : '#ffffff';
+    ctx.fillRect(x, y, CELL, CELL);
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.strokeRect(x + 0.5, y + 0.5, CELL, CELL);
+    ctx.fillStyle = c ? 'rgba(255,255,255,0.85)' : '#9ca3af';
+    ctx.fillText(g.nums[i], x + CELL / 2, y + CELL / 2 + 1);
+  }
+  g.pos.forEach((p, who) => {
+    const x = (p % N) * CELL + CELL / 2;
+    const y = Math.floor(p / N) * CELL + CELL / 2;
+    ctx.beginPath();
+    ctx.arc(x, y, CELL / 2 - 3, 0, 2 * Math.PI);
+    ctx.fillStyle = who === 0 ? '#7f1d1d' : '#1e3a8a';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px ui-sans-serif, sans-serif';
+    ctx.fillText(who === 0 ? 'R' : 'B', x, y + 1);
+    ctx.font = '11px ui-monospace, monospace';
+  });
+}
+
+function ScoreTrace({ history }) {
+  // history: [[red, blue], ...] sampled every 10 turns
+  const w = 520;
+  const h = 90;
+  const top = Math.max(50, ...history.map((s) => Math.max(s[0], s[1])));
+  const line = (k) =>
+    history.map((s, i) => `${((i * 10) / TURNS) * w},${h - (s[k] / top) * (h - 4) - 2}`).join(' ');
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px] border border-gray-200 rounded bg-white" role="img" aria-label="Cells held by each robot over the game">
+      <polyline points={line(0)} fill="none" stroke={RED_FILL} strokeWidth="2" />
+      <polyline points={line(1)} fill="none" stroke={BLUE_FILL} strokeWidth="2" />
+      <text x="4" y="12" fontSize="10" fill="#6b7280">{top} cells</text>
+    </svg>
+  );
+}
+
+function Arena({ bots }) {
+  const canvasRef = useRef(null);
+  const [redId, setRedId] = useState('magpie');
+  const [blueId, setBlueId] = useState(bots.some((b) => b.id === 'evolved') ? 'evolved' : 'raider');
+  const [seed, setSeed] = useState(1);
+  const [speed, setSpeed] = useState(4);
+  const [running, setRunning] = useState(false);
+  const [, setTick] = useState(0);
+  const gameRef = useRef(null);
+  const historyRef = useRef([]);
+
+  const find = useCallback((id) => (bots.find((b) => b.id === id) || bots[0]).bot, [bots]);
+
+  const reset = useCallback(() => {
+    gameRef.current = makeGame(seed);
+    historyRef.current = [[0, 0]];
+    setTick((t) => t + 1);
+  }, [seed]);
+
+  useEffect(() => {
+    reset();
+  }, [reset, redId, blueId]);
+
+  const advance = useCallback(
+    (n) => {
+      const g = gameRef.current;
+      const pair = [find(redId), find(blueId)];
+      for (let i = 0; i < n && step(g, pair); i++) {
+        if (g.turn % 10 === 0) historyRef.current.push([g.score[0], g.score[1]]);
+      }
+      if (g.turn >= TURNS) setRunning(false);
+      setTick((t) => t + 1);
+    },
+    [find, redId, blueId],
+  );
+
+  useEffect(() => {
+    if (!running) return undefined;
+    const id = setInterval(() => advance(speed), 30);
+    return () => clearInterval(id);
+  }, [running, speed, advance]);
+
+  const g = gameRef.current;
+  useEffect(() => {
+    if (canvasRef.current && g) draw(canvasRef.current, g);
+  });
+
+  if (!g) return null;
+  const done = g.turn >= TURNS;
+  const select = (value, set, label) => (
+    <label className="text-sm text-gray-700">
+      {label}{' '}
+      <select value={value} onChange={(e) => set(e.target.value)} className="border border-gray-300 rounded px-2 py-1">
+        {bots.map((b) => (
+          <option key={b.id} value={b.id}>{b.name}</option>
+        ))}
+      </select>
+    </label>
+  );
+  const button = 'px-3 py-1 text-sm border border-gray-300 rounded hover:border-gray-500 disabled:opacity-40';
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        {select(redId, setRedId, <span className="text-red-600 font-medium">Red</span>)}
+        {select(blueId, setBlueId, <span className="text-blue-600 font-medium">Blue</span>)}
+        <label className="text-sm text-gray-700">
+          Board{' '}
+          <input
+            type="number"
+            value={seed}
+            onChange={(e) => setSeed(Number(e.target.value) || 0)}
+            className="border border-gray-300 rounded px-2 py-1 w-20"
+          />
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <button className={button} onClick={() => setRunning(!running)} disabled={done}>
+          {running ? 'Pause' : 'Play'}
+        </button>
+        <button className={button} onClick={() => advance(1)} disabled={running || done}>Step</button>
+        <button className={button} onClick={() => advance(TURNS)} disabled={done}>Skip to end</button>
+        <button className={button} onClick={() => { setRunning(false); reset(); }}>Reset</button>
+        <label className="text-sm text-gray-700 flex items-center gap-2">
+          Speed
+          <input type="range" min="1" max="40" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
+        </label>
+      </div>
+      <canvas
+        ref={canvasRef}
+        width={SIZE * 2}
+        height={SIZE * 2}
+        className="w-full max-w-[520px] border border-gray-300 rounded"
+        data-testid="arena"
+      />
+      <div className="mt-2 text-sm text-gray-700 flex flex-wrap gap-x-6 gap-y-1">
+        <span>Turn {g.turn} / {TURNS}</span>
+        <span className="text-red-600 font-medium" data-testid="red-score">Red {g.score[0]}</span>
+        <span className="text-blue-600 font-medium" data-testid="blue-score">Blue {g.score[1]}</span>
+        {done && (
+          <span className="font-medium text-gray-900">
+            {g.score[0] === g.score[1] ? 'Draw' : `${g.score[0] > g.score[1] ? 'Red' : 'Blue'} wins`}
+          </span>
+        )}
+      </div>
+      <div className="text-xs text-gray-500 h-4 mt-1">
+        {g.last && (
+          <span>
+            Last turn: <span className={SIDE_TEXT[g.last.who]}>{SIDE_NAMES[g.last.who]}</span> drew {g.last.r} and chose{' '}
+            {ACTION_NAMES[g.last.action] || 'no action'}
+            {g.last.legal ? '' : ' (illegal, cancelled)'}
+          </span>
+        )}
+      </div>
+      <div className="mt-3">
+        <ScoreTrace history={historyRef.current} />
+      </div>
+    </div>
+  );
+}
+
+function Tournament({ data }) {
+  const cell = (a, b) => data.results.find((r) => r.a === a && r.b === b);
+  const ranked = data.bots
+    .map((bot) => {
+      const rows = data.results.filter((r) => r.a === bot.id && r.b !== bot.id);
+      const games = rows.reduce((s, r) => s + r.games, 0);
+      return {
+        ...bot,
+        winRate: rows.reduce((s, r) => s + r.wins + r.draws / 2, 0) / games,
+        cells: rows.reduce((s, r) => s + r.cellsFor * r.games, 0) / games,
+      };
+    })
+    .sort((x, y) => y.winRate - x.winRate);
+  return (
+    <div className="overflow-x-auto">
+      <table className="text-sm border-collapse">
+        <thead>
+          <tr>
+            <th className="p-2 text-left font-medium text-gray-500">Robot (row) vs</th>
+            {ranked.map((b) => (
+              <th key={b.id} className="p-2 font-medium text-gray-700">{b.name}</th>
+            ))}
+            <th className="p-2 font-medium text-gray-700 border-l border-gray-200">Overall</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ranked.map((a) => (
+            <tr key={a.id} className="border-t border-gray-200">
+              <td className="p-2 font-medium text-gray-900">{a.name}</td>
+              {ranked.map((b) => {
+                const r = cell(a.id, b.id);
+                const rate = (r.wins + r.draws / 2) / r.games;
+                const mirror = a.id === b.id;
+                return (
+                  <td
+                    key={b.id}
+                    className="p-2 text-center whitespace-nowrap"
+                    style={{ backgroundColor: mirror ? '#f9fafb' : `rgba(34,197,94,${0.45 * rate})` }}
+                    title={`${r.wins} wins, ${r.draws} draws, ${r.losses} losses`}
+                  >
+                    <div className="text-gray-900">{mirror ? '–' : `${Math.round(100 * rate)}%`}</div>
+                    <div className="text-xs text-gray-600">{r.cellsFor.toFixed(0)} – {r.cellsAgainst.toFixed(0)}</div>
+                  </td>
+                );
+              })}
+              <td className="p-2 text-center border-l border-gray-200 whitespace-nowrap">
+                <div className="text-gray-900">{Math.round(100 * a.winRate)}%</div>
+                <div className="text-xs text-gray-600">{a.cells.toFixed(0)} cells</div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-xs text-gray-500 mt-2">
+        Each pair played {data.boards} random boards twice, swapping colours ({2 * data.boards} games of {data.turns} turns).
+        Top line: share of games the row robot won (draws count half). Bottom line: mean cells held at the end, row robot –
+        column robot. Overall excludes mirror matches.
+      </p>
+    </div>
+  );
+}
+
+function parseCsv(text) {
+  const [head, ...lines] = text.trim().split('\n');
+  const names = head.split(',');
+  const cols = Object.fromEntries(names.map((n) => [n, []]));
+  for (const line of lines) line.split(',').forEach((v, i) => cols[names[i]].push(Number(v)));
+  return cols;
+}
+
+const TRACE_COLORS = { random: '#9ca3af', vandal: '#a855f7', plough: '#f59e0b', magpie: '#10b981', raider: '#ef4444' };
+
+function Workshop({ onCompile, active }) {
+  const [code, setCode] = useState(SAMPLE_CODE);
+  const [message, setMessage] = useState(null);
+  const compile = () => {
+    try {
+      const fn = new Function('nums', 'cols', 'r', 'engine', code);
+      const bot = (nums, cols, r) => fn(nums, cols, r, engine);
+      bot(new Uint8Array(25), new Uint8Array(25), 0); // smoke test
+      onCompile(bot);
+      setMessage({ ok: true, text: 'Compiled. "Custom" is now in the robot menus above.' });
+    } catch (e) {
+      setMessage({ ok: false, text: `Error: ${e.message}` });
+    }
+  };
+  return (
+    <div>
+      <textarea
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        spellCheck={false}
+        rows={14}
+        className="w-full font-mono text-xs border border-gray-300 rounded p-3 bg-gray-50"
+        aria-label="Robot code"
+      />
+      <div className="flex items-center gap-3 mt-2">
+        <button onClick={compile} className="px-4 py-2 text-sm bg-gray-900 text-white rounded hover:bg-gray-700">
+          {active ? 'Recompile' : 'Compile'}
+        </button>
+        {message && <span className={`text-sm ${message.ok ? 'text-green-700' : 'text-red-700'}`}>{message.text}</span>}
+      </div>
+    </div>
+  );
+}
+
+export default function Case6() {
+  const [tournament, setTournament] = useState(null);
+  const [training, setTraining] = useState(null);
+  const [custom, setCustom] = useState(null);
+
+  useEffect(() => {
+    const base = `${import.meta.env.BASE_URL}case6/data/`;
+    fetch(`${base}tournament.json`).then((r) => r.json()).then(setTournament).catch(() => {});
+    fetch(`${base}evolved_training.csv`).then((r) => r.text()).then((t) => setTraining(parseCsv(t))).catch(() => {});
+  }, []);
+
+  const bots = useMemo(
+    () => (custom ? [...BOTS, { id: 'custom', name: 'Custom', bot: custom }] : BOTS),
+    [custom],
+  );
+
+  const h2 = 'text-2xl font-light text-gray-900 mb-4';
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="max-w-4xl mx-auto px-6 py-16">
+        <Link to="/" className="text-blue-600 hover:text-blue-800 text-sm">← Back to case studies</Link>
+        <header className="mt-6 mb-10">
+          <h1 className="text-4xl font-light text-gray-900 mb-2">Case Study 6: Paint Wars</h1>
+          <p className="text-gray-600">
+            Two memoryless robots, one red and one blue, compete to colour a 20×20 torus. Each sees only the 5×5
+            patch around it. Whoever holds more cells at the end wins.
+          </p>
+        </header>
+
+        <section className="mb-12">
+          <h2 className={h2}>Rules</h2>
+          <ul className="list-disc pl-6 space-y-2 text-gray-700">
+            <li>The world is a 20×20 grid that wraps around at the edges. Every cell has a fixed number from 0 to 5 and is blank, red or blue.</li>
+            <li>Robots take turns, red first, for {TURNS} turns in total ({TURNS / 2} each).</li>
+            <li>
+              On its turn a robot picks one of 12 actions: <strong>move</strong> north, south, east or west;{' '}
+              <strong>paint</strong> a blank neighbouring cell its own colour; or <strong>erase</strong> a neighbouring cell of
+              either colour back to blank.
+            </li>
+            <li>Robots cannot move onto a coloured cell, not even one of their own colour. Paint is both score and wall.</li>
+            <li>
+              The action is a deterministic function of two things only: the numbers and colours in the 5×5 window centred
+              on the robot, and one random integer from 0 to 1024. No memory, no coordinates, and no sight of the other robot.
+            </li>
+            <li>An illegal action is cancelled and the turn is lost.</li>
+            <li>The goal is to have as many cells as possible in your colour when the game ends.</li>
+          </ul>
+          <p className="text-sm text-gray-500 mt-4">
+            Details the rules above leave open, as implemented here: paint and erase act on one of the four neighbouring
+            cells; a robot cannot move onto or paint the cell the other robot is standing on; numbers are drawn uniformly
+            at random and never change; the robots start on two random cells.
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>Arena</h2>
+          <Arena bots={bots} />
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>The robots</h2>
+          <dl className="space-y-3">
+            {BOTS.map((b) => (
+              <div key={b.id}>
+                <dt className="font-medium text-gray-900">{b.name}</dt>
+                <dd className="text-gray-700">{b.blurb}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-gray-700 mt-4">
+            Because a robot remembers nothing, the board is its only memory. Magpie shows what that costs: when it has
+            walled itself in it tunnels out by erasing a cell, stepping in and repainting behind. Just after erasing and
+            just after stepping, it sees the same picture rotated by half a turn, so a rule that ignores direction either
+            dithers forever or never moves. Magpie&apos;s fix is to tunnel only north or east and to treat a dead end to the
+            north or east as &quot;step in&quot; and one to the south or west as &quot;fill it&quot;.
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>Tournament</h2>
+          {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>Training the Evolved robot</h2>
+          <p className="text-gray-700 mb-4">
+            The Evolved robot scores each of the 12 actions with a linear function of its window, masks the actions the
+            window shows to be illegal, and uses the random integer to sample from the softmax. The same weights are
+            reused for all four directions by rotating the window, which leaves 453 weights. They start at zero (a
+            uniformly random legal action) and are trained with an evolution strategy: each generation, 80 perturbed copies
+            each play 20 games against the five hand-written robots, and the weights move towards the perturbations that
+            won by more.
+          </p>
+          {training ? (
+            <Plot
+              data={Object.keys(TRACE_COLORS).map((id) => ({
+                x: training.generation,
+                y: training[`cells_margin_vs_${id}`],
+                mode: 'lines',
+                name: `vs ${BOTS.find((b) => b.id === id).name}`,
+                line: { color: TRACE_COLORS[id], width: 2 },
+              }))}
+              layout={{
+                title: { text: 'Evolved robot: mean winning margin on 25 held-out boards', font: { size: 15 } },
+                xaxis: { title: { text: 'Generation' } },
+                yaxis: { title: { text: 'Own cells − enemy cells' }, zeroline: true, zerolinecolor: '#6b7280' },
+                margin: { t: 50, r: 20 },
+                legend: { orientation: 'h', y: -0.25 },
+                autosize: true,
+              }}
+              useResizeHandler
+              style={{ width: '100%', height: '420px' }}
+              config={{ displayModeBar: false }}
+            />
+          ) : (
+            <p className="text-gray-500">Loading training history…</p>
+          )}
+        </section>
+
+        <section className="mb-12">
+          <h2 className={h2}>Write your own robot</h2>
+          <p className="text-gray-700 mb-3">
+            Write the body of a JavaScript function of <code>nums</code>, <code>cols</code> and <code>r</code> that returns an
+            action number. It runs only in your browser. Compile it, then pick &quot;Custom&quot; in the arena.
+          </p>
+          <Workshop onCompile={(bot) => setCustom(() => bot)} active={!!custom} />
+        </section>
+
+        <section className="text-sm text-gray-500">
+          <p>
+            Code: the engine and robots are in <code>case6/frontend/engine.js</code> and <code>bots.js</code>; the
+            tournament and training scripts are in <code>case6/scripts/</code>.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}

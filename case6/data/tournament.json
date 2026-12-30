@@ -1,0 +1,279 @@
+{
+ "turns": 2000,
+ "boards": 50,
+ "seed0": 1000,
+ "bots": [
+  {
+   "id": "random",
+   "name": "Random"
+  },
+  {
+   "id": "vandal",
+   "name": "Vandal"
+  },
+  {
+   "id": "plough",
+   "name": "Plough"
+  },
+  {
+   "id": "magpie",
+   "name": "Magpie"
+  },
+  {
+   "id": "raider",
+   "name": "Raider"
+  }
+ ],
+ "results": [
+  {
+   "a": "random",
+   "b": "random",
+   "games": 100,
+   "cellsFor": 49.15,
+   "cellsAgainst": 49.15,
+   "wins": 47,
+   "draws": 6,
+   "losses": 47
+  },
+  {
+   "a": "random",
+   "b": "vandal",
+   "games": 100,
+   "cellsFor": 6.82,
+   "cellsAgainst": 0,
+   "wins": 98,
+   "draws": 2,
+   "losses": 0
+  },
+  {
+   "a": "random",
+   "b": "plough",
+   "games": 100,
+   "cellsFor": 40.54,
+   "cellsAgainst": 117.18,
+   "wins": 10,
+   "draws": 0,
+   "losses": 90
+  },
+  {
+   "a": "random",
+   "b": "magpie",
+   "games": 100,
+   "cellsFor": 23.37,
+   "cellsAgainst": 349.74,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "random",
+   "b": "raider",
+   "games": 100,
+   "cellsFor": 5.91,
+   "cellsAgainst": 336.31,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "vandal",
+   "b": "random",
+   "games": 100,
+   "cellsFor": 0,
+   "cellsAgainst": 6.82,
+   "wins": 0,
+   "draws": 2,
+   "losses": 98
+  },
+  {
+   "a": "vandal",
+   "b": "vandal",
+   "games": 100,
+   "cellsFor": 0,
+   "cellsAgainst": 0,
+   "wins": 0,
+   "draws": 100,
+   "losses": 0
+  },
+  {
+   "a": "vandal",
+   "b": "plough",
+   "games": 100,
+   "cellsFor": 0,
+   "cellsAgainst": 32.64,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "vandal",
+   "b": "magpie",
+   "games": 100,
+   "cellsFor": 0,
+   "cellsAgainst": 65.73,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "vandal",
+   "b": "raider",
+   "games": 100,
+   "cellsFor": 0,
+   "cellsAgainst": 65.73,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "plough",
+   "b": "random",
+   "games": 100,
+   "cellsFor": 117.18,
+   "cellsAgainst": 40.54,
+   "wins": 90,
+   "draws": 0,
+   "losses": 10
+  },
+  {
+   "a": "plough",
+   "b": "vandal",
+   "games": 100,
+   "cellsFor": 32.64,
+   "cellsAgainst": 0,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "plough",
+   "b": "plough",
+   "games": 100,
+   "cellsFor": 81.87,
+   "cellsAgainst": 81.87,
+   "wins": 49,
+   "draws": 2,
+   "losses": 49
+  },
+  {
+   "a": "plough",
+   "b": "magpie",
+   "games": 100,
+   "cellsFor": 49.61,
+   "cellsAgainst": 172.36,
+   "wins": 1,
+   "draws": 0,
+   "losses": 99
+  },
+  {
+   "a": "plough",
+   "b": "raider",
+   "games": 100,
+   "cellsFor": 23.96,
+   "cellsAgainst": 56.93,
+   "wins": 9,
+   "draws": 3,
+   "losses": 88
+  },
+  {
+   "a": "magpie",
+   "b": "random",
+   "games": 100,
+   "cellsFor": 349.74,
+   "cellsAgainst": 23.37,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "magpie",
+   "b": "vandal",
+   "games": 100,
+   "cellsFor": 65.73,
+   "cellsAgainst": 0,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "magpie",
+   "b": "plough",
+   "games": 100,
+   "cellsFor": 172.36,
+   "cellsAgainst": 49.61,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1
+  },
+  {
+   "a": "magpie",
+   "b": "magpie",
+   "games": 100,
+   "cellsFor": 124.01,
+   "cellsAgainst": 124.01,
+   "wins": 41,
+   "draws": 18,
+   "losses": 41
+  },
+  {
+   "a": "magpie",
+   "b": "raider",
+   "games": 100,
+   "cellsFor": 55.99,
+   "cellsAgainst": 54.11,
+   "wins": 84,
+   "draws": 4,
+   "losses": 12
+  },
+  {
+   "a": "raider",
+   "b": "random",
+   "games": 100,
+   "cellsFor": 336.31,
+   "cellsAgainst": 5.91,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "raider",
+   "b": "vandal",
+   "games": 100,
+   "cellsFor": 65.73,
+   "cellsAgainst": 0,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "raider",
+   "b": "plough",
+   "games": 100,
+   "cellsFor": 56.93,
+   "cellsAgainst": 23.96,
+   "wins": 88,
+   "draws": 3,
+   "losses": 9
+  },
+  {
+   "a": "raider",
+   "b": "magpie",
+   "games": 100,
+   "cellsFor": 54.11,
+   "cellsAgainst": 55.99,
+   "wins": 12,
+   "draws": 4,
+   "losses": 84
+  },
+  {
+   "a": "raider",
+   "b": "raider",
+   "games": 100,
+   "cellsFor": 31.75,
+   "cellsAgainst": 31.75,
+   "wins": 47,
+   "draws": 6,
+   "losses": 47
+  }
+ ]
+}

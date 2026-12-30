@@ -13,6 +13,9 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
 - `case2/` - Case Study 2: Distribution Sampling
   - `frontend/` - Case 2 specific frontend pages (Case2.jsx, Case2Solutions.jsx)
   - `scripts/` - Case 2 specific Python scripts (generate_reference.py, generate_groundtruth.py)
+- `case6/` - Case Study 6: Paint Wars (memoryless robots competing to colour a torus)
+  - `frontend/` - `engine.js` (game rules), `bots.js` (the robots), `Case6.jsx` (interactive page)
+  - `scripts/` - `tournament.mjs` (round robin), `train_evolved.mjs` (evolution-strategy training)
 - `dataset1/` - Shared dataset for case studies
   - `data/` - Generated data files (train.npy, test_x.npy, test_y.npy)
   - `scripts/` - Data generation script (generate_data.py)
@@ -160,6 +163,22 @@ For comparison, ground truth sampling from the true mixture distribution:
 python case2/scripts/generate_groundtruth.py
 ```
 This achieves Energy Score: ~0.5 (best possible with oracle access to true distribution).
+
+## Case Study 6: Paint Wars
+
+Two robots, red and blue, take turns on a 20×20 torus. Every cell has a fixed number 0–5 and is blank, red or blue. A robot's action (move N/S/E/W, paint a blank neighbour its own colour, or erase a neighbour of either colour) is a deterministic function of the numbers and colours in the 5×5 window around it and one random integer in 0..1024. Robots cannot enter coloured cells, and illegal actions are cancelled. After 2000 turns, the robot with more cells in its colour wins.
+
+The engine and robots are plain JavaScript, shared by the browser page and the Node scripts (no Python or GPU needed):
+
+```bash
+# Round robin between all robots: 200 boards per pair, each played with both colour assignments
+node case6/scripts/tournament.mjs 200
+
+# Retrain the Evolved robot (linear softmax policy, evolution strategy) for 500 generations
+node case6/scripts/train_evolved.mjs 500
+```
+
+`tournament.mjs` writes `case6/data/tournament.json`; `train_evolved.mjs` writes `case6/frontend/evolvedWeights.js` and `case6/data/evolved_training.csv`. Rerun the tournament after retraining.
 
 ## Deployment
 

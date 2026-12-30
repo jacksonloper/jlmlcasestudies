@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Case Study 6', () => {
+  test('arena plays a full game and paints cells', async ({ page }) => {
+    await page.goto('/case6');
+    await expect(page.locator('h1')).toContainText('Paint Wars');
+    await page.getByRole('button', { name: 'Skip to end' }).click();
+    await expect(page.getByText('Turn 2000 / 2000')).toBeVisible();
+    const red = Number((await page.getByTestId('red-score').textContent()).replace('Red ', ''));
+    const blue = Number((await page.getByTestId('blue-score').textContent()).replace('Blue ', ''));
+    expect(red + blue).toBeGreaterThan(0);
+    expect(red + blue).toBeLessThanOrEqual(400);
+  });
+
+  test('a custom robot can be compiled and selected', async ({ page }) => {
+    await page.goto('/case6');
+    await page.getByRole('button', { name: 'Compile' }).click();
+    await page.locator('select').first().selectOption('custom');
+    await page.getByRole('button', { name: 'Skip to end' }).click();
+    await expect(page.getByText('Turn 2000 / 2000')).toBeVisible();
+  });
+});
