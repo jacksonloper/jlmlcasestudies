@@ -403,6 +403,29 @@ export default function Case6() {
         <section className="mb-12">
           <h2 className={h2}>Tournament</h2>
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
+          <div className="text-gray-700 mt-4 space-y-3">
+            <p>
+              The Evolved robot wins essentially every game against every hand-written robot. Against Magpie, the
+              strongest plain painter, it finishes with about 239 cells to 130.
+            </p>
+            <p>
+              Memory helps a little. &quot;Evolved, mute&quot; is the same robot with its writing switched off. It
+              still wins 93% or more against everyone, but holds fewer cells: 308 instead of 353 against Plough, and 210
+              instead of 227 against Jammer. For the hand-written robots, memory makes no measurable difference: Scribe,
+              with its written compass, and Jammer, which scribbles over everything, both score the same as plain
+              Magpie to within a few cells.
+            </p>
+            <p>
+              Void is a specialist weapon. Mason&apos;s walls crush Plough (358 cells to 17) and beat Raider, but Mason
+              loses slightly to Magpie, 188 to 191. The Evolved robot can lay void and almost never does: fewer than
+              one void action per game in 50 games each against Magpie, Raider and Mason.
+            </p>
+            <p>
+              Erasing still drags everyone down. Raider holds every opponent to under 90 cells, and even the Evolved
+              robot ends with only 39 against it (to Raider&apos;s 11). Vandal, which never paints, holds Magpie to 64
+              cells where Magpie takes 374 against Random.
+            </p>
+          </div>
         </section>
 
         <section className="mb-12">
@@ -440,6 +463,12 @@ export default function Case6() {
           ) : (
             <p className="text-gray-500">Loading training history…</p>
           )}
+          <p className="text-gray-700 mt-4">
+            Training ran for 500 generations (1.28 million games). The robot starts about 340 cells behind Magpie and
+            is ahead of every opponent by generation 50. After that the margins keep creeping up: against Magpie from
+            +23 at generation 50 to about +110 at generation 500. Against Raider the margin levels off early at about
+            +30, because those games end with few cells on either side.
+          </p>
         </section>
 
         <section className="mb-12">

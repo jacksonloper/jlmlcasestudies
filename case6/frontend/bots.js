@@ -307,7 +307,7 @@ if (EVOLVED_WEIGHTS) {
   });
   BOTS.push({
     id: 'evolved_mute',
-    name: 'Evolved (no writing)',
+    name: 'Evolved, mute',
     bot: makeLinearBot(EVOLVED_WEIGHTS, { writes: false }),
     blurb: 'The same weights with the writing switched off, to show how much the Evolved robot relies on its own notes.',
   });
