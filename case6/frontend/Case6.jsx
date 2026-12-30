@@ -83,7 +83,7 @@ function ScoreTrace({ history }) {
 
 function Arena({ bots }) {
   const canvasRef = useRef(null);
-  const [redId, setRedId] = useState('warden');
+  const [redId, setRedId] = useState('keeper');
   const [blueId, setBlueId] = useState(bots.some((b) => b.id === 'evolved') ? 'evolved' : 'jailer');
   const [seed, setSeed] = useState(1);
   const [speed, setSpeed] = useState(4);
@@ -405,26 +405,33 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              Jailer is the strongest hand-written robot. It walls Sitter in almost every time (379 wins in 400 games,
-              273 cells to 122 on average) and beats both builders about two games in three. A robot that keeps moving
-              escapes it: against Digger 371 of 400 games are draws.
+              Keeper, a hand-built robot, comes out on top, and it is the only robot with a winning or level record
+              against every other. It was put together by watching games and fixing whatever lost. Its plan has three
+              parts. First it seals a strip quickly with one-thick walls. Then it thickens both walls to two from the
+              inside, which leaves it nine rows (180 cells) against at most 140 outside. Then it hunts inside the strip,
+              and walls in whatever it finds with a jail that cannot be dug out of. If the other robot shows up while it
+              is still building, it drops the plan and hunts at once.
+            </p>
+            <p>
+              That covers both ways a plain fence fails. Warden wins only when the other robot is sealed outside; Keeper
+              beats Sitter in all 400 games, by strip size when Sitter is outside and by jailing it when it is inside.
+              Its closest matches are against the Evolved robot (188 wins, 183 losses) and Fencer (213 to 187).
+            </p>
+            <p>
+              Hunter and Jailer are the pure attackers. Both wall in a robot that stands still nearly every time, and
+              both beat the plain builders about two games in three by catching them mid-build. Against a robot that
+              keeps moving they mostly draw: 371 and 377 draws out of 400 against Digger.
             </p>
             <p>
               Wall thickness decides whether a fence holds. Digger takes Fencer&apos;s one-thick walls apart and wins
               173 games to 75. Against Warden&apos;s two-thick walls it wins 14 and loses 239.
             </p>
             <p>
-              Sealing a strip is a coin flip on its own. Fencer and Warden each win about half their games against
-              Sitter: they win when Sitter is sealed outside the strip, and lose when it is sealed inside with them,
-              because the builder finishes pressed against its own wall and Sitter is nearer to more of the strip.
-            </p>
-            <p>
               The Evolved robot never builds. In 50 games each against Sitter, Jailer, Fencer and Warden it laid void
-              twice in total. Against Sitter, Digger and itself every one of its games is a draw on an untouched board.
-              It still beats Fencer in 384 games of 400, 298 cells to 31, by getting in the way: Fencer waits whenever
-              the other robot stands on a cell it needs, so the Evolved robot parks there and Fencer ends up pinned
-              against its own half-built fence. It beats Warden less reliably (219 wins, 171 losses). The writing head
-              makes little difference here: the mute version wins about as often.
+              twice in total, and against Sitter, Digger and itself every game is a draw on an untouched board. It still
+              beats Fencer in 384 games of 400 by getting in the way: Fencer waits whenever the other robot stands on a
+              cell it needs, so the Evolved robot parks there and Fencer ends up pinned against its own half-built fence.
+              Keeper does not wait, which is why that trick only earns the Evolved robot an even score against it.
             </p>
           </div>
         </section>
@@ -437,8 +444,9 @@ export default function Case6() {
             same weights are reused for all four directions by rotating the window. A second linear head picks the number
             it writes on its own cell. That is 1,809 weights in all. They start at zero (a uniformly random legal action,
             always writing 0) and are trained with an evolution strategy: each generation, 80 perturbed copies each play 24
-            games (four against each of the six hand-written robots), and the weights move towards the perturbations
-            that finished with more territory.
+            games (four against each of six hand-written robots: Random, Sitter, Digger, Jailer, Fencer and Warden), and the weights move towards the perturbations
+            that finished with more territory. Hunter and Keeper were built afterwards and were not among its training
+            opponents.
           </p>
           {training ? (
             <Plot
@@ -475,7 +483,7 @@ export default function Case6() {
             This is a search that got stuck. From &quot;never lay void&quot;, every small change is neutral or harmful:
             a few stray voids gain nothing, and an unfinished wall is worth no more than no wall. Territory only
             appears once a whole enclosure is complete, which takes dozens of coordinated turns, so the evolution
-            strategy has no slope to climb. A hand-written plan (Jailer, Warden) gets there; this learner does not.
+            strategy has no slope to climb. A hand-written plan (Jailer, Warden, Keeper) gets there; this learner does not.
           </p>
         </section>
 

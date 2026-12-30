@@ -43,7 +43,7 @@ export function sitter() {
 const DONE = -2;
 // Work on the wall on side `side` (0 = north, 2 = south). Returns an action, DONE when the wall
 // here is finished, or undefined when there is no such wall here.
-function wall(nums, cells, out, side, thick) {
+function wall(nums, cells, out, side, thick, sealFirst) {
   const f = side === 0 ? -1 : 1;
   const m1 = side === 0 ? 1 : 3;
   const w1 = V(0, f);
@@ -51,7 +51,12 @@ function wall(nums, cells, out, side, thick) {
   const wE = V(1, f);
   const wW = V(-1, f);
   const outer = (i) => isVoid(cells[i]) && nums[i] === m1;
-  const second = thick === 2 && outer(w2); // the cell beyond is outer wall: this one belongs to the inner layer
+  // The cell beyond is outer wall: this one belongs to the inner layer. A sealFirst builder lays the
+  // north wall's inner layer only on its way back (number under its feet's southern neighbour is
+  // set), or when carrying on a layer already begun.
+  const inner = (i) => isVoid(cells[i]) && nums[i] === m1 + 1;
+  const hold = sealFirst && side === 0 && nums[V(0, 1)] === 0 && !inner(wE) && !inner(wW);
+  const second = thick === 2 && outer(w2) && !hold;
   const first = !isVoid(cells[w2]) && (outer(wE) || outer(wW)); // continue the outer layer
   const c = cells[w1];
   if (!isVoid(c)) {
@@ -63,44 +68,62 @@ function wall(nums, cells, out, side, thick) {
   const mark = nums[w1];
   if (mark !== m1 && mark !== m1 + 1) return undefined;
   if (!isVoid(cells[wE])) return step(cells, 1); // wall not yet built to the east: keep going
-  if (mark === m1 && thick === 2) return isVoid(cells[wW]) ? step(cells, 2 - side) : undefined; // outer lap done: step back one row
+  // Outer lap done: step back one row to lay the inner layer (a sealFirst builder leaves the north wall's inner layer for later).
+  if (mark === m1 && thick === 2 && !(sealFirst && side === 0)) return isVoid(cells[wW]) ? step(cells, 2 - side) : undefined;
   return DONE;
 }
-function builder(thick) {
+function builder(thick, sealFirst = false) {
   return (nums, cells, r, out) => {
     const me = V(0, 0);
     const [n, e, s, w] = ADJ;
-    const south = wall(nums, cells, out, 2, thick);
+    const over = () => {
+      // Leave 5s so that none of the building rules fires again.
+      for (let k = 0; k < 9; k++) if (!isVoid(cells[BLOCK[k]])) out[k] = 5;
+    };
+    if (sealFirst && cells.includes(FOE)) {
+      // Keeper drops everything when the other robot shows up, and deals with it.
+      over();
+      return hunt(cells, r);
+    }
+    const south = wall(nums, cells, out, 2, thick, sealFirst);
     if (south !== undefined && south !== DONE) return south;
-    const north = wall(nums, cells, out, 0, thick);
+    const north = wall(nums, cells, out, 0, thick, sealFirst);
     if (north !== undefined && north !== DONE) return north;
     const fresh = nums[s] === 0 && nums[e] === 0 && nums[w] === 0;
     const t = nums[me];
     // North wall finished and nothing written here yet: start the walk south.
-    // On the walk, a number is written twice before it goes up by one, which makes 9 rows from 5 symbols.
-    if ((north === DONE && t === 0 && fresh) || (t >= 1 && t <= 4 && fresh)) {
-      if (cells[s] === NONE) out[OUT_ADJ[2]] = t === 0 ? 1 : t === nums[n] ? t + 1 : t;
+    // On the walk, a number is written twice before it goes up by one, which makes 9 rows from
+    // 5 symbols (10 for a sealFirst builder, which carries on to a second 5).
+    if (fresh && ((north === DONE && t === 0) || (t >= 1 && t <= 4) || (sealFirst && t === 5 && nums[n] === 4))) {
+      if (cells[s] === NONE) out[OUT_ADJ[2]] = t === 0 ? 1 : t === nums[n] && t < 5 ? t + 1 : t;
       return step(cells, 2);
     }
     // End of the walk: lay the first cell of the south wall.
-    if (t === 5 && nums[n] === 4 && fresh) {
+    if (t === 5 && nums[n] === (sealFirst ? 5 : 4) && fresh) {
       if (cells[s] !== NONE) return erasable(cells, 2) ? ERASE + 2 : -1;
       out[OUT_ADJ[2]] = 3;
       return FILL + 2;
     }
+    // South wall finished. The laps end a column or two west of the numbered column: step east to
+    // it, then walk back up it to give the north wall its inner layer.
+    if (sealFirst && south === DONE && t === 0) return step(cells, 1);
+    if (sealFirst && t >= 1 && nums[s] !== 0 && nums[e] === 0 && nums[w] === 0 && cells[n] === NONE && (nums[n] >= 1 || nums[V(0, -2)] === 1)) return MOVE + 0;
     // Start of the game (nothing written in sight, no void in sight): lay the first cell of the north wall.
     if (nums.every((v) => v === 0) && !cells.some(isVoid)) {
       if (cells[n] !== NONE) return -1;
       out[OUT_ADJ[0]] = 1;
       return FILL + 0;
     }
-    // Otherwise building is over (or was spoiled). Leave 5s so that none of the rules above fires again, and sit.
-    for (let k = 0; k < 9; k++) if (!isVoid(cells[BLOCK[k]])) out[k] = 5;
-    return -1;
+    // Otherwise building is over (or was spoiled).
+    over();
+    return sealFirst ? hunt(cells, r) : -1;
   };
 }
 export const fencer = builder(1);
 export const warden = builder(2);
+// Keeper: seal first with one-thick walls (an 11-row strip), then thicken both from the inside
+// (leaving 9 rows), then hunt for the other robot inside. See below for hunt().
+export const keeper = builder(2, true);
 
 // --- Digger: finds void and erases it. ----------------------------------------------------
 export function digger(nums, cells, r) {
@@ -169,6 +192,56 @@ export function jailer(nums, cells, r) {
   }
   if (r % 8 !== 0 && cells[ADJ[1]] === NONE) return MOVE + 1;
   return MOVE + blank[(r >> 3) % blank.length];
+}
+
+// --- Hunter: finds the other robot and builds a jail round it that cannot be opened. ------
+// Jailer voids only the four exits, and a prisoner can dig those out again. Hunter walks a
+// ring two cells out from its target and voids all eight cells round it. Each exit then
+// touches two full-void corners, so once the prisoner half-erases it, it is locked for good.
+const dist = (x, y) => Math.max(Math.abs(x), Math.abs(y));
+function hunt(cells, r) {
+  const blank = DIRS4.filter((d) => cells[ADJ[d]] === NONE);
+  const foe = cells.indexOf(FOE);
+  if (foe < 0) {
+    // Patrol: mostly east, sometimes north or south, so that every row gets looked at. Never digs.
+    if (!blank.length) return -1;
+    const want = r % 8 === 0 ? 2 : r % 8 === 1 ? 0 : 1;
+    if (cells[ADJ[want]] === NONE) return MOVE + want;
+    return MOVE + blank[(r >> 3) % blank.length];
+  }
+  const fx = (foe % 5) - 2;
+  const fy = Math.floor(foe / 5) - 2;
+  const away = (d) => Math.abs(OFFSET[d][0] - fx) + Math.abs(OFFSET[d][1] - fy);
+  // An exit of the target that is in reach: void it.
+  const exits = blank.filter((d) => away(d) === 1);
+  if (exits.length) return FILL + exits[r % exits.length];
+  if (!blank.length) {
+    // Walled in myself: dig out on the side away from the other robot.
+    const open = DIRS4.filter((d) => erasable(cells, d));
+    return open.length ? ERASE + best(open, away, r) : -1;
+  }
+  // Exits it still has, as far as the window shows: go and stand next to the nearest one.
+  const open = OFFSET.map(([x, y]) => [fx + x, fy + y]).filter(([x, y]) => dist(x, y) <= 2 && cells[V(x, y)] === NONE && (x !== 0 || y !== 0));
+  if (open.length) {
+    const gap = (d) => Math.min(...open.map(([x, y]) => Math.abs(x - OFFSET[d][0]) + Math.abs(y - OFFSET[d][1])));
+    const steps = blank.filter((d) => gap(d) > 0);
+    if (steps.length) return MOVE + best(steps, (d) => -gap(d), r);
+  }
+  // No exit left in sight. Lock the jail: void the corner cells, walking clockwise round it two cells out.
+  const corners = blank.filter((d) => dist(OFFSET[d][0] - fx, OFFSET[d][1] - fy) === 1);
+  if (corners.length) return FILL + corners[r % corners.length];
+  const px = -fx;
+  const py = -fy;
+  if (dist(px, py) < 2) {
+    const out = blank.filter((d) => dist(px + OFFSET[d][0], py + OFFSET[d][1]) === 2);
+    return MOVE + (out.length ? out : blank)[r % (out.length || blank.length)];
+  }
+  const d = py === -2 && px < 2 ? 1 : px === 2 && py < 2 ? 2 : py === 2 && px > -2 ? 3 : 0;
+  if (cells[ADJ[d]] === NONE) return MOVE + d;
+  return MOVE + blank[r % blank.length];
+}
+export function hunter(nums, cells, r) {
+  return hunt(cells, r);
 }
 
 // --- Evolved: a linear softmax policy whose weights were found by an evolution strategy. --
@@ -256,6 +329,8 @@ export const BOTS = [
   { id: 'sitter', name: 'Sitter', bot: sitter, blurb: 'Never does anything. Against it, the board is split by distance from where the robots happen to stand.' },
   { id: 'digger', name: 'Digger', bot: digger, blurb: 'Looks for void and erases it. It can take a one-thick wall apart; a two-thick wall it can only half-erase.' },
   { id: 'jailer', name: 'Jailer', bot: jailer, blurb: 'Hunts the other robot and voids any blank cell that touches both of them, to wall it in.' },
+  { id: 'hunter', name: 'Hunter', bot: hunter, blurb: 'Patrols until it finds the other robot, then circles it and voids all eight cells round it, which makes a jail that cannot be dug out of.' },
+  { id: 'keeper', name: 'Keeper', bot: keeper, blurb: 'Seals a strip quickly with one-thick walls, thickens them to two from the inside, then hunts for the other robot inside the strip. If the other robot turns up while it is building, it stops and hunts it at once.' },
   { id: 'fencer', name: 'Fencer', bot: fencer, blurb: 'Builds two wrap-around void walls, one cell thick, to fence off a ten-row strip (half the board), then sits in it.' },
   { id: 'warden', name: 'Warden', bot: warden, blurb: 'Like Fencer, but its walls are two cells thick and so can never be opened. They cost twice as long to build and leave it a nine-row strip.' },
 ];
