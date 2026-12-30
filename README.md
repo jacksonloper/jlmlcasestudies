@@ -13,7 +13,7 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
 - `case2/` - Case Study 2: Distribution Sampling
   - `frontend/` - Case 2 specific frontend pages (Case2.jsx, Case2Solutions.jsx)
   - `scripts/` - Case 2 specific Python scripts (generate_reference.py, generate_groundtruth.py)
-- `case6/` - Case Study 6: Colour Wars (teams of robots with a 5×5 view claiming territory on a torus)
+- `case6/` - Case Study 6: Colour Wars (teams of robots with a 5×5 view competing to colour a torus)
   - `frontend/` - `engine.js` (game rules), `bots.js` (the robots), `Case6.jsx` (interactive page)
   - `scripts/` - `tournament.mjs` (round robin), `train_evolved.mjs` (evolution-strategy training)
 - `dataset1/` - Shared dataset for case studies
@@ -166,13 +166,13 @@ This achieves Energy Score: ~0.5 (best possible with oracle access to true distr
 
 ## Case Study 6: Colour Wars
 
-Two teams of four robots, red and blue, share a 20×20 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, half-red, blue or half-blue. The robots start at fixed places (red in one column, blue ten columns east, five rows apart) but are not told where they are. One robot acts per turn, teams alternating. A robot can move N/S/E/W onto a blank cell or its own team's colour, lay its colour on a neighbour (blank → half → full, one step per action), or erase a coloured neighbour by one step (full → half → blank); a half cell cannot be cleared while it touches a full cell of the same colour. The action is a deterministic function of the 5×5 window around the robot (numbers, colours, other robots) and one random integer in 0..1024. Each turn the robot may also, for free, rewrite the numbers in the 3×3 block around it; that is the only memory and the only channel between team-mates. Illegal actions are cancelled. After 4000 turns, a team scores one point per cell carrying its colour (half counts the same as full), and the team with more wins.
+Two teams of 16 robots, red and blue, share a 40×40 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, half-red, blue or half-blue. The robots start on random cells and are not told where they are. One robot acts per turn, teams alternating. A robot can move N/S/E/W onto a blank cell or its own team's colour, lay its colour on a neighbour (blank → half → full, one step per action), or erase a coloured neighbour by one step (full → half → blank); a half cell cannot be cleared while it touches a full cell of the same colour. The action is a deterministic function of the 5×5 window around the robot (numbers, colours, other robots) and one random integer in 0..1024. Each turn the robot may also, for free, rewrite the numbers in the 3×3 block around it; that is the only memory and the only channel between team-mates. Illegal actions are cancelled. After 16000 turns (500 per robot), a team scores one point per cell carrying its colour (half counts the same as full), and the team with more wins.
 
 The engine and robots are plain JavaScript, shared by the browser page and the Node script (no Python or GPU needed). All robots are hand-written; nothing is trained.
 
 ```bash
-# Round robin between all robots: 100 seeds per pair, each played with both colour assignments
-node case6/scripts/tournament.mjs 100
+# Round robin between all robots: 50 random starting layouts per pair, each played with both colour assignments
+node case6/scripts/tournament.mjs 50
 ```
 
 `tournament.mjs` writes `case6/data/tournament.json`.

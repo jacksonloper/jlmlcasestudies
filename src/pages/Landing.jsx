@@ -30,7 +30,7 @@ export default function Landing() {
     {
       id: 'case6',
       title: 'Case Study 6: Colour Wars',
-      description: 'Two teams of robots that see only a 5×5 window compete to colour a 20×20 torus',
+      description: 'Two teams of robots that see only a 5×5 window compete to colour a 40×40 torus',
     },
   ];
 

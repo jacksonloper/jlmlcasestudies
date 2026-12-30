@@ -1,10 +1,9 @@
 // Case Study 6: Colour Wars — game engine.
 // Pure JS with no dependencies, shared by the browser arena and the Node scripts.
 //
-// World: a 20x20 torus. Every cell holds a number 0..5 (all 0 at the start) and is blank,
-// red, half-red, blue or half-blue. Each team has four robots, which start at fixed, equally
-// spaced cells: red down one column, blue down the opposite one. Robots take turns one at a
-// time, alternating teams. A robot's action is a deterministic function of what is in the 5x5
+// World: a 40x40 torus. Every cell holds a number 0..5 (all 0 at the start) and is blank,
+// red, half-red, blue or half-blue. Each team has 16 robots, which start on random cells.
+// Robots take turns one at a time, alternating teams. A robot's action is a deterministic function of what is in the 5x5
 // window centred on it (numbers, cell colours, other robots) plus one random integer in
 // [0, 1024]. It does not know where it is. Each turn it may also rewrite, for free, the
 // numbers in the 3x3 block centred on it: that is the only memory, and the only way
@@ -14,10 +13,10 @@
 // other team's. Score: the number of cells carrying the team's colour at the end. Half colour
 // counts the same as full.
 
-export const N = 20;
+export const N = 40;
 export const CELLS = N * N;
-export const TEAM = 4; // robots per team
-export const TURNS = 4000; // total turns per game (500 per robot)
+export const TEAM = 16; // robots per team
+export const TURNS = 16000; // total turns per game (500 per robot)
 export const RAND_MAX = 1024; // random integer is uniform on 0..1024 inclusive
 
 // Cell colours on the board.
@@ -62,10 +61,6 @@ export const BLOCK = [V(-1, -1), V(0, -1), V(1, -1), V(-1, 0), V(0, 0), V(1, 0),
 export const OUT_ADJ = [1, 5, 7, 3];
 export const OUT_SELF = 4;
 
-// Fixed start cells: red in column 5, blue in column 15, rows 2, 7, 12 and 17.
-export const START_COLUMN = [5, 15];
-export const START_ROWS = [2, 7, 12, 17];
-
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
@@ -81,15 +76,25 @@ const wrap = (v) => ((v % N) + N) % N;
 const fullOf = (c) => (c === RED_HALF ? RED : c === BLUE_HALF ? BLUE : c);
 const teamOf = (c) => (c === NONE ? -1 : c <= RED_HALF ? 0 : 1);
 
-// A fresh game. The seed only drives the per-turn random integers.
+// A fresh game. The seed fixes the start cells (all different, uniformly random) and the
+// per-turn random integers.
 export function makeGame(seed) {
+  const rng = mulberry32(seed);
+  const pos = [[], []];
+  const taken = new Set();
+  while (pos[1].length < TEAM) {
+    const p = Math.floor(rng() * CELLS);
+    if (taken.has(p)) continue;
+    taken.add(p);
+    pos[pos[0].length > pos[1].length ? 1 : 0].push(p);
+  }
   const g = {
     nums: new Uint8Array(CELLS),
     cols: new Uint8Array(CELLS),
-    pos: [0, 1].map((team) => START_ROWS.map((y) => y * N + START_COLUMN[team])), // pos[team][k]
+    pos, // pos[team][k]
     at: new Int8Array(CELLS).fill(-1), // which team has a robot on each cell (-1 = none)
     turn: 0,
-    rng: mulberry32(seed),
+    rng,
     last: null, // { team, k, action, legal, r } for the most recent turn
     // scratch buffers handed to the bots
     vn: new Uint8Array(25),
@@ -178,7 +183,7 @@ function write(g, p) {
 export function step(g, bots) {
   if (g.turn >= TURNS) return false;
   const team = g.turn & 1; // red, blue, red, blue, ...
-  const k = (g.turn >> 1) % TEAM; // ... each team cycling through its four robots
+  const k = (g.turn >> 1) % TEAM; // ... each team cycling through its robots
   const p = g.pos[team][k];
   look(g, team, p);
   const r = Math.floor(g.rng() * (RAND_MAX + 1));

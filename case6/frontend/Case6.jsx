@@ -4,7 +4,7 @@ import { makeGame, step, tally, N, TURNS, TEAM, RED, RED_HALF, BLUE, BLUE_HALF, 
 import * as engine from './engine.js';
 import { BOTS } from './bots.js';
 
-const CELL = 26;
+const CELL = 13;
 const SIZE = N * CELL;
 const RED_FILL = '#ef4444';
 const BLUE_FILL = '#3b82f6';
@@ -13,7 +13,7 @@ const SIDE_TEXT = ['text-red-600', 'text-blue-600'];
 
 const CELL_FILL = { [RED]: '#ef4444', [RED_HALF]: '#fca5a5', [BLUE]: '#3b82f6', [BLUE_HALF]: '#93c5fd' };
 
-const SAMPLE_CODE = `// All four of your robots run this. The 5x5 window is given row by row, north first;
+const SAMPLE_CODE = `// All of your robots run this. The 5x5 window is given row by row, north first;
 // index 12 is the robot's own cell, and its neighbours are N = 7, E = 13, S = 17, W = 11.
 // nums[25]:  the numbers 0..5.
 // cells[25]: 0 = blank, 1 = your colour, 2 = your half colour, 3 = their colour, 4 = their half colour.
@@ -35,7 +35,7 @@ function draw(canvas, g) {
   ctx.clearRect(0, 0, SIZE, SIZE);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '11px ui-monospace, monospace';
+  ctx.font = '8px ui-monospace, monospace';
   for (let i = 0; i < N * N; i++) {
     const x = (i % N) * CELL;
     const y = Math.floor(i / N) * CELL;
@@ -54,10 +54,10 @@ function draw(canvas, g) {
       const x = (p % N) * CELL + CELL / 2;
       const y = Math.floor(p / N) * CELL + CELL / 2;
       ctx.beginPath();
-      ctx.arc(x, y, CELL / 2 - 4, 0, 2 * Math.PI);
+      ctx.arc(x, y, CELL / 2 - 2, 0, 2 * Math.PI);
       ctx.fillStyle = team === 0 ? '#7f1d1d' : '#1e3a8a';
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
       ctx.lineWidth = 1;
@@ -66,12 +66,12 @@ function draw(canvas, g) {
 }
 
 function ScoreTrace({ history }) {
-  // history: [[red, blue], ...] sampled every 8 turns (once per round)
+  // history: [[red, blue], ...] sampled once per round (every robot has had a turn)
   const w = 520;
   const h = 90;
-  const top = 400;
+  const top = N * N;
   const line = (k) =>
-    history.map((s, i) => `${((i * 8) / TURNS) * w},${h - (s[k] / top) * (h - 4) - 2}`).join(' ');
+    history.map((s, i) => `${((i * 2 * TEAM) / TURNS) * w},${h - (s[k] / top) * (h - 4) - 2}`).join(' ');
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px] border border-gray-200 rounded bg-white" role="img" aria-label="Coloured cells of each team over the game">
       <polyline points={line(0)} fill="none" stroke={RED_FILL} strokeWidth="2" />
@@ -83,10 +83,10 @@ function ScoreTrace({ history }) {
 
 function Arena({ bots }) {
   const canvasRef = useRef(null);
-  const [redId, setRedId] = useState('fence');
-  const [blueId, setBlueId] = useState('painter');
+  const [redId, setRedId] = useState('warden');
+  const [blueId, setBlueId] = useState('raider');
   const [seed, setSeed] = useState(1);
-  const [speed, setSpeed] = useState(4);
+  const [speed, setSpeed] = useState(16);
   const [running, setRunning] = useState(false);
   const [, setTick] = useState(0);
   const gameRef = useRef(null);
@@ -109,7 +109,7 @@ function Arena({ bots }) {
       const g = gameRef.current;
       const pair = [find(redId), find(blueId)];
       for (let i = 0; i < n && step(g, pair); i++) {
-        if (g.turn % 8 === 0) historyRef.current.push(tally(g));
+        if (g.turn % (2 * TEAM) === 0) historyRef.current.push(tally(g));
       }
       if (g.turn >= TURNS) setRunning(false);
       setTick((t) => t + 1);
@@ -167,7 +167,7 @@ function Arena({ bots }) {
         <button className={button} onClick={() => { setRunning(false); reset(); }}>Reset</button>
         <label className="text-sm text-gray-700 flex items-center gap-2">
           Speed
-          <input type="range" min="1" max="40" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
+          <input type="range" min="1" max="160" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
         </label>
       </div>
       <canvas
@@ -257,8 +257,8 @@ function Tournament({ data }) {
         </tbody>
       </table>
       <p className="text-xs text-gray-500 mt-2">
-        Each pair played {2 * data.seeds} games of {data.turns} turns: {data.seeds} random seeds, each with the row team as red and
-        again as blue. Top line: share of games the row team won (draws count half). Bottom line: mean coloured cells at the
+        Each pair played {2 * data.seeds} games of {data.turns} turns: {data.seeds} random starting layouts, each with the row team
+        as red and again as blue. Top line: share of games the row team won (draws count half). Bottom line: mean coloured cells at the
         end, row team – column team. Overall excludes mirror matches.
       </p>
     </div>
@@ -321,7 +321,7 @@ export default function Case6() {
         <header className="mt-6 mb-10">
           <h1 className="text-4xl font-light text-gray-900 mb-2">Case Study 6: Colour Wars</h1>
           <p className="text-gray-600">
-            Two teams of four robots share a 20×20 torus. A robot can walk, lay its team&apos;s colour, and wear colour
+            Two teams of {TEAM} robots share a {N}×{N} torus. A robot can walk, lay its team&apos;s colour, and wear colour
             away. Its own colour is open ground to its team and a wall to the other, and the team with more colour on
             the board at the end wins. Each robot sees only the 5×5 patch
             around it and does not know where it is; the only memory, and the only way to talk to a team-mate, is the
@@ -332,12 +332,12 @@ export default function Case6() {
         <section className="mb-12">
           <h2 className={h2}>Rules</h2>
           <ul className="list-disc pl-6 space-y-2 text-gray-700">
-            <li>The world is a 20×20 grid that wraps around at the edges. Every cell has a number from 0 to 5 and is blank, red, half-red, blue or half-blue. At the start every cell is blank and every number is 0.</li>
+            <li>The world is a {N}×{N} grid that wraps around at the edges. Every cell has a number from 0 to 5 and is blank, red, half-red, blue or half-blue. At the start every cell is blank and every number is 0.</li>
             <li>
-              Each team has {TEAM} robots. They always start in the same places: red in one column, blue in the column ten
-              to the east, five rows apart. The robots are not told this, or anything else about where they are.
+              Each team has {TEAM} robots, which start on random cells. No part of the board is special, and a robot is
+              told nothing about where it is.
             </li>
-            <li>One robot acts per turn, the teams alternating, red first, for {TURNS} turns in total ({TURNS / (2 * TEAM)} per robot). All four robots of a team run the same program.</li>
+            <li>One robot acts per turn, the teams alternating, red first, for {TURNS} turns in total ({TURNS / (2 * TEAM)} per robot). All the robots of a team run the same program.</li>
             <li>
               On its turn a robot picks one of 12 actions: <strong>move</strong> north, south, east or west onto a cell
               that is blank or its own team&apos;s colour; <strong>lay</strong> its colour on a neighbouring cell, which raises it one
@@ -388,10 +388,7 @@ export default function Case6() {
             ))}
           </dl>
           <p className="text-gray-700 mt-4">
-            Fence and Squeeze are the two that coordinate. Each robot builds five cells of wall and the four stretches
-            join into a ring round the torus. A robot knows its stretch is finished when it sees the start of its
-            team-mate&apos;s, and if the team-mate never got there it carries on and builds that stretch too. Distances
-            are counted by writing numbers on the floor. The other teams use no numbers at all.
+            All of them are one routine with different switches. Only Herald writes numbers on the floor.
           </p>
         </section>
 
@@ -400,20 +397,20 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading tournament results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              The two teams that coordinate come first and second. Squeeze has a winning record against every other
-              team: 182 games to 17 against Painter, 161 to 39 against Fence, 130 to 70 against Raider. Fence beats
-              Painter 142 to 57 and is level with Raider (102 to 98). The walls are only 40 cells; their
-              job is to keep the other team out of ground that can then be painted without interference.
+              Warden beats each of the four simpler teams in at least 93 games of 100. Its one idea is to finish just
+              enough cells that every half cell has a full neighbour. Left to itself this produces a checkerboard of
+              full and half colour, which costs about three lays for two cells and cannot be wiped with single erases.
             </p>
             <p>
-              The four teams with no plan beat each other in a circle. Raider beats Painter (199 to 1) by wiping out
-              its unfinished half cells. Painter beats Mason (199 to 1) because finishing every cell is slow and Painter
-              reaches the blank cells first. Mason beats Vandal (125 to 68), and Vandal beats Raider (121 to 78).
+              The four simpler teams still beat each other in a circle: Raider beats Painter (100 to 0), Painter beats
+              Mason (100 to 0), Mason beats Vandal (66 to 33) and Vandal beats Raider (74 to 26).
             </p>
             <p>
-              How to read that circle: half colour is fast to lay and easy to wipe; full colour is slow to lay and hard
-              to wipe. Against a team that does not erase, speed wins. Against a team that does, unfinished colour is
-              lost.
+              Two attempts to improve on Warden did not. Sapper attacks protected colour more methodically and scores
+              52 to 48 against Warden. Herald marks the way to the front line on the floor so that idle robots gather
+              there, and scores 43 to 57. Neither differs from an even match by more than chance would allow over 100
+              games. These games do not freeze: between two Wardens the score is still changing in the last turns, and
+              the lead changes hands about 24 times a game.
             </p>
           </div>
         </section>
@@ -421,7 +418,7 @@ export default function Case6() {
         <section className="mb-12">
           <h2 className={h2}>Write your own</h2>
           <p className="text-gray-700 mb-3">
-            The body of a function that all four of your robots run. It then appears as &quot;Custom&quot; in the arena menus.
+            The body of a function that all of your robots run. It then appears as &quot;Custom&quot; in the arena menus.
           </p>
           <Workshop onCompile={(bot) => setCustom(() => bot)} active={!!custom} />
         </section>

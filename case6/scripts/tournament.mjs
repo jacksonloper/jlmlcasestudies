@@ -1,6 +1,6 @@
 // Round robin between the hand-written team robots.
 //   node case6/scripts/tournament.mjs [seeds]
-// Start positions are fixed, so a seed only changes the random integers the robots are given.
+// A seed fixes the random start cells and the random integers the robots are given.
 // Every pairing is played from each seed twice, once with each team as red (red moves first).
 // Writes case6/data/tournament.json.
 import { writeFileSync, mkdirSync } from 'node:fs';
