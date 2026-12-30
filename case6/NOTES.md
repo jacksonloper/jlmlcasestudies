@@ -76,9 +76,12 @@ as Pair, moves less, and keeps a team-mate in sight far more (59% of turns vs 22
 - Browser tests: the repo's pinned Playwright has no browser here. Use a temporary config
   with `launchOptions.executablePath: '/opt/pw-browsers/chromium'`, run
   `npx playwright test tests/case6.spec.js -c <that config> --trace off`, then delete it.
-- Modal: the user saved a throwaway key on the Default environment as `MODAL_COMMAND`
-  (repo `CLAUDE.md` says `MODAL_TOKEN_COMMAND`; ask or reconcile). It only appears in a
-  session started after it was saved. Run it without echoing it and keep it out of the
-  transcript; the user asked to be told if it ever leaks. Modal has not been needed yet:
-  the trainer is plain JavaScript on CPU, so using Modal means wrapping or porting it.
+- Modal works from a cloud session (checked with a hello-world run), with three catches:
+  the key is in `MODAL_COMMAND` (repo `CLAUDE.md` says `MODAL_TOKEN_COMMAND`); its value is
+  wrapped in double quotes, so strip them before running it; and the client cannot get
+  through the session proxy until `pip install 'modal[api-proxy-support]'` (without it the
+  only error is "Could not connect to the Modal server"). Run the command without echoing
+  it and keep it out of the transcript; the user asked to be told if it ever leaks. Modal
+  has not been needed yet: the trainer is plain JavaScript on CPU, so using Modal means
+  wrapping or porting it.
 - Repo rule: never show results that did not come from a real run.
