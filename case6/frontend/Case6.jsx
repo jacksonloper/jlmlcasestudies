@@ -259,7 +259,7 @@ function Tournament({ data }) {
         </tbody>
       </table>
       <p className="text-xs text-gray-500 mt-2">
-        Each pair played {data.boards} random boards twice, swapping colours ({2 * data.boards} games of {data.turns} turns).
+        Each pair played {data.boards} random starting positions twice, swapping colours ({2 * data.boards} games of {data.turns} turns).
         Top line: share of games the row robot won (draws count half). Bottom line: mean cells held at the end, row robot –
         column robot. Overall excludes mirror matches.
       </p>
