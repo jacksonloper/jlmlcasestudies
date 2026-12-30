@@ -6,7 +6,7 @@
 //   r        : one random integer in 0..1024
 //   out[9]   : the numbers of the 3x3 block around the robot (index 4 is its own cell). Whatever
 //              the robot leaves here is written to the board for free. This is its only memory.
-import { V, ADJ, OUT_ADJ, OUT_SELF, MOVE, PAINT, ERASE, FILL, NONE, OWN, ENEMY, FOE, VOID, RAND_MAX } from './engine.js';
+import { V, ADJ, BLOCK, OUT_ADJ, OUT_SELF, MOVE, PAINT, ERASE, FILL, NONE, OWN, ENEMY, FOE, VOID, HALF, RAND_MAX } from './engine.js';
 import EVOLVED_WEIGHTS from './evolvedWeights.js';
 
 // View indices of the cells on each side of the robot (the two rows/columns facing direction d).
@@ -27,8 +27,16 @@ const BEYOND = [
   [V(-2, 0), V(-1, -1), V(-1, 1)],
 ];
 
-// Cells a boxed-in robot can dig through: its own paint, or void (which takes two erases).
-const soft = (c) => c === OWN || c >= VOID;
+// The four neighbours of each neighbour, as view indices.
+const AROUND = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([x, y]) => [V(x, y - 1), V(x + 1, y), V(x, y + 1), V(x - 1, y)].filter((i) => i !== V(0, 0)));
+// Can the neighbour in direction d be erased? Half-erased void cannot while it touches full void.
+const erasable = (cols, d) => {
+  const c = cols[ADJ[d]];
+  if (c === HALF) return !AROUND[d].some((i) => cols[i] === VOID);
+  return c === OWN || c === ENEMY || c === VOID;
+};
+// Directions a boxed-in robot can dig in: through its own paint, or through void that can be cleared.
+const soft = (cols, d) => cols[ADJ[d]] !== ENEMY && erasable(cols, d);
 
 const count = (cols, cells, colour) => {
   let n = 0;
@@ -56,7 +64,7 @@ export function randomBot(nums, cols, r) {
 }
 
 // --- Magpie: paint everything next to you, but always keep one way out. ------------------
-function magpieCore(cols, r) {
+function magpieCore(cols, r, digVoid = true) {
   const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE);
   const open = (d) => count(cols, SIDE[d], NONE);
   if (blank.length >= 2) {
@@ -76,9 +84,10 @@ function magpieCore(cols, r) {
   // Otherwise tunnel through own paint, north or east only, towards whichever side shows more
   // cells that are not yet ours. Together with the dead-end rule this makes a straight tunnel:
   // erase ahead, step in, repaint behind.
-  const walls = [0, 1].filter((d) => soft(cols[ADJ[d]]));
+  const diggable = (d) => soft(cols, d) && (digVoid || cols[ADJ[d]] === OWN);
+  const walls = [0, 1].filter(diggable);
   if (!walls.length) {
-    const rest = [2, 3].filter((d) => soft(cols[ADJ[d]]));
+    const rest = [2, 3].filter(diggable);
     return rest.length ? ERASE + rest[0] : -1;
   }
   return ERASE + best(walls, (d) => SIDE[d].length - count(cols, SIDE[d], OWN), r);
@@ -88,15 +97,16 @@ export function magpie(nums, cols, r) {
 }
 
 // --- Raider: go after enemy paint first, otherwise behave like Magpie. --------------------
-export function raider(nums, cols, r) {
+function raiderCore(cols, r, digVoid = true) {
   const enemy = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === ENEMY);
   if (enemy.length) return ERASE + enemy[r % enemy.length];
-  if (count(cols, SIDE[0], ENEMY) + count(cols, SIDE[2], ENEMY) + count(cols, SIDE[1], ENEMY) + count(cols, SIDE[3], ENEMY) > 0) {
-    // Enemy paint in sight but not in reach: walk towards it if a blank cell leads that way.
-    const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE && count(cols, SIDE[d], ENEMY) > 0);
-    if (blank.length) return MOVE + best(blank, (d) => count(cols, SIDE[d], ENEMY), r);
-  }
-  return magpieCore(cols, r);
+  // Enemy paint in sight but not in reach: walk towards it if a blank cell leads that way.
+  const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE && count(cols, SIDE[d], ENEMY) > 0);
+  if (blank.length) return MOVE + best(blank, (d) => count(cols, SIDE[d], ENEMY), r);
+  return magpieCore(cols, r, digVoid);
+}
+export function raider(nums, cols, r) {
+  return raiderCore(cols, r);
 }
 
 // --- Vandal: never paints. Erases enemy paint and wanders looking for more. --------------
@@ -105,7 +115,7 @@ export function vandal(nums, cols, r) {
   if (enemy.length) return ERASE + enemy[r % enemy.length];
   const blank = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE);
   if (!blank.length) {
-    const own = [0, 1, 2, 3].filter((d) => soft(cols[ADJ[d]]));
+    const own = [0, 1, 2, 3].filter((d) => soft(cols, d));
     return own.length ? ERASE + own[r % own.length] : -1;
   }
   // Mostly head for enemy paint; one move in eight is random so it does not get stuck.
@@ -143,7 +153,7 @@ export function plough(nums, cols, r, out) {
   if (cols[s] === NONE) return MOVE + 2;
   if (cols[n] === NONE) return MOVE + 0;
   if (cols[w] === NONE) return MOVE + 3;
-  return soft(cols[e]) ? ERASE + 1 : -1;
+  return soft(cols, 1) ? ERASE + 1 : -1;
 }
 
 // --- Scribe: Magpie with a compass. -------------------------------------------------------
@@ -168,7 +178,7 @@ export function scribe(nums, cols, r, out) {
   }
   const enemy = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === ENEMY);
   if (enemy.length) return ERASE + enemy[r % enemy.length];
-  const walls = [0, 1, 2, 3].filter((d) => soft(cols[ADJ[d]]));
+  const walls = [0, 1, 2, 3].filter((d) => soft(cols, d));
   if (!walls.length) return -1;
   // Head for cells that are not ours if any are in sight; otherwise keep the heading written
   // underfoot; otherwise pick a new one at random.
@@ -197,6 +207,75 @@ export function mason(nums, cols, r) {
   const shared = [0, 1, 2, 3].filter((d) => cols[ADJ[d]] === NONE && TOUCHES[d].some((i) => cols[i] === FOE));
   if (shared.length) return FILL + shared[r % shared.length];
   return magpieCore(cols, r);
+}
+
+// --- Warden: seal off a strip of the torus with void, then paint it from the inside. ------
+// A void wall two cells thick can never be opened from one side, so two such walls that wrap
+// right round the torus enclose a strip for good. Warden builds one wall to its north, walks
+// nine rows south, builds a second wall to its south, and then takes the strip like Raider.
+// With no memory, every step of that plan is read off the board:
+//   numbers on void cells  1, 2 = outer and inner layer of the north wall; 3, 4 = same for the south wall
+//   numbers on blank cells 1,1,2,2,3,3,4,4,5 down one column = the nine-row walk south
+//   5 everywhere it has been since = "building is over"
+const isVoid = (c) => c >= VOID;
+const step = (cols, d) => (cols[ADJ[d]] === NONE ? MOVE + d : erasable(cols, d) ? ERASE + d : -1);
+const DONE = -2;
+// Work on the wall on side `side` (0 = north, 2 = south). Returns an action, DONE when the wall
+// overhead is finished, or undefined when there is no such wall here.
+function wall(nums, cols, out, side) {
+  const f = side === 0 ? -1 : 1;
+  const m1 = side === 0 ? 1 : 3;
+  const w1 = V(0, f);
+  const w2 = V(0, 2 * f);
+  const wE = V(1, f);
+  const wW = V(-1, f);
+  const outer = (i) => isVoid(cols[i]) && nums[i] === m1;
+  const second = outer(w2); // the cell beyond is outer wall: this one belongs to the inner layer
+  const first = !isVoid(cols[w2]) && (outer(wE) || outer(wW)); // continue the outer layer
+  const c = cols[w1];
+  if (!isVoid(c)) {
+    if (!second && !first) return undefined;
+    if (c !== NONE) return erasable(cols, side) ? ERASE + side : -1; // clear paint off the wall line, or wait for the other robot
+    out[OUT_ADJ[side]] = second ? m1 + 1 : m1;
+    return FILL + side;
+  }
+  const mark = nums[w1];
+  if (mark !== m1 && mark !== m1 + 1) return undefined;
+  if (!isVoid(cols[wE])) return step(cols, 1); // wall not yet built to the east: keep going
+  if (mark === m1) return isVoid(cols[wW]) ? step(cols, 2 - side) : undefined; // outer lap done: step back one row
+  return DONE;
+}
+export function warden(nums, cols, r, out) {
+  const me = V(0, 0);
+  const [n, e, s, w] = ADJ;
+  const south = wall(nums, cols, out, 2);
+  if (south !== undefined && south !== DONE) return south;
+  const north = wall(nums, cols, out, 0);
+  if (north !== undefined && north !== DONE) return north;
+  const fresh = nums[s] === 0 && nums[e] === 0 && nums[w] === 0;
+  const t = nums[me];
+  // North wall finished and nothing written here yet: start the walk south.
+  // On the walk, a number is written twice before it goes up by one, which makes 9 rows from 5 symbols.
+  if ((north === DONE && t === 0 && fresh) || (t >= 1 && t <= 4 && fresh)) {
+    if (cols[s] === NONE) out[OUT_ADJ[2]] = t === 0 ? 1 : t === nums[n] ? t + 1 : t;
+    return step(cols, 2);
+  }
+  // End of the walk: lay the first cell of the south wall.
+  if (t === 5 && nums[n] === 4 && fresh) {
+    if (cols[s] !== NONE) return erasable(cols, 2) ? ERASE + 2 : -1;
+    out[OUT_ADJ[2]] = 3;
+    return FILL + 2;
+  }
+  // Start of the game (nothing written in sight, no void in sight): lay the first cell of the north wall.
+  if (nums.every((v) => v === 0) && !cols.some(isVoid)) {
+    if (cols[n] !== NONE) return erasable(cols, 0) ? ERASE + 0 : -1;
+    out[OUT_ADJ[0]] = 1;
+    return FILL + 0;
+  }
+  // Otherwise take the strip like Raider (erase enemy paint, paint everything), leaving 5s so
+  // that none of the rules above fires again. It never digs at its own walls.
+  for (let k = 0; k < 9; k++) if (!isVoid(cols[BLOCK[k]])) out[k] = 5;
+  return raiderCore(cols, r, false);
 }
 
 // --- Jammer: Magpie that also scribbles 5 over every number it can reach. -----------------
@@ -257,8 +336,8 @@ export function makeLinearBot(w, { writes = true } = {}) {
       for (let d = 0; d < 4; d++) {
         const a = t * 4 + d;
         const target = cols[ADJ[d]];
-        // move, paint and void need a blank target; erase needs a coloured or void one
-        if (t === 2 ? target === NONE || target === FOE : target !== NONE) {
+        // move, paint and void need a blank target; erase needs a target that can be erased
+        if (t === 2 ? !erasable(cols, d) : target !== NONE) {
           logits[a] = -Infinity;
           continue;
         }
@@ -296,6 +375,7 @@ export const BOTS = [
   { id: 'raider', name: 'Raider', bot: raider, blurb: 'Magpie, except that any enemy paint in view comes first: walk to it and erase it. Ignores the numbers.' },
   { id: 'scribe', name: 'Scribe', bot: scribe, blurb: 'Magpie with a compass: it writes its heading on the board so it can tunnel straight in any direction.' },
   { id: 'mason', name: 'Mason', bot: mason, blurb: 'Magpie that lays void on any blank cell touching both robots, to wall the other one in. Ignores the numbers.' },
+  { id: 'warden', name: 'Warden', bot: warden, blurb: 'Builds two wrap-around void walls, each two cells thick, to seal off a nine-row strip, then paints the strip from the inside, erasing any enemy paint caught in it. Uses the numbers to keep its place in the plan.' },
   { id: 'jammer', name: 'Jammer', bot: jammer, blurb: 'Magpie that also overwrites every number within reach with a 5, to spoil other robots\' notes.' },
 ];
 if (EVOLVED_WEIGHTS) {

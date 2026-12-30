@@ -166,7 +166,7 @@ This achieves Energy Score: ~0.5 (best possible with oracle access to true distr
 
 ## Case Study 6: Paint Wars
 
-Two robots, red and blue, take turns on a 20×20 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, blue or void. A robot's action (move N/S/E/W, paint a blank neighbour its own colour, erase a neighbour of either colour, or turn a blank neighbour into void, which takes two erases to undo) is a deterministic function of the 5×5 window around it (numbers, colours and the other robot if present) and one random integer in 0..1024. Each turn it may also, for free, rewrite the numbers in the 3×3 block around it; that is its only memory. Robots cannot enter coloured or void cells, and illegal actions are cancelled. After 2000 turns, the robot with more cells in its colour wins.
+Two robots, red and blue, take turns on a 20×20 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, blue or void. A robot's action (move N/S/E/W, paint a blank neighbour its own colour, erase a neighbour of either colour, or turn a blank neighbour into void, which takes two erases to undo; a half-erased void cannot be cleared while it touches full void, so a void wall two cells thick is permanent) is a deterministic function of the 5×5 window around it (numbers, colours and the other robot if present) and one random integer in 0..1024. Each turn it may also, for free, rewrite the numbers in the 3×3 block around it; that is its only memory. Robots cannot enter coloured or void cells, and illegal actions are cancelled. After 2000 turns, the robot with more cells in its colour wins.
 
 The engine and robots are plain JavaScript, shared by the browser page and the Node scripts (no Python or GPU needed):
 

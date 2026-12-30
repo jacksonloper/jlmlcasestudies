@@ -24,7 +24,9 @@ export const OWN = 1;
 export const ENEMY = 2;
 export const FOE = 3; // the (blank) cell the other robot is standing on
 // Void: a cell that is neither blank nor coloured. Nobody can enter it or paint it.
-// It takes two erases to turn void back into blank: VOID -> HALF -> blank.
+// It takes two erases to turn void back into blank: VOID -> HALF -> blank. The second
+// step is not allowed while any of the cell's four neighbours is full VOID, so a wall of
+// void two cells thick can never be opened from one side.
 export const VOID = 4;
 export const HALF = 5;
 
@@ -137,6 +139,11 @@ export function apply(g, who, action) {
     if (c === NONE) return false;
     if (c === VOID) g.cols[t] = HALF;
     else {
+      if (c === HALF) {
+        const tx = t % N;
+        const ty = (t - tx) / N;
+        for (let k = 0; k < 4; k++) if (g.cols[wrap(ty + DY[k]) * N + wrap(tx + DX[k])] === VOID) return false;
+      }
       g.cols[t] = NONE;
       if (c !== HALF) g.score[c - 1]--;
     }
