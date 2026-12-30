@@ -418,7 +418,6 @@ export default function Case6() {
               neighbouring rungs at the top are close, 769 to 732 for Pair against Sapper.
             </p>
           </div>
-          </div>
         </section>
 
         <section className="mb-12">
