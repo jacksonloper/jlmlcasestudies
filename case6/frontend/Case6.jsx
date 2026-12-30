@@ -386,6 +386,23 @@ export default function Case6() {
         <section className="mb-12">
           <h2 className={h2}>Tournament</h2>
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
+          <div className="text-gray-700 mt-4 space-y-3">
+            <p>
+              The Evolved robot finishes first: it wins every game against Random, Vandal and Plough and 88% against
+              Magpie, the best hand-written painter. Raider is the exception. Evolved wins only 56% of those games, by
+              about 53 cells to 50.
+            </p>
+            <p>
+              Erasing drags everyone down. An erase and a paint each cost one turn, so a robot that erases enemy paint
+              cancels the enemy&apos;s work one for one and paints nothing itself meanwhile. Vandal never scores, yet it
+              holds Magpie to 76 cells where Magpie takes 348 against Random. Raider holds every serious opponent to
+              about 50 to 60 cells and ends with about the same number itself.
+            </p>
+            <p>
+              The results are not a simple ranking. Magpie beats Raider in 85% of their games (60 cells to 57), Evolved
+              beats Magpie in 88%, and yet Raider nearly breaks even with Evolved.
+            </p>
+          </div>
         </section>
 
         <section className="mb-12">
@@ -395,7 +412,7 @@ export default function Case6() {
             window shows to be illegal, and uses the random integer to sample from the softmax. The same weights are
             reused for all four directions by rotating the window, which leaves 453 weights. They start at zero (a
             uniformly random legal action) and are trained with an evolution strategy: each generation, 80 perturbed copies
-            each play 20 games against the five hand-written robots, and the weights move towards the perturbations that
+            each play 20 games (four against each of the five hand-written robots), and the weights move towards the perturbations that
             won by more.
           </p>
           {training ? (
@@ -422,6 +439,12 @@ export default function Case6() {
           ) : (
             <p className="text-gray-500">Loading training history…</p>
           )}
+          <p className="text-gray-700 mt-4">
+            Training ran for 500 generations (800,000 games). Most of the gain comes in the first 50: the margin against
+            Magpie goes from −295 cells to about +20 and then drifts between +25 and +58. Against Raider it climbs from
+            −250 to roughly level and stays within about 10 cells of zero. The curve is noisy because each
+            point is an average over only 50 games per opponent.
+          </p>
         </section>
 
         <section className="mb-12">
