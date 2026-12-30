@@ -47,6 +47,10 @@
   {
    "id": "sapper",
    "name": "Sapper"
+  },
+  {
+   "id": "learned",
+   "name": "Learned"
   }
  ],
  "results": [
@@ -156,6 +160,16 @@
    "games": 100,
    "cellsFor": 0,
    "cellsAgainst": 1574.97,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "sitter",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 0,
+   "cellsAgainst": 1581.93,
    "wins": 0,
    "draws": 0,
    "losses": 100
@@ -271,6 +285,16 @@
    "losses": 100
   },
   {
+   "a": "random",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 5.22,
+   "cellsAgainst": 1572.26,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
    "a": "painter",
    "b": "sitter",
    "games": 100,
@@ -381,6 +405,16 @@
    "losses": 99
   },
   {
+   "a": "painter",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 117.3,
+   "cellsAgainst": 1461.81,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
    "a": "mason",
    "b": "sitter",
    "games": 100,
@@ -486,6 +520,16 @@
    "games": 100,
    "cellsFor": 626.81,
    "cellsAgainst": 940.11,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "mason",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 165.74,
+   "cellsAgainst": 1413.81,
    "wins": 0,
    "draws": 0,
    "losses": 100
@@ -601,6 +645,16 @@
    "losses": 100
   },
   {
+   "a": "raider",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 56.5,
+   "cellsAgainst": 1508.26,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
    "a": "vandal",
    "b": "sitter",
    "games": 100,
@@ -709,6 +763,16 @@
    "wins": 4,
    "draws": 1,
    "losses": 95
+  },
+  {
+   "a": "vandal",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 197.36,
+   "cellsAgainst": 1374.03,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
   },
   {
    "a": "warden",
@@ -821,6 +885,16 @@
    "losses": 75
   },
   {
+   "a": "warden",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 161.38,
+   "cellsAgainst": 1397.04,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
    "a": "herald",
    "b": "sitter",
    "games": 100,
@@ -929,6 +1003,16 @@
    "wins": 22,
    "draws": 0,
    "losses": 78
+  },
+  {
+   "a": "herald",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 153.2,
+   "cellsAgainst": 1407.89,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
   },
   {
    "a": "pair",
@@ -1041,6 +1125,16 @@
    "losses": 35
   },
   {
+   "a": "pair",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 304.87,
+   "cellsAgainst": 1245.69,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
    "a": "legion",
    "b": "sitter",
    "games": 100,
@@ -1151,6 +1245,16 @@
    "losses": 38
   },
   {
+   "a": "legion",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 301.75,
+   "cellsAgainst": 1248.26,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
    "a": "sapper",
    "b": "sitter",
    "games": 100,
@@ -1256,6 +1360,136 @@
    "games": 100,
    "cellsFor": 748.85,
    "cellsAgainst": 748.85,
+   "wins": 50,
+   "draws": 0,
+   "losses": 50
+  },
+  {
+   "a": "sapper",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 281.36,
+   "cellsAgainst": 1269.14,
+   "wins": 0,
+   "draws": 0,
+   "losses": 100
+  },
+  {
+   "a": "learned",
+   "b": "sitter",
+   "games": 100,
+   "cellsFor": 1581.93,
+   "cellsAgainst": 0,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "random",
+   "games": 100,
+   "cellsFor": 1572.26,
+   "cellsAgainst": 5.22,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "painter",
+   "games": 100,
+   "cellsFor": 1461.81,
+   "cellsAgainst": 117.3,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "mason",
+   "games": 100,
+   "cellsFor": 1413.81,
+   "cellsAgainst": 165.74,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "raider",
+   "games": 100,
+   "cellsFor": 1508.26,
+   "cellsAgainst": 56.5,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "vandal",
+   "games": 100,
+   "cellsFor": 1374.03,
+   "cellsAgainst": 197.36,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "warden",
+   "games": 100,
+   "cellsFor": 1397.04,
+   "cellsAgainst": 161.38,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "herald",
+   "games": 100,
+   "cellsFor": 1407.89,
+   "cellsAgainst": 153.2,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "pair",
+   "games": 100,
+   "cellsFor": 1245.69,
+   "cellsAgainst": 304.87,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "legion",
+   "games": 100,
+   "cellsFor": 1248.26,
+   "cellsAgainst": 301.75,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "sapper",
+   "games": 100,
+   "cellsFor": 1269.14,
+   "cellsAgainst": 281.36,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0
+  },
+  {
+   "a": "learned",
+   "b": "learned",
+   "games": 100,
+   "cellsFor": 769.03,
+   "cellsAgainst": 769.03,
    "wins": 50,
    "draws": 0,
    "losses": 50

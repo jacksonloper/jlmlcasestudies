@@ -168,14 +168,17 @@ This achieves Energy Score: ~0.5 (best possible with oracle access to true distr
 
 Two teams of 16 robots, red and blue, share a 40×40 torus. Every cell has a number 0–5 (all 0 at the start) and is blank, red, half-red, blue or half-blue. The robots start on random cells and are not told where they are. One robot acts per turn, teams alternating. A robot can move N/S/E/W onto a blank cell or its own team's colour, lay its colour on a neighbour (blank → half → full, one step per action), or erase a coloured neighbour by one step (full → half → blank); a half cell cannot be cleared while it touches a full cell of the same colour, unless it is the other team's and the eraser has a team-mate in its 5×5 window. The action is a deterministic function of the 5×5 window around the robot (numbers, colours, other robots) and one random integer in 0..1024. Each turn the robot may also, for free, rewrite the numbers in the 3×3 block around it; that is the only memory and the only channel between team-mates. Illegal actions are cancelled. After 16000 turns (500 per robot), a team scores one point per cell carrying its colour (half counts the same as full), and the team with more wins.
 
-The engine and robots are plain JavaScript, shared by the browser page and the Node script (no Python or GPU needed). All robots are hand-written; nothing is trained.
+The engine and robots are plain JavaScript, shared by the browser page and the Node scripts (no Python or GPU needed):
 
 ```bash
 # Round robin between all robots: 50 random starting layouts per pair, each played with both colour assignments
 node case6/scripts/tournament.mjs 50
+
+# Retrain the Learned robot (linear policy, evolution strategy) for 300 generations; about 35 minutes on 4 cores
+node case6/scripts/train_learned.mjs 300
 ```
 
-`tournament.mjs` writes `case6/data/tournament.json`.
+`tournament.mjs` writes `case6/data/tournament.json`; `train_learned.mjs` writes `case6/frontend/learnedWeights.js` and `case6/data/learned_training.csv`. Rerun the tournament after retraining.
 
 ## Deployment
 

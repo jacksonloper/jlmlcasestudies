@@ -414,7 +414,8 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading tournament results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              The teams now form a ladder, each rung adding one idea to the one below.
+              The Learned robot beats every hand-written team in all 100 games; see below. The hand-written teams
+              form a ladder, each rung adding one idea to the one below.
             </p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Raider (wipe unprotected enemy colour) beats Painter in all 100 games.</li>
@@ -436,7 +437,15 @@ export default function Case6() {
 
         <section className="mb-12">
           <h2 className={h2}>The learned robot</h2>
-          {/*LEARNED_TEXT_1*/}
+          <p className="text-gray-700 mb-4">
+            The Learned robot is a linear policy with 603 weights. For each direction it turns its window so that
+            direction points north and adds up one weight per cell for the cell&apos;s colour and one for who is
+            standing there, giving a score for moving, laying and erasing that way. Illegal actions are struck out and
+            the action is drawn from the softmax of the rest. It does not read or write the floor numbers. It was
+            trained from all-zero weights by an evolution strategy: each generation tries 40 pairs of opposite random
+            changes, each candidate plays twelve games (two against each of Painter, Raider, Vandal, Warden, Sapper
+            and Pair), and the weights move towards the changes that finished further ahead.
+          </p>
           {training ? (
             <Plot
               data={Object.keys(TRACE_COLORS).map((id) => ({
@@ -461,7 +470,24 @@ export default function Case6() {
           ) : (
             <p className="text-gray-500">Loading training history…</p>
           )}
-          {/*LEARNED_TEXT_2*/}
+          <div className="text-gray-700 mt-4 space-y-3">
+            <p>
+              Training ran for 300 generations (288,000 games). The robot starts 1,126 cells behind on average. By
+              generation 30 it is ahead of all six opponents on held-out layouts, and by the end it is ahead of Pair, the
+              best hand-written team, by 861 cells.
+            </p>
+            <p>
+              In the tournament it wins all 100 games against every hand-written team, 1,246 cells to 305 against
+              Pair.
+            </p>
+            <p>
+              It does not win in the opening. In one game against Pair that was looked at closely, the two were level
+              at turn 3,000 (664 cells to 649) and the Learned robot then took ground steadily to finish 1,226 to 313.
+              Over the last 10,000 turns of three such games it erased about twice as often as Pair (4,609 erases to
+              2,272), moved less (6,030 moves to 8,901), and had a team-mate in sight on 59% of its turns against
+              Pair&apos;s 22%.
+            </p>
+          </div>
         </section>
 
         <section className="mb-12">
