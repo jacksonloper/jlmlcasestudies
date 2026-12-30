@@ -416,6 +416,11 @@ export default function Case6() {
             it and does not know where it is; the only memory, and the only way to talk to a team-mate, is the number
             a robot leaves on the cell it is standing on.
           </p>
+          <p className="text-gray-600 mt-3">
+            A different set of rules is on trial on its own page:{' '}
+            <Link to="/case6/forest" className="text-blue-600 hover:text-blue-800">Forest flags</Link>, capture the flag with
+            trees, headings and floor arrows.
+          </p>
         </header>
 
         <section className="mb-12">

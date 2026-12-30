@@ -59,3 +59,19 @@ test.describe('Case Study 6 battle links', () => {
     await expect(page.getByTestId('linked-robots')).toBeVisible();
   });
 });
+
+test.describe('Case Study 6: Forest flags', () => {
+  test('the arena plays a full game and a rule change restarts it', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/case6/forest');
+    await expect(page.locator('h1')).toContainText('Forest flags');
+    await page.getByRole('button', { name: 'Skip to end' }).click();
+    await expect(page.getByText('Round 400 / 400')).toBeVisible();
+    const captures = parseInt((await page.getByTestId('red-score').textContent()).replace('Red ', ''), 10);
+    expect(captures).toBeGreaterThan(0);
+    await page.getByLabel('Trees seed').selectOption('every');
+    await expect(page.getByText('Round 0 / 400')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

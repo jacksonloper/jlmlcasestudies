@@ -108,6 +108,38 @@ is about the earlier rules, whose code and data are kept but no longer shown on 
   core-guarding defender, thick-line attackers, and any training under these rules. The
   trainer (`train_learned.mjs`) still targets the old engine.
 
+## Forest flags (experiment; page at /case6/forest)
+
+The user's "radical departure" after Trail Wars still gave the numbers no job: capture the
+flag, 4 robots a side, headings (view turned so the heading is up), 7x7 view, actions step /
+plant / cut, free arrows on the 3x3 (a private layer per team), fixed flags, trees that spread.
+Planting costs k turns, felling j cuts, both stored on the cell so two robots halve the time;
+a tree seeds its four neighbours n rounds after it appears (`seeding: 'once'`) or every n
+rounds (`'every'`). Code: `frontend/forest/` (engine, bots, page), `scripts/forest_explore.mjs`
+(one round robin), `scripts/forest_sweep.mjs` (twelve option settings ->
+`data/forest_sweep.json`). Defaults: 31x15, k 3, j 5, n 15, once, 400 rounds.
+
+Choices I made that the user has not confirmed: touch the flag to capture and go back to the
+start; score = captures over a fixed game; a tie for a seeded cell leaves it empty; no
+seeding onto robots, saplings or flags; saplings can be walked over by anyone and go in one
+cut; private arrow layers; heading changes only on a successful step; plant and cut work in
+any of the four relative directions.
+
+- Without a keep-out rule the game is broken: four robots standing round their flag cannot
+  be beaten (Sitter drew every game 0-0). Rule added: a team's robots may not stand on the
+  four cells next to its own flag (its trees may). Starts moved to two cells out.
+- Arrows pay, for the first time: Rush + arrows beats Rush 16-0 under all twelve settings,
+  Guard + arrows beats Guard under eleven. But it is the compass: with a heading-relative
+  view a robot that turns is lost, and arrows saying "their flag is that way" fix it. The
+  rules were built to need exactly this, so it is not yet evidence of richer signalling.
+- Attack beats defence, against my prediction: one defender and three attackers is best
+  under ten of twelve settings; Turtle (all four at home) wins 4-28%. 15-38 captures a game.
+- Once v every, and k, j within the ranges tried, change little for these robots. The
+  robots are crude (defenders plant a ring and get in the way), so do not read much into
+  what the options do until better robots exist.
+- Untried: any second meaning for arrows (alarm, "tunnel here"), better defence, shared or
+  readable arrow layers, carrying the flag home, training.
+
 ## Open questions, in the order I would take them
 
 1. More seeds. Seed-to-seed spread is as large as the mute/speaking difference; ten seeds a

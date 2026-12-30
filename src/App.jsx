@@ -13,6 +13,7 @@ import Case5 from '@case5/Case5';
 import RiddleLab from '@case5/RiddleLab';
 import RiddleLeaderboard from '@case5/RiddleLeaderboard';
 import Case6 from '@case6/Case6';
+import Forest from '@case6/forest/Forest';
 
 const SITE = 'ML Case Studies';
 const TITLES = {
@@ -58,6 +59,7 @@ function App() {
         <Route path="/case5/lab" element={<RiddleLab />} />
         <Route path="/case5/leaderboard" element={<RiddleLeaderboard />} />
         <Route path="/case6" element={<Case6 />} />
+        <Route path="/case6/forest" element={<Forest />} />
       </Routes>
     </Router>
   );

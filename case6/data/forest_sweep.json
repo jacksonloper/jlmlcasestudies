@@ -1,0 +1,473 @@
+{
+ "layouts": 8,
+ "settings": [
+  {
+   "name": "The defaults",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 5,
+    "n": 15,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 27.23,
+   "drawn": 0.118,
+   "scoreless": 0.058,
+   "winShare": {
+    "rush": 0.254,
+    "rush-arrows": 0.621,
+    "guard": 0.188,
+    "guard-arrows": 0.46,
+    "keeper-arrows": 0.924,
+    "fort-arrows": 0.67,
+    "colonist": 0.71,
+    "turtle": 0.174
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 12,
+     "draws": 0,
+     "losses": 4
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Trees seed again every n rounds",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 5,
+    "n": 15,
+    "seeding": "every",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 25.73,
+   "drawn": 0.138,
+   "scoreless": 0.069,
+   "winShare": {
+    "rush": 0.237,
+    "rush-arrows": 0.496,
+    "guard": 0.205,
+    "guard-arrows": 0.576,
+    "keeper-arrows": 0.942,
+    "fort-arrows": 0.616,
+    "colonist": 0.781,
+    "turtle": 0.147
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 8,
+     "draws": 4,
+     "losses": 4
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Fast spread (n = 6)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 5,
+    "n": 6,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 31.57,
+   "drawn": 0.203,
+   "scoreless": 0.167,
+   "winShare": {
+    "rush": 0.308,
+    "rush-arrows": 0.813,
+    "guard": 0.214,
+    "guard-arrows": 0.406,
+    "keeper-arrows": 0.978,
+    "fort-arrows": 0.491,
+    "colonist": 0.509,
+    "turtle": 0.281
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 10,
+     "draws": 4,
+     "losses": 2
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Slow spread (n = 40)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 5,
+    "n": 40,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 38.37,
+   "drawn": 0.069,
+   "scoreless": 0.011,
+   "winShare": {
+    "rush": 0.509,
+    "rush-arrows": 0.987,
+    "guard": 0.147,
+    "guard-arrows": 0.335,
+    "keeper-arrows": 0.871,
+    "fort-arrows": 0.531,
+    "colonist": 0.567,
+    "turtle": 0.054
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 13,
+     "draws": 2,
+     "losses": 1
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Easy cutting (j = 2)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 2,
+    "n": 15,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 36.93,
+   "drawn": 0.06,
+   "scoreless": 0.022,
+   "winShare": {
+    "rush": 0.554,
+    "rush-arrows": 0.929,
+    "guard": 0.156,
+    "guard-arrows": 0.384,
+    "keeper-arrows": 0.929,
+    "fort-arrows": 0.496,
+    "colonist": 0.491,
+    "turtle": 0.063
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 12,
+     "draws": 3,
+     "losses": 1
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Hard cutting (j = 10)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 10,
+    "n": 15,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 21.94,
+   "drawn": 0.118,
+   "scoreless": 0.047,
+   "winShare": {
+    "rush": 0.196,
+    "rush-arrows": 0.379,
+    "guard": 0.286,
+    "guard-arrows": 0.638,
+    "keeper-arrows": 0.915,
+    "fort-arrows": 0.723,
+    "colonist": 0.741,
+    "turtle": 0.121
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 11,
+     "draws": 5,
+     "losses": 0
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Cheap planting (k = 1)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 1,
+    "j": 5,
+    "n": 15,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 26.45,
+   "drawn": 0.103,
+   "scoreless": 0.036,
+   "winShare": {
+    "rush": 0.237,
+    "rush-arrows": 0.527,
+    "guard": 0.17,
+    "guard-arrows": 0.482,
+    "keeper-arrows": 0.938,
+    "fort-arrows": 0.79,
+    "colonist": 0.665,
+    "turtle": 0.192
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 14,
+     "draws": 1,
+     "losses": 1
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Dear planting (k = 8)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 8,
+    "j": 5,
+    "n": 15,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 27.94,
+   "drawn": 0.067,
+   "scoreless": 0.009,
+   "winShare": {
+    "rush": 0.29,
+    "rush-arrows": 0.661,
+    "guard": 0.246,
+    "guard-arrows": 0.509,
+    "keeper-arrows": 0.96,
+    "fort-arrows": 0.598,
+    "colonist": 0.701,
+    "turtle": 0.036
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 10,
+     "draws": 2,
+     "losses": 4
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Seed every n rounds, hard cutting (j = 10)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 10,
+    "n": 15,
+    "seeding": "every",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 21.16,
+   "drawn": 0.121,
+   "scoreless": 0.047,
+   "winShare": {
+    "rush": 0.219,
+    "rush-arrows": 0.362,
+    "guard": 0.344,
+    "guard-arrows": 0.571,
+    "keeper-arrows": 0.911,
+    "fort-arrows": 0.719,
+    "colonist": 0.723,
+    "turtle": 0.152
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 9,
+     "draws": 4,
+     "losses": 3
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Seed every n rounds, fast spread (n = 6)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 5,
+    "n": 6,
+    "seeding": "every",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 24.3,
+   "drawn": 0.219,
+   "scoreless": 0.179,
+   "winShare": {
+    "rush": 0.353,
+    "rush-arrows": 0.621,
+    "guard": 0.375,
+    "guard-arrows": 0.478,
+    "keeper-arrows": 0.938,
+    "fort-arrows": 0.406,
+    "colonist": 0.549,
+    "turtle": 0.281
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 4,
+     "draws": 3,
+     "losses": 9
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Bigger board (41 × 21)",
+   "options": {
+    "W": 41,
+    "H": 21,
+    "k": 3,
+    "j": 5,
+    "n": 15,
+    "seeding": "once",
+    "rounds": 400,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 19.66,
+   "drawn": 0.116,
+   "scoreless": 0.036,
+   "winShare": {
+    "rush": 0.326,
+    "rush-arrows": 0.696,
+    "guard": 0.196,
+    "guard-arrows": 0.464,
+    "keeper-arrows": 0.92,
+    "fort-arrows": 0.571,
+    "colonist": 0.737,
+    "turtle": 0.089
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 10,
+     "draws": 4,
+     "losses": 2
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  },
+  {
+   "name": "Short game (200 rounds)",
+   "options": {
+    "W": 31,
+    "H": 15,
+    "k": 3,
+    "j": 5,
+    "n": 15,
+    "seeding": "once",
+    "rounds": 200,
+    "keepOut": true
+   },
+   "layouts": 8,
+   "meanCapturesPerGame": 15.05,
+   "drawn": 0.154,
+   "scoreless": 0.065,
+   "winShare": {
+    "rush": 0.304,
+    "rush-arrows": 0.808,
+    "guard": 0.17,
+    "guard-arrows": 0.424,
+    "keeper-arrows": 0.911,
+    "fort-arrows": 0.589,
+    "colonist": 0.625,
+    "turtle": 0.17
+   },
+   "arrowsVsMute": {
+    "guard": {
+     "wins": 10,
+     "draws": 5,
+     "losses": 1
+    },
+    "rush": {
+     "wins": 16,
+     "draws": 0,
+     "losses": 0
+    }
+   }
+  }
+ ]
+}
