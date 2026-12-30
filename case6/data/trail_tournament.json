@@ -1,0 +1,1264 @@
+{
+ "turns": 16000,
+ "take": 2,
+ "layouts": 25,
+ "seed0": 1000,
+ "bots": [
+  {
+   "id": "sitter",
+   "name": "Sitter"
+  },
+  {
+   "id": "wanderer",
+   "name": "Wanderer"
+  },
+  {
+   "id": "claimer",
+   "name": "Claimer"
+  },
+  {
+   "id": "liner",
+   "name": "Liner"
+  },
+  {
+   "id": "blobber",
+   "name": "Blobber"
+  },
+  {
+   "id": "raider",
+   "name": "Raider"
+  },
+  {
+   "id": "pusher",
+   "name": "Pusher"
+  },
+  {
+   "id": "lancer",
+   "name": "Lancer"
+  },
+  {
+   "id": "mender",
+   "name": "Mender"
+  },
+  {
+   "id": "lancemender",
+   "name": "Lance-mender"
+  },
+  {
+   "id": "beacon",
+   "name": "Beacon"
+  }
+ ],
+ "results": [
+  {
+   "a": "sitter",
+   "b": "sitter",
+   "games": 50,
+   "wins": 9,
+   "draws": 32,
+   "losses": 9,
+   "regionFor": 1.34,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "sitter",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1394
+  },
+  {
+   "a": "sitter",
+   "b": "claimer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1584
+  },
+  {
+   "a": "sitter",
+   "b": "liner",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1583.94
+  },
+  {
+   "a": "sitter",
+   "b": "blobber",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1584
+  },
+  {
+   "a": "sitter",
+   "b": "raider",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1578.26
+  },
+  {
+   "a": "sitter",
+   "b": "pusher",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1578.26
+  },
+  {
+   "a": "sitter",
+   "b": "lancer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1578.26
+  },
+  {
+   "a": "sitter",
+   "b": "mender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1579.24
+  },
+  {
+   "a": "sitter",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1579.24
+  },
+  {
+   "a": "sitter",
+   "b": "beacon",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 1.34,
+   "regionAgainst": 1549.66
+  },
+  {
+   "a": "wanderer",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1394,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "wanderer",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 619.4,
+   "regionAgainst": 619.4
+  },
+  {
+   "a": "wanderer",
+   "b": "claimer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 144.74,
+   "regionAgainst": 1070.02
+  },
+  {
+   "a": "wanderer",
+   "b": "liner",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 158.88,
+   "regionAgainst": 1070.44
+  },
+  {
+   "a": "wanderer",
+   "b": "blobber",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 148.98,
+   "regionAgainst": 1070.48
+  },
+  {
+   "a": "wanderer",
+   "b": "raider",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 55,
+   "regionAgainst": 1344.54
+  },
+  {
+   "a": "wanderer",
+   "b": "pusher",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 65.66,
+   "regionAgainst": 1361.1
+  },
+  {
+   "a": "wanderer",
+   "b": "lancer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 49.06,
+   "regionAgainst": 1331.04
+  },
+  {
+   "a": "wanderer",
+   "b": "mender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 48.66,
+   "regionAgainst": 1409.98
+  },
+  {
+   "a": "wanderer",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 48.28,
+   "regionAgainst": 1400.62
+  },
+  {
+   "a": "wanderer",
+   "b": "beacon",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 58.34,
+   "regionAgainst": 1397.26
+  },
+  {
+   "a": "claimer",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1584,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "claimer",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1070.02,
+   "regionAgainst": 144.74
+  },
+  {
+   "a": "claimer",
+   "b": "claimer",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 573.44,
+   "regionAgainst": 573.44
+  },
+  {
+   "a": "claimer",
+   "b": "liner",
+   "games": 50,
+   "wins": 24,
+   "draws": 0,
+   "losses": 26,
+   "regionFor": 583.08,
+   "regionAgainst": 596.78
+  },
+  {
+   "a": "claimer",
+   "b": "blobber",
+   "games": 50,
+   "wins": 28,
+   "draws": 0,
+   "losses": 22,
+   "regionFor": 577.48,
+   "regionAgainst": 544.32
+  },
+  {
+   "a": "claimer",
+   "b": "raider",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 93.6,
+   "regionAgainst": 1376.44
+  },
+  {
+   "a": "claimer",
+   "b": "pusher",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 107.12,
+   "regionAgainst": 1375.66
+  },
+  {
+   "a": "claimer",
+   "b": "lancer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 77.48,
+   "regionAgainst": 1389.62
+  },
+  {
+   "a": "claimer",
+   "b": "mender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 85.92,
+   "regionAgainst": 1400.34
+  },
+  {
+   "a": "claimer",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 87.48,
+   "regionAgainst": 1389.54
+  },
+  {
+   "a": "claimer",
+   "b": "beacon",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 88.12,
+   "regionAgainst": 1382.64
+  },
+  {
+   "a": "liner",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1583.94,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "liner",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1070.44,
+   "regionAgainst": 158.88
+  },
+  {
+   "a": "liner",
+   "b": "claimer",
+   "games": 50,
+   "wins": 26,
+   "draws": 0,
+   "losses": 24,
+   "regionFor": 596.78,
+   "regionAgainst": 583.08
+  },
+  {
+   "a": "liner",
+   "b": "liner",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 597.32,
+   "regionAgainst": 597.32
+  },
+  {
+   "a": "liner",
+   "b": "blobber",
+   "games": 50,
+   "wins": 23,
+   "draws": 0,
+   "losses": 27,
+   "regionFor": 564.9,
+   "regionAgainst": 565.5
+  },
+  {
+   "a": "liner",
+   "b": "raider",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 89.42,
+   "regionAgainst": 1370.44
+  },
+  {
+   "a": "liner",
+   "b": "pusher",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 89.42,
+   "regionAgainst": 1371.32
+  },
+  {
+   "a": "liner",
+   "b": "lancer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 73.36,
+   "regionAgainst": 1381.32
+  },
+  {
+   "a": "liner",
+   "b": "mender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 88.18,
+   "regionAgainst": 1386.5
+  },
+  {
+   "a": "liner",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 73.58,
+   "regionAgainst": 1387.68
+  },
+  {
+   "a": "liner",
+   "b": "beacon",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 90.78,
+   "regionAgainst": 1374.54
+  },
+  {
+   "a": "blobber",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1584,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "blobber",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1070.48,
+   "regionAgainst": 148.98
+  },
+  {
+   "a": "blobber",
+   "b": "claimer",
+   "games": 50,
+   "wins": 22,
+   "draws": 0,
+   "losses": 28,
+   "regionFor": 544.32,
+   "regionAgainst": 577.48
+  },
+  {
+   "a": "blobber",
+   "b": "liner",
+   "games": 50,
+   "wins": 27,
+   "draws": 0,
+   "losses": 23,
+   "regionFor": 565.5,
+   "regionAgainst": 564.9
+  },
+  {
+   "a": "blobber",
+   "b": "blobber",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 561.16,
+   "regionAgainst": 561.16
+  },
+  {
+   "a": "blobber",
+   "b": "raider",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 74.66,
+   "regionAgainst": 1393.52
+  },
+  {
+   "a": "blobber",
+   "b": "pusher",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 99,
+   "regionAgainst": 1382.24
+  },
+  {
+   "a": "blobber",
+   "b": "lancer",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 72.24,
+   "regionAgainst": 1378.92
+  },
+  {
+   "a": "blobber",
+   "b": "mender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 93.36,
+   "regionAgainst": 1393.42
+  },
+  {
+   "a": "blobber",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 77.04,
+   "regionAgainst": 1399.2
+  },
+  {
+   "a": "blobber",
+   "b": "beacon",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "regionFor": 87.68,
+   "regionAgainst": 1385.36
+  },
+  {
+   "a": "raider",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1578.26,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "raider",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1344.54,
+   "regionAgainst": 55
+  },
+  {
+   "a": "raider",
+   "b": "claimer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1376.44,
+   "regionAgainst": 93.6
+  },
+  {
+   "a": "raider",
+   "b": "liner",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1370.44,
+   "regionAgainst": 89.42
+  },
+  {
+   "a": "raider",
+   "b": "blobber",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1393.52,
+   "regionAgainst": 74.66
+  },
+  {
+   "a": "raider",
+   "b": "raider",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 696.38,
+   "regionAgainst": 696.38
+  },
+  {
+   "a": "raider",
+   "b": "pusher",
+   "games": 50,
+   "wins": 27,
+   "draws": 0,
+   "losses": 23,
+   "regionFor": 734,
+   "regionAgainst": 689.84
+  },
+  {
+   "a": "raider",
+   "b": "lancer",
+   "games": 50,
+   "wins": 8,
+   "draws": 0,
+   "losses": 42,
+   "regionFor": 530.5,
+   "regionAgainst": 764.98
+  },
+  {
+   "a": "raider",
+   "b": "mender",
+   "games": 50,
+   "wins": 32,
+   "draws": 0,
+   "losses": 18,
+   "regionFor": 742.66,
+   "regionAgainst": 685.22
+  },
+  {
+   "a": "raider",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 22,
+   "draws": 0,
+   "losses": 28,
+   "regionFor": 663.96,
+   "regionAgainst": 729.82
+  },
+  {
+   "a": "raider",
+   "b": "beacon",
+   "games": 50,
+   "wins": 34,
+   "draws": 0,
+   "losses": 16,
+   "regionFor": 768.98,
+   "regionAgainst": 665.9
+  },
+  {
+   "a": "pusher",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1578.26,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "pusher",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1361.1,
+   "regionAgainst": 65.66
+  },
+  {
+   "a": "pusher",
+   "b": "claimer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1375.66,
+   "regionAgainst": 107.12
+  },
+  {
+   "a": "pusher",
+   "b": "liner",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1371.32,
+   "regionAgainst": 89.42
+  },
+  {
+   "a": "pusher",
+   "b": "blobber",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1382.24,
+   "regionAgainst": 99
+  },
+  {
+   "a": "pusher",
+   "b": "raider",
+   "games": 50,
+   "wins": 23,
+   "draws": 0,
+   "losses": 27,
+   "regionFor": 689.84,
+   "regionAgainst": 734
+  },
+  {
+   "a": "pusher",
+   "b": "pusher",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 736.52,
+   "regionAgainst": 736.52
+  },
+  {
+   "a": "pusher",
+   "b": "lancer",
+   "games": 50,
+   "wins": 5,
+   "draws": 0,
+   "losses": 45,
+   "regionFor": 500.12,
+   "regionAgainst": 792.8
+  },
+  {
+   "a": "pusher",
+   "b": "mender",
+   "games": 50,
+   "wins": 21,
+   "draws": 1,
+   "losses": 28,
+   "regionFor": 738.3,
+   "regionAgainst": 757.34
+  },
+  {
+   "a": "pusher",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 9,
+   "draws": 0,
+   "losses": 41,
+   "regionFor": 583.42,
+   "regionAgainst": 789.14
+  },
+  {
+   "a": "pusher",
+   "b": "beacon",
+   "games": 50,
+   "wins": 32,
+   "draws": 0,
+   "losses": 18,
+   "regionFor": 771.02,
+   "regionAgainst": 731.68
+  },
+  {
+   "a": "lancer",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1578.26,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "lancer",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1331.04,
+   "regionAgainst": 49.06
+  },
+  {
+   "a": "lancer",
+   "b": "claimer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1389.62,
+   "regionAgainst": 77.48
+  },
+  {
+   "a": "lancer",
+   "b": "liner",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1381.32,
+   "regionAgainst": 73.36
+  },
+  {
+   "a": "lancer",
+   "b": "blobber",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1378.92,
+   "regionAgainst": 72.24
+  },
+  {
+   "a": "lancer",
+   "b": "raider",
+   "games": 50,
+   "wins": 42,
+   "draws": 0,
+   "losses": 8,
+   "regionFor": 764.98,
+   "regionAgainst": 530.5
+  },
+  {
+   "a": "lancer",
+   "b": "pusher",
+   "games": 50,
+   "wins": 45,
+   "draws": 0,
+   "losses": 5,
+   "regionFor": 792.8,
+   "regionAgainst": 500.12
+  },
+  {
+   "a": "lancer",
+   "b": "lancer",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 636.7,
+   "regionAgainst": 636.7
+  },
+  {
+   "a": "lancer",
+   "b": "mender",
+   "games": 50,
+   "wins": 47,
+   "draws": 0,
+   "losses": 3,
+   "regionFor": 820.18,
+   "regionAgainst": 510.98
+  },
+  {
+   "a": "lancer",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 38,
+   "draws": 0,
+   "losses": 12,
+   "regionFor": 743.44,
+   "regionAgainst": 605.98
+  },
+  {
+   "a": "lancer",
+   "b": "beacon",
+   "games": 50,
+   "wins": 45,
+   "draws": 0,
+   "losses": 5,
+   "regionFor": 808.02,
+   "regionAgainst": 521.08
+  },
+  {
+   "a": "mender",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1579.24,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "mender",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1409.98,
+   "regionAgainst": 48.66
+  },
+  {
+   "a": "mender",
+   "b": "claimer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1400.34,
+   "regionAgainst": 85.92
+  },
+  {
+   "a": "mender",
+   "b": "liner",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1386.5,
+   "regionAgainst": 88.18
+  },
+  {
+   "a": "mender",
+   "b": "blobber",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1393.42,
+   "regionAgainst": 93.36
+  },
+  {
+   "a": "mender",
+   "b": "raider",
+   "games": 50,
+   "wins": 18,
+   "draws": 0,
+   "losses": 32,
+   "regionFor": 685.22,
+   "regionAgainst": 742.66
+  },
+  {
+   "a": "mender",
+   "b": "pusher",
+   "games": 50,
+   "wins": 28,
+   "draws": 1,
+   "losses": 21,
+   "regionFor": 757.34,
+   "regionAgainst": 738.3
+  },
+  {
+   "a": "mender",
+   "b": "lancer",
+   "games": 50,
+   "wins": 3,
+   "draws": 0,
+   "losses": 47,
+   "regionFor": 510.98,
+   "regionAgainst": 820.18
+  },
+  {
+   "a": "mender",
+   "b": "mender",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 754.54,
+   "regionAgainst": 754.54
+  },
+  {
+   "a": "mender",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 14,
+   "draws": 0,
+   "losses": 36,
+   "regionFor": 586.96,
+   "regionAgainst": 774.06
+  },
+  {
+   "a": "mender",
+   "b": "beacon",
+   "games": 50,
+   "wins": 20,
+   "draws": 0,
+   "losses": 30,
+   "regionFor": 745.6,
+   "regionAgainst": 748.68
+  },
+  {
+   "a": "lancemender",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1579.24,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "lancemender",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1400.62,
+   "regionAgainst": 48.28
+  },
+  {
+   "a": "lancemender",
+   "b": "claimer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1389.54,
+   "regionAgainst": 87.48
+  },
+  {
+   "a": "lancemender",
+   "b": "liner",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1387.68,
+   "regionAgainst": 73.58
+  },
+  {
+   "a": "lancemender",
+   "b": "blobber",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1399.2,
+   "regionAgainst": 77.04
+  },
+  {
+   "a": "lancemender",
+   "b": "raider",
+   "games": 50,
+   "wins": 28,
+   "draws": 0,
+   "losses": 22,
+   "regionFor": 729.82,
+   "regionAgainst": 663.96
+  },
+  {
+   "a": "lancemender",
+   "b": "pusher",
+   "games": 50,
+   "wins": 41,
+   "draws": 0,
+   "losses": 9,
+   "regionFor": 789.14,
+   "regionAgainst": 583.42
+  },
+  {
+   "a": "lancemender",
+   "b": "lancer",
+   "games": 50,
+   "wins": 12,
+   "draws": 0,
+   "losses": 38,
+   "regionFor": 605.98,
+   "regionAgainst": 743.44
+  },
+  {
+   "a": "lancemender",
+   "b": "mender",
+   "games": 50,
+   "wins": 36,
+   "draws": 0,
+   "losses": 14,
+   "regionFor": 774.06,
+   "regionAgainst": 586.96
+  },
+  {
+   "a": "lancemender",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 696.28,
+   "regionAgainst": 696.28
+  },
+  {
+   "a": "lancemender",
+   "b": "beacon",
+   "games": 50,
+   "wins": 36,
+   "draws": 0,
+   "losses": 14,
+   "regionFor": 796.64,
+   "regionAgainst": 617.54
+  },
+  {
+   "a": "beacon",
+   "b": "sitter",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1549.66,
+   "regionAgainst": 1.34
+  },
+  {
+   "a": "beacon",
+   "b": "wanderer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1397.26,
+   "regionAgainst": 58.34
+  },
+  {
+   "a": "beacon",
+   "b": "claimer",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1382.64,
+   "regionAgainst": 88.12
+  },
+  {
+   "a": "beacon",
+   "b": "liner",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1374.54,
+   "regionAgainst": 90.78
+  },
+  {
+   "a": "beacon",
+   "b": "blobber",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "regionFor": 1385.36,
+   "regionAgainst": 87.68
+  },
+  {
+   "a": "beacon",
+   "b": "raider",
+   "games": 50,
+   "wins": 16,
+   "draws": 0,
+   "losses": 34,
+   "regionFor": 665.9,
+   "regionAgainst": 768.98
+  },
+  {
+   "a": "beacon",
+   "b": "pusher",
+   "games": 50,
+   "wins": 18,
+   "draws": 0,
+   "losses": 32,
+   "regionFor": 731.68,
+   "regionAgainst": 771.02
+  },
+  {
+   "a": "beacon",
+   "b": "lancer",
+   "games": 50,
+   "wins": 5,
+   "draws": 0,
+   "losses": 45,
+   "regionFor": 521.08,
+   "regionAgainst": 808.02
+  },
+  {
+   "a": "beacon",
+   "b": "mender",
+   "games": 50,
+   "wins": 30,
+   "draws": 0,
+   "losses": 20,
+   "regionFor": 748.68,
+   "regionAgainst": 745.6
+  },
+  {
+   "a": "beacon",
+   "b": "lancemender",
+   "games": 50,
+   "wins": 14,
+   "draws": 0,
+   "losses": 36,
+   "regionFor": 617.54,
+   "regionAgainst": 796.64
+  },
+  {
+   "a": "beacon",
+   "b": "beacon",
+   "games": 50,
+   "wins": 25,
+   "draws": 0,
+   "losses": 25,
+   "regionFor": 758.68,
+   "regionAgainst": 758.68
+  }
+ ]
+}

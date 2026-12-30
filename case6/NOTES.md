@@ -82,6 +82,25 @@ in the site's origin. The fragment is used rather than a query string so long ro
 sent to (or cut off by) the server; a 31 KB link is tested. Keep llms.txt in step with the
 rules and the robot list.
 
+## Trail Wars (experimental variant, hand-written robots only)
+
+The user's redesign after "numbers do nothing and encouragement is hacky": one level of paint,
+no lay or erase action, you paint where you walk, stepping towards enemy colour blanks it first
+(two turns to take a cell, `take: 2`), write only your own cell, score = largest connected
+region. Code: `frontend/trail/engine.js`, `frontend/trail/bots.js`,
+`scripts/trail_tournament.mjs`, `data/trail_tournament.json`. Not on the page yet.
+
+- Tiers are clear: Sitter < Wanderer < claimers (never attack) < attackers. Attackers beat
+  claimers 50–0, about 1,380 to 90.
+- Lancer (keeps going straight through enemy colour) beats every other attacker 76–94% of
+  games. It wins by cutting: the loser keeps about as many cells but in 30–45 pieces.
+- Mending (close any one-cell gap first) does not pay: Mender ≈ Pusher, Lance-mender loses
+  to Lancer 12–38. Nothing hand-written here beats Lancer yet.
+- Beacon (Mender + Herald-style numbers pointing to the front) ≈ Mender (20–30). Numbers
+  still buy nothing for that message; the front is still always in sight.
+- The same ordering holds for take 1, 2, 3 and for 6,000 turns. The board is full by about
+  turn 2,000; after that the largest region swings a lot (Lancer mirror: 32 lead changes).
+
 ## Open questions, in the order I would take them
 
 1. More seeds. Seed-to-seed spread is as large as the mute/speaking difference; ten seeds a
