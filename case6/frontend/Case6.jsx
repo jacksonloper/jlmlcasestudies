@@ -424,7 +424,7 @@ export default function Case6() {
               It still beats Fencer in 384 games of 400, 298 cells to 31, by getting in the way: Fencer waits whenever
               the other robot stands on a cell it needs, so the Evolved robot parks there and Fencer ends up pinned
               against its own half-built fence. It beats Warden less reliably (219 wins, 171 losses). The writing head
-              makes no difference here: the mute version scores the same.
+              makes little difference here: the mute version wins about as often.
             </p>
           </div>
         </section>
