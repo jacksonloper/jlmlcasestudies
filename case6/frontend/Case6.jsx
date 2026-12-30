@@ -388,8 +388,8 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              The Evolved robot finishes first: it wins every game against Random, Vandal and Plough and 88% against
-              Magpie, the best hand-written painter. Raider is the exception. Evolved wins only 56% of those games, by
+              The Evolved robot finishes first: it wins every game against Random, Vandal and Plough and takes 89% against
+              Magpie, the best hand-written painter. Raider is the exception. Evolved takes only 59% there (draws count half), by
               about 53 cells to 50.
             </p>
             <p>
@@ -399,8 +399,8 @@ export default function Case6() {
               about 50 to 60 cells and ends with about the same number itself.
             </p>
             <p>
-              The results are not a simple ranking. Magpie beats Raider in 85% of their games (60 cells to 57), Evolved
-              beats Magpie in 88%, and yet Raider nearly breaks even with Evolved.
+              The results are not a simple ranking. Magpie takes 87% against Raider (60 cells to 57), Evolved
+              takes 89% against Magpie, and yet Raider nearly breaks even with Evolved.
             </p>
           </div>
         </section>
