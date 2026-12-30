@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Plot from '../../src/components/Plot';
 import { makeGame, step, tally, N, TURNS, TEAM, RED, RED_HALF, BLUE, BLUE_HALF, ACTION_NAMES } from './engine.js';
-import * as engine from './engine.js';
 import { BOTS } from './bots.js';
+import { encodeBattle, decodeBattle, compileRobot } from './link.js';
 
 const CELL = 13;
 const SIZE = N * CELL;
@@ -82,11 +82,20 @@ function ScoreTrace({ history }) {
   );
 }
 
-function Arena({ bots }) {
+// `start` is { redId, blueId, seed } (any of them may be missing): the arena takes these up when
+// it is first shown and again whenever the object changes, which is how a link sets up a battle.
+function Arena({ bots, start }) {
   const canvasRef = useRef(null);
-  const [redId, setRedId] = useState('warden');
-  const [blueId, setBlueId] = useState('raider');
-  const [seed, setSeed] = useState(1);
+  const [redId, setRedId] = useState(start?.redId || 'warden');
+  const [blueId, setBlueId] = useState(start?.blueId || 'raider');
+  const [seed, setSeed] = useState(start?.seed ?? 1);
+  const [link, setLink] = useState(null);
+  useEffect(() => {
+    if (!start) return;
+    if (start.redId) setRedId(start.redId);
+    if (start.blueId) setBlueId(start.blueId);
+    if (start.seed != null) setSeed(start.seed);
+  }, [start]);
   const [speed, setSpeed] = useState(16);
   const [running, setRunning] = useState(false);
   const [, setTick] = useState(0);
@@ -132,6 +141,15 @@ function Arena({ bots }) {
 
   if (!g) return null;
   const done = g.turn >= TURNS;
+  const makeLink = () => {
+    const side = (id) => {
+      const b = bots.find((x) => x.id === id) || bots[0];
+      return b.code != null ? { code: b.code } : { id: b.id };
+    };
+    const url = `${window.location.origin}${window.location.pathname}#${encodeBattle({ red: side(redId), blue: side(blueId), seed })}`;
+    setLink(url);
+    navigator.clipboard?.writeText(url).catch(() => {});
+  };
   const select = (value, set, label) => (
     <label className="text-sm text-gray-700">
       {label}{' '}
@@ -166,11 +184,21 @@ function Arena({ bots }) {
         <button className={button} onClick={() => advance(1)} disabled={running || done}>Step</button>
         <button className={button} onClick={() => advance(TURNS)} disabled={done}>Skip to end</button>
         <button className={button} onClick={() => { setRunning(false); reset(); }}>Reset</button>
+        <button className={button} onClick={makeLink}>Link to this battle</button>
         <label className="text-sm text-gray-700 flex items-center gap-2">
           Speed
           <input type="range" min="1" max="160" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
         </label>
       </div>
+      {link && (
+        <input
+          readOnly
+          value={link}
+          onFocus={(e) => e.target.select()}
+          aria-label="Link to this battle"
+          className="w-full max-w-[520px] mb-3 text-xs font-mono border border-gray-300 rounded px-2 py-1 bg-gray-50"
+        />
+      )}
       <canvas
         ref={canvasRef}
         width={SIZE * 2}
@@ -282,10 +310,7 @@ function Workshop({ onCompile, active }) {
   const [message, setMessage] = useState(null);
   const compile = () => {
     try {
-      const fn = new Function('nums', 'cells', 'who', 'r', 'out', 'engine', code);
-      const bot = (nums, cells, who, r, out) => fn(nums, cells, who, r, out, engine);
-      bot(new Uint8Array(25), new Uint8Array(25), new Uint8Array(25), 0, new Uint8Array(9)); // smoke test
-      onCompile(bot);
+      onCompile(compileRobot(code), code);
       setMessage({ ok: true, text: 'Compiled. "Custom" is now in the robot menus above.' });
     } catch (e) {
       setMessage({ ok: false, text: `Error: ${e.message}` });
@@ -311,10 +336,60 @@ function Workshop({ onCompile, active }) {
   );
 }
 
+// Robot code that arrived in a link is shown, and compiled only when the visitor asks for it.
+function LinkedRobots({ battle, onLoad, error }) {
+  const sides = [['Red', battle.red], ['Blue', battle.blue]].filter(([, side]) => side?.code != null);
+  return (
+    <div className="mb-4 border border-amber-300 bg-amber-50 rounded p-4" data-testid="linked-robots">
+      <p className="text-sm text-gray-800 mb-2">
+        This link carries robot code for {sides.map(([name]) => name).join(' and ')}. It will run in your browser, like
+        anything typed into &quot;Write your own&quot; below. Read it first if you do not trust where the link came from.
+      </p>
+      {sides.map(([name, side]) => (
+        <details key={name} className="mb-2">
+          <summary className="text-sm text-gray-700 cursor-pointer">{name} robot code ({side.code.length.toLocaleString()} characters)</summary>
+          <pre className="mt-1 max-h-64 overflow-auto text-xs font-mono bg-white border border-gray-200 rounded p-2 whitespace-pre-wrap break-all">{side.code}</pre>
+        </details>
+      ))}
+      <div className="flex items-center gap-3">
+        <button onClick={onLoad} className="px-4 py-2 text-sm bg-gray-900 text-white rounded hover:bg-gray-700">
+          Load the linked robots
+        </button>
+        {error && <span className="text-sm text-red-700">{error}</span>}
+      </div>
+    </div>
+  );
+}
+
+const LINK_IDS = { red: 'link-red', blue: 'link-blue' };
+const LINK_NAMES = { red: 'Linked robot (red)', blue: 'Linked robot (blue)' };
+
 export default function Case6() {
   const [tournament, setTournament] = useState(null);
   const [custom, setCustom] = useState(null);
   const [training, setTraining] = useState(null);
+  // A battle named in the address (see link.js). Built-in robots and the seed apply at once;
+  // robot code waits for the visitor to press the button.
+  const [battle] = useState(() => decodeBattle(window.location.hash));
+  const [linked, setLinked] = useState([]); // compiled robots from the link, as arena entries
+  const [linkError, setLinkError] = useState(null);
+  const [start, setStart] = useState(() =>
+    battle ? { redId: battle.red?.id, blueId: battle.blue?.id, seed: battle.seed } : null,
+  );
+  const pending = battle && linked.length === 0 && (battle.red?.code != null || battle.blue?.code != null);
+  const loadLinked = () => {
+    try {
+      const made = ['red', 'blue']
+        .filter((k) => battle[k]?.code != null)
+        .map((k) => ({ id: LINK_IDS[k], name: LINK_NAMES[k], bot: compileRobot(battle[k].code), code: battle[k].code, side: k }));
+      setLinked(made);
+      setLinkError(null);
+      const pick = (k) => (made.some((m) => m.side === k) ? LINK_IDS[k] : battle[k]?.id);
+      setStart({ redId: pick('red'), blueId: pick('blue'), seed: battle.seed });
+    } catch (e) {
+      setLinkError(`Error: ${e.message}`);
+    }
+  };
 
   useEffect(() => {
     const base = `${import.meta.env.BASE_URL}case6/data/`;
@@ -323,8 +398,8 @@ export default function Case6() {
   }, []);
 
   const bots = useMemo(
-    () => (custom ? [...BOTS, { id: 'custom', name: 'Custom', bot: custom }] : BOTS),
-    [custom],
+    () => [...BOTS, ...(custom ? [{ id: 'custom', name: 'Custom', ...custom }] : []), ...linked],
+    [custom, linked],
   );
 
   const h2 = 'text-2xl font-light text-gray-900 mb-4';
@@ -390,7 +465,8 @@ export default function Case6() {
 
         <section className="mb-12">
           <h2 className={h2}>Arena</h2>
-          <Arena bots={bots} />
+          {pending && <LinkedRobots battle={battle} onLoad={loadLinked} error={linkError} />}
+          <Arena bots={bots} start={start} />
         </section>
 
         <section className="mb-12">
@@ -414,7 +490,7 @@ export default function Case6() {
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading tournament results…</p>}
           <div className="text-gray-700 mt-4 space-y-3">
             <p>
-              The Learned and Scribe robots beat every hand-written team in all 100 games; see below. The hand-written teams
+              The four learned robots beat every hand-written team in 99 or 100 games of 100; see below. The hand-written teams
               form a ladder, each rung adding one idea to the one below.
             </p>
             <ul className="list-disc pl-6 space-y-1">
@@ -527,11 +603,45 @@ export default function Case6() {
         </section>
 
         <section className="mb-12">
+          <h2 className={h2}>Self-play</h2>
+          <div className="text-gray-700 space-y-3">
+            <p>
+              None of the policies above had ever played another learned policy. So each of the six was trained for
+              500 more generations against itself: a copy of its weights is frozen at the start and again every 25
+              generations, and each candidate plays Pair, the newest frozen copy and four copies drawn at random from
+              the pool. A policy only ever meets its own kind. Learned II and Scribe II in the arena are the two that
+              started from seed 0.
+            </p>
+            <p>
+              Self-play made every one of them far stronger against learned opponents. The three without numbers
+              beat the policies they started from in 296 of 300 games, and the three with numbers in all 300. Against
+              the original Learned robot they win 297 and 283 of 300. Against Pair they still win every game, by a
+              little less than before (1,227 cells to 327 without numbers, 1,252 to 284 with).
+            </p>
+            <p>
+              On the question of whether numbers help, self-play moved the answer from &quot;no&quot; to
+              &quot;about level&quot;. Over the same 900 games as before, the policies with numbers now win 391 and
+              lose 509 (755 cells to 793), up from 279 and 620. Two of the three are level with the mute policies
+              (308 wins in 600 games); the third, Scribe II, is the weak one and loses to Learned II 31 to 69 in the
+              tournament. Three seeds a side cannot separate that from luck in training.
+            </p>
+            <p>
+              The marks matter less after self-play. The robots still write one on every cell they stand on, but
+              with the numbers taken away they now beat Pair 1,149 to 379, down only from 1,252 to 284, and they
+              win 89 of 300 games against their own unaltered selves, where before self-play they won 2.
+            </p>
+          </div>
+        </section>
+
+        <section className="mb-12">
           <h2 className={h2}>Write your own</h2>
           <p className="text-gray-700 mb-3">
             The body of a function that all of your robots run. It then appears as &quot;Custom&quot; in the arena menus.
+            &quot;Link to this battle&quot; in the arena gives an address that opens the same robots and seed for someone
+            else, your code included. AI agents: the rules, a test script and the link format are in{' '}
+            <a href={`${import.meta.env.BASE_URL}llms.txt`} className="text-blue-600 hover:text-blue-800">llms.txt</a>.
           </p>
-          <Workshop onCompile={(bot) => setCustom(() => bot)} active={!!custom} />
+          <Workshop onCompile={(bot, code) => setCustom({ bot, code })} active={!!custom} />
         </section>
       </div>
     </div>

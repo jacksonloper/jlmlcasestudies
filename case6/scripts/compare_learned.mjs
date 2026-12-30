@@ -1,5 +1,5 @@
 // Compare the trained policies in case6/data/runs (written by modal_train_learned.py).
-//   node case6/scripts/compare_learned.mjs [layouts] [generation-label]
+//   node case6/scripts/compare_learned.mjs [layouts] [--selfplay]
 // Every pairing is played on the same held-out layouts, once with each side as red.
 //   - every policy against Pair and against the original Learned robot;
 //   - every speaking policy with the numbers taken away ("deaf": it is shown 0 everywhere and
@@ -7,28 +7,38 @@
 //   - every speaking policy against every mute policy.
 // Also counts which numbers a speaking team leaves on the floor in games against Pair.
 // Writes case6/data/speaker_comparison.json.
+// With --selfplay it compares the policies in case6/data/runs_selfplay instead (each is one of
+// the above, trained further by self-play), and also plays each against the policy it started
+// from and against the starting policies of the other kind. Writes
+// case6/data/selfplay_comparison.json.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeGame, step, tally } from '../frontend/engine.js';
 import { BOTS, makeLinearBot } from '../frontend/bots.js';
 
-const layouts = Number(process.argv[2] || 50);
+const selfplay = process.argv.includes('--selfplay');
+const layouts = Number(process.argv.slice(2).find((a) => !a.startsWith('--')) || 50);
 const SEED0 = 700000; // not used by training (1..400000) or its held-out checks (500000..500009)
 const here = dirname(fileURLToPath(import.meta.url));
-const runs = join(here, '..', 'data', 'runs');
 
 const teams = {};
 for (const id of ['pair', 'learned']) teams[id] = BOTS.find((b) => b.id === id).bot;
 const info = {};
-for (const file of readdirSync(runs).filter((f) => f.endsWith('.json')).sort()) {
-  const name = file.replace('.json', '');
-  const run = JSON.parse(readFileSync(join(runs, file), 'utf8'));
-  info[name] = { speak: run.speak, seed: run.seed, generations: run.generations };
-  teams[name] = makeLinearBot(run.weights);
-  if (run.speak) teams[name + '_deaf'] = makeLinearBot(run.weights, { deaf: true });
+function load(dir) {
+  const names = [];
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+    const name = file.replace('.json', '');
+    const { weights, ...rest } = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+    info[name] = rest;
+    teams[name] = makeLinearBot(weights);
+    if (rest.speak) teams[name + '_deaf'] = makeLinearBot(weights, { deaf: true });
+    names.push(name);
+  }
+  return names;
 }
-const names = Object.keys(info);
+const before = load(join(here, '..', 'data', 'runs'));
+const names = selfplay ? load(join(here, '..', 'data', 'runs_selfplay')) : before;
 const speakers = names.filter((n) => info[n].speak);
 const mutes = names.filter((n) => !info[n].speak);
 
@@ -71,4 +81,9 @@ for (const base of ['pair', 'learned']) {
 for (const n of speakers) results.push(match(n, n + '_deaf'));
 for (const s of speakers) for (const m of mutes) results.push(match(s, m));
 
-writeFileSync(join(here, '..', 'data', 'speaker_comparison.json'), JSON.stringify({ layouts, seed0: SEED0, runs: info, results }, null, 1) + '\n');
+if (selfplay) {
+  for (const n of names) results.push(match(n, info[n].init.replace('.json', '')));
+  for (const n of names) for (const o of before) if (info[o].speak !== info[n].speak) results.push(match(n, o));
+}
+
+writeFileSync(join(here, '..', 'data', selfplay ? 'selfplay_comparison.json' : 'speaker_comparison.json'), JSON.stringify({ layouts, seed0: SEED0, runs: info, results }, null, 1) + '\n');

@@ -20,7 +20,8 @@ The world has been redesigned several times. The current one ("Colour Wars"):
 
 Files: `frontend/engine.js` (rules), `frontend/bots.js` (all robots, incl. the linear policy),
 `frontend/Case6.jsx` (page), `scripts/tournament.mjs`, `scripts/train_learned.mjs`,
-`data/tournament.json`, `data/learned_training.csv`, `frontend/learnedWeights.js`.
+`data/tournament.json`, `data/learned_training.csv`, `frontend/learnedWeights.js`,
+`frontend/link.js` + `scripts/duel.mjs` (battle links and the agents' test script).
 
 ## What the user wants from the world
 
@@ -57,14 +58,39 @@ cell (3,159 weights). `scripts/compare_learned.mjs` plays them on 50 fresh layou
 - The 300-generation Learned is level with the 600-generation mute policies (151 of 300), so
   more training against the ladder is not buying strength against other learners.
 
+## Self-play, done
+
+Each of the six runs continued for 500 generations with `--selfplay` (pool of frozen copies of
+itself, plus Pair; `data/runs_selfplay/`, `data/selfplay_comparison.json`). Cost $1.86 on Modal;
+I had estimated $1 (measured rate is about $0.06 per 100 generations per run, not $0.03).
+Learned II and Scribe II in the arena are the seed-0 pair.
+
+- Every policy beats its own starting point 97–100 games in 100 and the original Learned
+  88–100. Margin over Pair drops a little (still 100 in 100).
+- Speaking v mute over 900 games: 391–509 (was 279–620). Speaking seeds 1 and 2 are level with
+  the mutes (308 of 600); seed 0 is weak (83 of 300). So "numbers help" is still unproven and
+  "numbers hurt" no longer holds; three seeds a side cannot say more.
+- Speakers lean on the marks much less after self-play: deaf they beat Pair 1,149–379 (speaking
+  1,252–284) and take 89 of 300 from themselves (was 2 of 300).
+
+## Agents and links
+
+`public/llms.txt` tells other agents how to write a robot, test it (`scripts/duel.mjs`) and
+link a person to a battle: `/case6#red=<id|code:base64url>&blue=...&seed=n` (`frontend/link.js`).
+Code from a link is shown and only compiled when the visitor presses a button, because it runs
+in the site's origin. The fragment is used rather than a query string so long robots are not
+sent to (or cut off by) the server; a 31 KB link is tested. Keep llms.txt in step with the
+rules and the robot list.
+
 ## Open questions, in the order I would take them
 
-1. Is any of these actually strong, or only good against my six teams? None has trained
-   against a learned policy. Self-play (or a league of the seven learned policies) is the
-   obvious next step, for mute and speaking alike; only then is "do numbers help" settled.
-2. Sparser robots (same board, 4–6 a side). A trail of visited cells should be worth more
+1. More seeds. Seed-to-seed spread is as large as the mute/speaking difference; ten seeds a
+   side of the whole pipeline (about $14 at today's rates) would settle it for this setup.
+2. A mixed league: so far each kind only meets itself. Training both kinds against a shared
+   pool tests whether either can exploit the other.
+3. Sparser robots (same board, 4–6 a side). A trail of visited cells should be worth more
    when team-mates rarely see each other. Compare mute and speaking at each density.
-3. A richer write: only the robot's own cell is written now. Writing a neighbour would let a
+4. A richer write: only the robot's own cell is written now. Writing a neighbour would let a
    robot mark a cell without standing on it.
 
 ## Things I learned the hard way
@@ -83,7 +109,7 @@ cell (3,159 weights). `scripts/compare_learned.mjs` plays them on 50 fresh layou
 
 ## Practical
 
-- Tournament: `node case6/scripts/tournament.mjs 50` (≈8 min with 13 robots). Rerun after
+- Tournament: `node case6/scripts/tournament.mjs 50` (≈20 min with 15 robots). Rerun after
   any change to rules, robots or weights; the page's findings text quotes its numbers by hand.
 - Training: `node case6/scripts/train_learned.mjs 300`. It overwrites `learnedWeights.js`
   and the CSV every 10 generations, so the working tree is dirty while it runs.

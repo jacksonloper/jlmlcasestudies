@@ -9,6 +9,8 @@
 //               and the only way team-mates can leave each other messages.
 import { LEARNED_WEIGHTS } from './learnedWeights.js';
 import { SCRIBE_WEIGHTS } from './scribeWeights.js';
+import { LEARNED2_WEIGHTS } from './learned2Weights.js';
+import { SCRIBE2_WEIGHTS } from './scribe2Weights.js';
 import { V, ADJ, OUT_SELF, MOVE, LAY, ERASE, NONE, OWN, OWN_HALF, ENEMY, ENEMY_HALF, FRIEND, FOE } from './engine.js';
 
 const DIRS4 = [0, 1, 2, 3];
@@ -272,4 +274,6 @@ export const BOTS = [
   { id: 'sapper', name: 'Sapper', bot: sapper, blurb: 'Warden, with a methodical attack on protected colour: whenever it stands next to a full enemy cell it wears down the one protecting the most half cells, then wipes those.' },
   { id: 'learned', name: 'Learned', bot: makeLinearBot(LEARNED_WEIGHTS), blurb: 'A linear policy with 603 weights, trained by evolution strategy against Painter, Raider, Vandal, Warden, Sapper and Pair. It sees colours and robots but neither reads nor writes the floor numbers.' },
   { id: 'scribe', name: 'Scribe', bot: makeLinearBot(SCRIBE_WEIGHTS), blurb: 'The same kind of linear policy as Learned, trained the same way for 600 generations, but it also sees the floor numbers and writes one on its own cell (3,159 weights). It learned to mark every cell it stands on and to prefer stepping onto cells that are not yet marked.' },
+  { id: 'learned2', name: 'Learned II', bot: makeLinearBot(LEARNED2_WEIGHTS), blurb: 'A policy without numbers, like Learned, trained for 600 generations against the hand-written teams and then for 500 more by self-play: against Pair and frozen copies of its own earlier selves.' },
+  { id: 'scribe2', name: 'Scribe II', bot: makeLinearBot(SCRIBE2_WEIGHTS), blurb: 'Scribe trained for 500 more generations by self-play, against Pair and frozen copies of its own earlier selves. It still marks every cell it stands on.' },
 ];
