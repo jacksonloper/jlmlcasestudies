@@ -403,6 +403,30 @@ export default function Case6() {
         <section className="mb-12">
           <h2 className={h2}>Tournament</h2>
           {tournament ? <Tournament data={tournament} /> : <p className="text-gray-500">Loading results…</p>}
+          <div className="text-gray-700 mt-4 space-y-3">
+            <p>
+              Jailer is the strongest hand-written robot. It walls Sitter in almost every time (379 wins in 400 games,
+              273 cells to 122 on average) and beats both builders about two games in three. A robot that keeps moving
+              escapes it: against Digger 371 of 400 games are draws.
+            </p>
+            <p>
+              Wall thickness decides whether a fence holds. Digger takes Fencer&apos;s one-thick walls apart and wins
+              173 games to 75. Against Warden&apos;s two-thick walls it wins 14 and loses 239.
+            </p>
+            <p>
+              Sealing a strip is a coin flip on its own. Fencer and Warden each win about half their games against
+              Sitter: they win when Sitter is sealed outside the strip, and lose when it is sealed inside with them,
+              because the builder finishes pressed against its own wall and Sitter is nearer to more of the strip.
+            </p>
+            <p>
+              The Evolved robot never builds. In 50 games each against Sitter, Jailer, Fencer and Warden it laid void
+              twice in total. Against Sitter, Digger and itself every one of its games is a draw on an untouched board.
+              It still beats Fencer in 384 games of 400, 298 cells to 31, by getting in the way: Fencer waits whenever
+              the other robot stands on a cell it needs, so the Evolved robot parks there and Fencer ends up pinned
+              against its own half-built fence. It beats Warden less reliably (219 wins, 171 losses). The writing head
+              makes no difference here: the mute version scores the same.
+            </p>
+          </div>
         </section>
 
         <section className="mb-12">
@@ -440,6 +464,19 @@ export default function Case6() {
           ) : (
             <p className="text-gray-500">Loading training history…</p>
           )}
+          <p className="text-gray-700 mt-4">
+            Training ran for 500 generations (960,000 games). At the start the robot lays void at random and walls
+            itself in, as Random does, finishing about 345 cells behind Sitter. Within 10 generations it has learned
+            to stop, and it is level with Sitter, Digger and Jailer. It then stays exactly level with them for the other
+            490 generations, and improves only against the two builders (to about +260 against Fencer and +50 against
+            Warden).
+          </p>
+          <p className="text-gray-700 mt-4">
+            This is a search that got stuck. From &quot;never lay void&quot;, every small change is neutral or harmful:
+            a few stray voids gain nothing, and an unfinished wall is worth no more than no wall. Territory only
+            appears once a whole enclosure is complete, which takes dozens of coordinated turns, so the evolution
+            strategy has no slope to climb. A hand-written plan (Jailer, Warden) gets there; this learner does not.
+          </p>
         </section>
 
         <section className="mb-12">
