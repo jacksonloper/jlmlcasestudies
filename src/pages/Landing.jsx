@@ -27,6 +27,11 @@ export default function Landing() {
       title: 'Case Study 5: Riddles That Beat Opus',
       description: 'Which models can write riddles whose hidden story beats a strong solver, judged blind?',
     },
+    {
+      id: 'case6',
+      title: 'Case Study 6: Colour Wars',
+      description: 'Two teams of robots that see only a 5×5 window compete to colour a 40×40 torus',
+    },
   ];
 
   return (

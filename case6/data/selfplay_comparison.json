@@ -1,0 +1,1052 @@
+{
+ "layouts": 50,
+ "seed0": 700000,
+ "runs": {
+  "mute_seed0": {
+   "speak": false,
+   "seed": 0,
+   "generations": 600
+  },
+  "mute_seed1": {
+   "speak": false,
+   "seed": 1,
+   "generations": 600
+  },
+  "mute_seed2": {
+   "speak": false,
+   "seed": 2,
+   "generations": 600
+  },
+  "speak_seed0": {
+   "speak": true,
+   "seed": 0,
+   "generations": 600
+  },
+  "speak_seed1": {
+   "speak": true,
+   "seed": 1,
+   "generations": 600
+  },
+  "speak_seed2": {
+   "speak": true,
+   "seed": 2,
+   "generations": 600
+  },
+  "mute_sp_seed0": {
+   "speak": false,
+   "seed": 0,
+   "generations": 500,
+   "selfplay": true,
+   "init": "mute_seed0.json"
+  },
+  "mute_sp_seed1": {
+   "speak": false,
+   "seed": 1,
+   "generations": 500,
+   "selfplay": true,
+   "init": "mute_seed1.json"
+  },
+  "mute_sp_seed2": {
+   "speak": false,
+   "seed": 2,
+   "generations": 500,
+   "selfplay": true,
+   "init": "mute_seed2.json"
+  },
+  "speak_sp_seed0": {
+   "speak": true,
+   "seed": 0,
+   "generations": 500,
+   "selfplay": true,
+   "init": "speak_seed0.json"
+  },
+  "speak_sp_seed1": {
+   "speak": true,
+   "seed": 1,
+   "generations": 500,
+   "selfplay": true,
+   "init": "speak_seed1.json"
+  },
+  "speak_sp_seed2": {
+   "speak": true,
+   "seed": 2,
+   "generations": 500,
+   "selfplay": true,
+   "init": "speak_seed2.json"
+  }
+ },
+ "results": [
+  {
+   "a": "mute_sp_seed0",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1238.94,
+   "cellsAgainst": 311.29,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed1",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1202.43,
+   "cellsAgainst": 350.29,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed2",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1240.62,
+   "cellsAgainst": 317.99,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1210.47,
+   "cellsAgainst": 306.22,
+   "numbers": [
+    566.4,
+    0,
+    1033.6,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1268.21,
+   "cellsAgainst": 269.27,
+   "numbers": [
+    515.4,
+    0,
+    1082.9,
+    0.5,
+    1.2,
+    0.1
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1277.72,
+   "cellsAgainst": 275.06,
+   "numbers": [
+    546.7,
+    1.3,
+    0,
+    0,
+    0,
+    1051.9
+   ]
+  },
+  {
+   "a": "speak_sp_seed0_deaf",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1096.21,
+   "cellsAgainst": 404.84,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1_deaf",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1187.53,
+   "cellsAgainst": 349.55,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed2_deaf",
+   "b": "pair",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1162.58,
+   "cellsAgainst": 381.4,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed0",
+   "b": "learned",
+   "games": 100,
+   "wins": 98,
+   "draws": 0,
+   "losses": 2,
+   "cellsFor": 1016.91,
+   "cellsAgainst": 532.17,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed1",
+   "b": "learned",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1006.73,
+   "cellsAgainst": 542.92,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed2",
+   "b": "learned",
+   "games": 100,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "cellsFor": 1045.56,
+   "cellsAgainst": 508.06,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "learned",
+   "games": 100,
+   "wins": 88,
+   "draws": 0,
+   "losses": 12,
+   "cellsFor": 928.02,
+   "cellsAgainst": 608.41,
+   "numbers": [
+    471.5,
+    0,
+    1128.5,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "learned",
+   "games": 100,
+   "wins": 98,
+   "draws": 0,
+   "losses": 2,
+   "cellsFor": 1019.3,
+   "cellsAgainst": 522.43,
+   "numbers": [
+    412.6,
+    0,
+    1185.4,
+    0.6,
+    1,
+    0.4
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "learned",
+   "games": 100,
+   "wins": 97,
+   "draws": 0,
+   "losses": 3,
+   "cellsFor": 1045.46,
+   "cellsAgainst": 507.49,
+   "numbers": [
+    410.1,
+    1.2,
+    0,
+    0,
+    0,
+    1188.7
+   ]
+  },
+  {
+   "a": "speak_sp_seed0_deaf",
+   "b": "learned",
+   "games": 100,
+   "wins": 65,
+   "draws": 0,
+   "losses": 35,
+   "cellsFor": 810.72,
+   "cellsAgainst": 707.48,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1_deaf",
+   "b": "learned",
+   "games": 100,
+   "wins": 94,
+   "draws": 0,
+   "losses": 6,
+   "cellsFor": 973.05,
+   "cellsAgainst": 567.12,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed2_deaf",
+   "b": "learned",
+   "games": 100,
+   "wins": 92,
+   "draws": 0,
+   "losses": 8,
+   "cellsFor": 966.3,
+   "cellsAgainst": 584.27,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "speak_sp_seed0_deaf",
+   "games": 100,
+   "wins": 76,
+   "draws": 0,
+   "losses": 24,
+   "cellsFor": 827.24,
+   "cellsAgainst": 689.8,
+   "numbers": [
+    545.1,
+    0,
+    1054.9,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "speak_sp_seed1_deaf",
+   "games": 100,
+   "wins": 62,
+   "draws": 0,
+   "losses": 38,
+   "cellsFor": 804.19,
+   "cellsAgainst": 733.95,
+   "numbers": [
+    531,
+    0,
+    1067.1,
+    0.6,
+    1.2,
+    0.2
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "speak_sp_seed2_deaf",
+   "games": 100,
+   "wins": 73,
+   "draws": 0,
+   "losses": 27,
+   "cellsFor": 851.25,
+   "cellsAgainst": 706.26,
+   "numbers": [
+    573.9,
+    1.2,
+    0,
+    0,
+    0,
+    1025
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "mute_sp_seed0",
+   "games": 100,
+   "wins": 35,
+   "draws": 0,
+   "losses": 65,
+   "cellsFor": 723.41,
+   "cellsAgainst": 821.14,
+   "numbers": [
+    580.2,
+    0,
+    1019.8,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "mute_sp_seed1",
+   "games": 100,
+   "wins": 27,
+   "draws": 0,
+   "losses": 73,
+   "cellsFor": 702.26,
+   "cellsAgainst": 838.47,
+   "numbers": [
+    599.2,
+    0,
+    1000.8,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "mute_sp_seed2",
+   "games": 100,
+   "wins": 21,
+   "draws": 0,
+   "losses": 79,
+   "cellsFor": 711.22,
+   "cellsAgainst": 836.01,
+   "numbers": [
+    590.9,
+    0,
+    1009.1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "mute_sp_seed0",
+   "games": 100,
+   "wins": 54,
+   "draws": 0,
+   "losses": 46,
+   "cellsFor": 774.8,
+   "cellsAgainst": 770.26,
+   "numbers": [
+    535.7,
+    0,
+    1062.5,
+    0.6,
+    1,
+    0.2
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "mute_sp_seed1",
+   "games": 100,
+   "wins": 48,
+   "draws": 0,
+   "losses": 52,
+   "cellsFor": 757.61,
+   "cellsAgainst": 781.12,
+   "numbers": [
+    539.4,
+    0,
+    1058.9,
+    0.5,
+    1,
+    0.2
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "mute_sp_seed2",
+   "games": 100,
+   "wins": 48,
+   "draws": 0,
+   "losses": 52,
+   "cellsFor": 770.76,
+   "cellsAgainst": 776.31,
+   "numbers": [
+    549,
+    0,
+    1049.1,
+    0.6,
+    1.1,
+    0.2
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "mute_sp_seed0",
+   "games": 100,
+   "wins": 61,
+   "draws": 0,
+   "losses": 39,
+   "cellsFor": 795.76,
+   "cellsAgainst": 761.18,
+   "numbers": [
+    559.9,
+    1,
+    0.1,
+    0,
+    0,
+    1039
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "mute_sp_seed1",
+   "games": 100,
+   "wins": 41,
+   "draws": 0,
+   "losses": 59,
+   "cellsFor": 763.26,
+   "cellsAgainst": 789.18,
+   "numbers": [
+    566,
+    1.3,
+    0,
+    0,
+    0,
+    1032.6
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "mute_sp_seed2",
+   "games": 100,
+   "wins": 56,
+   "draws": 0,
+   "losses": 44,
+   "cellsFor": 795.9,
+   "cellsAgainst": 759.75,
+   "numbers": [
+    572.1,
+    1.1,
+    0,
+    0,
+    0,
+    1026.8
+   ]
+  },
+  {
+   "a": "mute_sp_seed0",
+   "b": "mute_seed0",
+   "games": 100,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "cellsFor": 995.15,
+   "cellsAgainst": 552.9,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed1",
+   "b": "mute_seed1",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1046.67,
+   "cellsAgainst": 453.57,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed2",
+   "b": "mute_seed2",
+   "games": 100,
+   "wins": 97,
+   "draws": 0,
+   "losses": 3,
+   "cellsFor": 1001.78,
+   "cellsAgainst": 540.15,
+   "numbers": [
+    1600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "speak_seed0",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1109.42,
+   "cellsAgainst": 457.69,
+   "numbers": [
+    88.7,
+    0.1,
+    1511.2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "speak_seed1",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1142.02,
+   "cellsAgainst": 427.68,
+   "numbers": [
+    79.3,
+    0,
+    1518.4,
+    0.2,
+    2,
+    0.1
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "speak_seed2",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1113.34,
+   "cellsAgainst": 462.94,
+   "numbers": [
+    75,
+    0.9,
+    0.1,
+    0.6,
+    0,
+    1523.4
+   ]
+  },
+  {
+   "a": "mute_sp_seed0",
+   "b": "speak_seed0",
+   "games": 100,
+   "wins": 97,
+   "draws": 0,
+   "losses": 3,
+   "cellsFor": 1040.62,
+   "cellsAgainst": 513.41,
+   "numbers": [
+    448.9,
+    0,
+    1151.1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed0",
+   "b": "speak_seed1",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1069.67,
+   "cellsAgainst": 483.72,
+   "numbers": [
+    400.3,
+    0,
+    1199.4,
+    0,
+    0,
+    0.2
+   ]
+  },
+  {
+   "a": "mute_sp_seed0",
+   "b": "speak_seed2",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1033.84,
+   "cellsAgainst": 523.27,
+   "numbers": [
+    430,
+    0.1,
+    0.1,
+    1.1,
+    0,
+    1168.7
+   ]
+  },
+  {
+   "a": "mute_sp_seed1",
+   "b": "speak_seed0",
+   "games": 100,
+   "wins": 98,
+   "draws": 0,
+   "losses": 2,
+   "cellsFor": 1040.55,
+   "cellsAgainst": 511.7,
+   "numbers": [
+    423.3,
+    0,
+    1176.7,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed1",
+   "b": "speak_seed1",
+   "games": 100,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "cellsFor": 1089.05,
+   "cellsAgainst": 460.87,
+   "numbers": [
+    413.2,
+    0,
+    1186.6,
+    0,
+    0,
+    0.2
+   ]
+  },
+  {
+   "a": "mute_sp_seed1",
+   "b": "speak_seed2",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1031.73,
+   "cellsAgainst": 522.4,
+   "numbers": [
+    413.2,
+    0.1,
+    0,
+    0.7,
+    0,
+    1186
+   ]
+  },
+  {
+   "a": "mute_sp_seed2",
+   "b": "speak_seed0",
+   "games": 100,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "cellsFor": 1045.82,
+   "cellsAgainst": 512.04,
+   "numbers": [
+    432.2,
+    0,
+    1167.8,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "mute_sp_seed2",
+   "b": "speak_seed1",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 1096.67,
+   "cellsAgainst": 458.18,
+   "numbers": [
+    412.1,
+    0,
+    1187.7,
+    0,
+    0,
+    0.1
+   ]
+  },
+  {
+   "a": "mute_sp_seed2",
+   "b": "speak_seed2",
+   "games": 100,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "cellsFor": 1036.12,
+   "cellsAgainst": 521.53,
+   "numbers": [
+    435,
+    0.1,
+    0.1,
+    0.4,
+    0,
+    1164.5
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "mute_seed0",
+   "games": 100,
+   "wins": 92,
+   "draws": 0,
+   "losses": 8,
+   "cellsFor": 962.58,
+   "cellsAgainst": 573.11,
+   "numbers": [
+    428.6,
+    0,
+    1171.4,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "mute_seed1",
+   "games": 100,
+   "wins": 100,
+   "draws": 0,
+   "losses": 0,
+   "cellsFor": 998.84,
+   "cellsAgainst": 499.32,
+   "numbers": [
+    411.2,
+    0,
+    1188.8,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed0",
+   "b": "mute_seed2",
+   "games": 100,
+   "wins": 86,
+   "draws": 0,
+   "losses": 14,
+   "cellsFor": 930.57,
+   "cellsAgainst": 601.08,
+   "numbers": [
+    460,
+    0,
+    1140,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "mute_seed0",
+   "games": 100,
+   "wins": 96,
+   "draws": 0,
+   "losses": 4,
+   "cellsFor": 992.67,
+   "cellsAgainst": 545.55,
+   "numbers": [
+    427.6,
+    0,
+    1170.7,
+    0.5,
+    1,
+    0.2
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "mute_seed1",
+   "games": 100,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "cellsFor": 1032.05,
+   "cellsAgainst": 470.57,
+   "numbers": [
+    411.8,
+    0,
+    1186.5,
+    0.7,
+    0.8,
+    0.2
+   ]
+  },
+  {
+   "a": "speak_sp_seed1",
+   "b": "mute_seed2",
+   "games": 100,
+   "wins": 97,
+   "draws": 0,
+   "losses": 3,
+   "cellsFor": 990.07,
+   "cellsAgainst": 545.68,
+   "numbers": [
+    428,
+    0,
+    1169.9,
+    0.6,
+    1.3,
+    0.2
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "mute_seed0",
+   "games": 100,
+   "wins": 98,
+   "draws": 0,
+   "losses": 2,
+   "cellsFor": 1021.11,
+   "cellsAgainst": 529.28,
+   "numbers": [
+    398.7,
+    1.2,
+    0,
+    0,
+    0,
+    1200.1
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "mute_seed1",
+   "games": 100,
+   "wins": 99,
+   "draws": 0,
+   "losses": 1,
+   "cellsFor": 1066.35,
+   "cellsAgainst": 441.84,
+   "numbers": [
+    385.2,
+    1.4,
+    0,
+    0,
+    0,
+    1213.4
+   ]
+  },
+  {
+   "a": "speak_sp_seed2",
+   "b": "mute_seed2",
+   "games": 100,
+   "wins": 97,
+   "draws": 0,
+   "losses": 3,
+   "cellsFor": 1013.09,
+   "cellsAgainst": 529.55,
+   "numbers": [
+    405.4,
+    1.1,
+    0,
+    0,
+    0,
+    1193.5
+   ]
+  }
+ ]
+}

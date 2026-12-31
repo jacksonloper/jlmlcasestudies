@@ -1,0 +1,525 @@
+{
+ "stage": "hand",
+ "seeds": 25,
+ "generations": {
+  "mute 0": 1500,
+  "mute 1": 1500,
+  "mute 2": 1500,
+  "arrows 0": 1470,
+  "arrows 2": 1410
+ },
+ "vsHand": [
+  {
+   "policy": "mute 0",
+   "opponent": "sitter",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 0",
+   "opponent": "turtle",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 0",
+   "opponent": "rush",
+   "games": 50,
+   "wins": 49,
+   "draws": 1,
+   "losses": 0,
+   "capFor": 14.98,
+   "capAgainst": 6
+  },
+  {
+   "policy": "mute 0",
+   "opponent": "guard",
+   "games": 50,
+   "wins": 0,
+   "draws": 24,
+   "losses": 26,
+   "capFor": 0,
+   "capAgainst": 0.68
+  },
+  {
+   "policy": "mute 0",
+   "opponent": "rush-arrows",
+   "games": 50,
+   "wins": 45,
+   "draws": 0,
+   "losses": 5,
+   "capFor": 14.16,
+   "capAgainst": 9.22
+  },
+  {
+   "policy": "mute 0",
+   "opponent": "guard-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 2.58
+  },
+  {
+   "policy": "mute 0",
+   "opponent": "colonist",
+   "games": 50,
+   "wins": 0,
+   "draws": 1,
+   "losses": 49,
+   "capFor": 0,
+   "capAgainst": 1.76
+  },
+  {
+   "policy": "mute 0",
+   "opponent": "keeper-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 8.04
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "sitter",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "turtle",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "rush",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 11.48
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "guard",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "rush-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 14.62
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "guard-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "colonist",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "keeper-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 5.56
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "sitter",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "turtle",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "rush",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 11.32
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "guard",
+   "games": 50,
+   "wins": 0,
+   "draws": 49,
+   "losses": 1,
+   "capFor": 0,
+   "capAgainst": 0.02
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "rush-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 13.8
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "guard-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 46,
+   "losses": 4,
+   "capFor": 0,
+   "capAgainst": 0.16
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "colonist",
+   "games": 50,
+   "wins": 0,
+   "draws": 47,
+   "losses": 3,
+   "capFor": 0,
+   "capAgainst": 0.1
+  },
+  {
+   "policy": "mute 2",
+   "opponent": "keeper-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 5.82
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "sitter",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "turtle",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "rush",
+   "games": 50,
+   "wins": 48,
+   "draws": 2,
+   "losses": 0,
+   "capFor": 15.94,
+   "capAgainst": 6.76
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "guard",
+   "games": 50,
+   "wins": 0,
+   "draws": 18,
+   "losses": 32,
+   "capFor": 0,
+   "capAgainst": 0.66
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "rush-arrows",
+   "games": 50,
+   "wins": 40,
+   "draws": 1,
+   "losses": 9,
+   "capFor": 14.16,
+   "capAgainst": 12.78
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "guard-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 1.8
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "colonist",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 1.88
+  },
+  {
+   "policy": "arrows 0",
+   "opponent": "keeper-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 6.9
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "sitter",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "turtle",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "rush",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "capFor": 15.8,
+   "capAgainst": 6
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "guard",
+   "games": 50,
+   "wins": 0,
+   "draws": 26,
+   "losses": 24,
+   "capFor": 0,
+   "capAgainst": 0.48
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "rush-arrows",
+   "games": 50,
+   "wins": 43,
+   "draws": 1,
+   "losses": 6,
+   "capFor": 14.14,
+   "capAgainst": 9.44
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "guard-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 1.52
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "colonist",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 1.46
+  },
+  {
+   "policy": "arrows 2",
+   "opponent": "keeper-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 5.84
+  }
+ ],
+ "headToHead": [
+  {
+   "arrows": "arrows 0",
+   "mute": "mute 0",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "arrows": "arrows 0",
+   "mute": "mute 1",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "arrows": "arrows 0",
+   "mute": "mute 2",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "arrows": "arrows 2",
+   "mute": "mute 0",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "arrows": "arrows 2",
+   "mute": "mute 1",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "arrows": "arrows 2",
+   "mute": "mute 2",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  }
+ ],
+ "deaf": [
+  {
+   "policy": "arrows 0",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "arrows 2",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  }
+ ],
+ "written": [
+  {
+   "policy": "arrows 0",
+   "share": {
+    "none": 0.9403,
+    "towards their flag, 2 notches": 0.0303,
+    "to its right, 1 notch": 0.001,
+    "to its right, 2 notches": 0.0023,
+    "to its right, 3 notches": 0.0011,
+    "towards own flag, 1 notch": 0.0001,
+    "towards own flag, 2 notches": 0.0193,
+    "towards own flag, 3 notches": 0.0007,
+    "to its left, 1 notch": 0.0009,
+    "to its left, 2 notches": 0.003,
+    "to its left, 3 notches": 0.0009
+   }
+  },
+  {
+   "policy": "arrows 2",
+   "share": {
+    "none": 0.9172,
+    "towards their flag, 1 notch": 0.0399,
+    "to its right, 2 notches": 0.0033,
+    "to its right, 3 notches": 0.0003,
+    "towards own flag, 1 notch": 0.035,
+    "to its left, 2 notches": 0.004,
+    "to its left, 3 notches": 0.0003
+   }
+  }
+ ]
+}

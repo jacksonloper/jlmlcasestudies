@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Wars: the design problem</title>
+<style>
+  body { font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2937; background: #fff; margin: 0; }
+  main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-weight: 300; font-size: 2rem; margin: 0 0 1.5rem; }
+  h2 { font-weight: 600; font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+  ul, ol { padding-left: 1.3rem; } li { margin: 0.35rem 0; }
+  a { color: #2563eb; }
+  .q { border-left: 3px solid #2563eb; padding: 0.25rem 0 0.25rem 1rem; margin: 0.75rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Colour Wars: the design problem</h1>
+
+<h2>The setup</h2>
+<p>Two teams of 16 identical robots on a 40×40 board that wraps round at the edges. A robot sees only the 5×5 patch around it, does not know where it is, and has no memory. Every robot on a team runs the same program. The only memory, and the only way to talk to a team-mate, is a number from 0 to 5 that a robot can leave on the floor.</p>
+
+<h2>What I want from the game</h2>
+<ol>
+<li>Rules as simple as possible.</li>
+<li>A good strategy beats a middling one consistently.</li>
+<li>Better strategies keep existing, and keep getting harder to find.</li>
+<li>Co-ordination matters, and the floor numbers are how it happens.</li>
+</ol>
+
+<h2>The problem</h2>
+<p>The first three look achievable. The fourth keeps failing: in every version so far, robots that use the floor numbers do no better than the same robots without them.</p>
+
+<h2>What has been tried</h2>
+<ul>
+<li><strong>Version 1.</strong> Robots move, lay paint or erase paint; the score is cells painted. Robots trained by evolution learned to stamp every cell they stood on. That worked as a private memory (keep going, don't retread), not as a message to anyone. Over 900 games the robots with numbers won 391 and lost 509 against the ones without. To make co-operation matter at all, this version needed a rule that rewarded having a team-mate in sight, which felt bolted on.</li>
+<li><strong>Version 2, the current one.</strong> A robot paints wherever it walks, taking an enemy cell costs two turns, and the score is the team's largest connected region. Only hand-written robots so far. The winning idea is to cut the other team into pieces. A robot that marks the way to the front line won 26 and lost 24 against the same robot without numbers.</li>
+</ul>
+
+<h2>Why I think it fails</h2>
+<ul>
+<li>Paint is already a free, lasting message. The numbers mostly repeat it.</li>
+<li>Nothing important is farther away than a robot can see, so there is no news to pass on.</li>
+<li>Marks go stale. The board changes every turn; a number changes only when a robot stands on it.</li>
+</ul>
+
+<h2>Ideas on the table, none convincing yet</h2>
+<ul>
+<li>Give each team a home cell and score only the colour connected to it, so that "which way is home" is worth writing down.</li>
+<li>Make the numbers fade with time, so a mark also says how fresh it is.</li>
+<li>Fewer robots or a bigger board, so that there is such a thing as far away.</li>
+<li>Give each robot a heading (it knows which way it last stepped). This is planned anyway, but it takes over the one job the numbers had found, so it makes the question harder.</li>
+</ul>
+
+<h2>The question</h2>
+<p class="q">What is the simplest change to the rules that makes leaving marks on the floor worth it, so that a team that communicates beats the same team that does not?</p>
+
+<p>You can watch the current version play at <a href="/case6">/case6</a>.</p>
+</main>
+</body>
+</html>

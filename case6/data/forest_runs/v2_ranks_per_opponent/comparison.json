@@ -1,0 +1,211 @@
+{
+ "stage": "hand",
+ "seeds": 25,
+ "generations": {
+  "mute 1": 400,
+  "arrows 1": 400
+ },
+ "vsHand": [
+  {
+   "policy": "mute 1",
+   "opponent": "sitter",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "turtle",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "rush",
+   "games": 50,
+   "wins": 48,
+   "draws": 0,
+   "losses": 2,
+   "capFor": 14.84,
+   "capAgainst": 8
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "guard",
+   "games": 50,
+   "wins": 0,
+   "draws": 23,
+   "losses": 27,
+   "capFor": 0,
+   "capAgainst": 0.68
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "rush-arrows",
+   "games": 50,
+   "wins": 28,
+   "draws": 3,
+   "losses": 19,
+   "capFor": 13.08,
+   "capAgainst": 13.58
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "guard-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 2.3
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "colonist",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 2.42
+  },
+  {
+   "policy": "mute 1",
+   "opponent": "keeper-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 8.62
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "sitter",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "turtle",
+   "games": 50,
+   "wins": 0,
+   "draws": 49,
+   "losses": 1,
+   "capFor": 0,
+   "capAgainst": 0.02
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "rush",
+   "games": 50,
+   "wins": 50,
+   "draws": 0,
+   "losses": 0,
+   "capFor": 16.26,
+   "capAgainst": 6.92
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "guard",
+   "games": 50,
+   "wins": 0,
+   "draws": 13,
+   "losses": 37,
+   "capFor": 0,
+   "capAgainst": 0.92
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "rush-arrows",
+   "games": 50,
+   "wins": 18,
+   "draws": 3,
+   "losses": 29,
+   "capFor": 12.94,
+   "capAgainst": 19.74
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "guard-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 2.02
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "colonist",
+   "games": 50,
+   "wins": 0,
+   "draws": 1,
+   "losses": 49,
+   "capFor": 0,
+   "capAgainst": 1.76
+  },
+  {
+   "policy": "arrows 1",
+   "opponent": "keeper-arrows",
+   "games": 50,
+   "wins": 0,
+   "draws": 0,
+   "losses": 50,
+   "capFor": 0,
+   "capAgainst": 6.84
+  }
+ ],
+ "headToHead": [
+  {
+   "arrows": "arrows 1",
+   "mute": "mute 1",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  }
+ ],
+ "deaf": [
+  {
+   "policy": "arrows 1",
+   "games": 50,
+   "wins": 0,
+   "draws": 50,
+   "losses": 0,
+   "capFor": 0,
+   "capAgainst": 0
+  }
+ ],
+ "written": [
+  {
+   "policy": "arrows 1",
+   "share": {
+    "none": 0.8971,
+    "towards their flag, 1 notch": 0.0011,
+    "towards their flag, 2 notches": 0.02,
+    "towards their flag, 3 notches": 0.0317,
+    "to its right, 2 notches": 0.0007,
+    "to its right, 3 notches": 0.0012,
+    "towards own flag, 1 notch": 0.0002,
+    "towards own flag, 2 notches": 0.0317,
+    "towards own flag, 3 notches": 0.0136,
+    "to its left, 2 notches": 0.0008,
+    "to its left, 3 notches": 0.0018
+   }
+  }
+ ]
+}

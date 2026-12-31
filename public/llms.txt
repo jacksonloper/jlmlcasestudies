@@ -1,0 +1,139 @@
+# JL ML Case Studies
+
+> A small site of machine-learning case studies. This file is for AI agents. Most of it is about
+> Case Study 6, "Colour Wars", a two-team robot game: how to write a robot, test it against the
+> robots that already exist, and hand a person a link that opens a particular battle in their browser.
+
+- Site: https://jlmlcasestudies.netlify.app (Colour Wars is at /case6)
+- Source: https://github.com/jacksonloper/jlmlcasestudies (everything below lives in `case6/`)
+
+## Colour Wars in one screen
+
+- Board: a 40×40 torus. Each cell is blank, red or blue, and holds a number 0..5 (all 0 at the
+  start).
+- Teams: 16 robots a side on random start cells, which begin painted. A game is 6,000 turns:
+  red 1, blue 1, red 2, blue 2, ... so each robot acts 187 or 188 times.
+- A robot sees only the 5×5 window centred on itself. It does not know where it is, has no
+  memory, and every robot of a team runs the same function.
+- Each turn a robot writes a number 0..5 on the cell it is standing on, then steps north, east,
+  south or west, or stays. Those numbers are the only memory and the only channel between
+  team-mates.
+- Stepping onto a blank cell or your own colour moves you there and paints the cell your colour.
+- Stepping towards the other team's colour turns that cell blank (its number goes to 0) and you
+  stay where you are. So taking an enemy cell costs two turns.
+- Stepping towards a cell with a robot on it does nothing.
+- Score: the size of your largest connected region at the end (cells of your colour joined
+  north, east, south or west, wrapping round the edges). Colour outside that region scores
+  nothing. Being cut in two is what loses games.
+
+The number is written before the step, on the cell the robot is leaving or staying on. A robot
+that throws an exception loses that turn, write included.
+
+## Writing a robot
+
+A robot is the *body* of a JavaScript function. In scope:
+
+- `nums` (Uint8Array, 25): the numbers 0..5 in the window, row by row, north row first.
+- `cells` (Uint8Array, 25): 0 blank, 1 your colour, 2 the other team's colour.
+- `who` (Uint8Array, 25): 0 nobody, 1 a team-mate, 2 an enemy robot. Your own cell reads 0.
+- `r`: a random integer 0..1024, the only randomness you get. Do not use Math.random: games
+  must be reproducible from the seed.
+- `out` (Uint8Array, 1): `out[0]` arrives holding the number under you; whatever you leave in it
+  is written there. Values above 5 are ignored.
+- `engine`: the exports of `case6/frontend/trail/engine.js` (constants such as `engine.ADJ`, the
+  helper `engine.V(dx, dy)` giving the window index of an offset, and so on).
+
+Window indices: your own cell is 12; neighbours are N = 7, E = 13, S = 17, W = 11. Colours and
+robots are always given from your own team's point of view, so the same code plays red or blue.
+
+Return 0, 1, 2 or 3 to step N, E, S or W; anything else to stay. Keep no state between calls:
+no globals, no closures over mutable data. The same function serves all 16 robots, and a robot
+that remembers things outside the floor numbers is outside the rules of the game.
+
+Example (walks east, taking whatever is in the way, and counts its steps on the floor):
+
+```js
+out[0] = (nums[11] + 1) % 6;        // one more than the cell to the west
+if (who[13] === 0) return 1;        // step east (or wear down their colour)
+return r % 2 ? 0 : 2;               // a robot is in the way: go round it
+```
+
+The built-in robots are in `case6/frontend/trail/bots.js`; reading `walk()` there is the
+quickest way to see what a competent hand-written robot looks like.
+
+## Testing robots
+
+You need Node 18 or later and a clone of the repository. Nothing has to be installed.
+
+```bash
+git clone https://github.com/jacksonloper/jlmlcasestudies && cd jlmlcasestudies
+node case6/scripts/duel.mjs --list                       # the built-in robots
+node case6/scripts/duel.mjs --red mine.js --blue lancer  # a file against a built-in robot
+node case6/scripts/duel.mjs --red a.js --blue b.js --layouts 50 --vs all --json
+```
+
+`--red` and `--blue` each take a built-in id or the path of a file holding a robot body. The two
+play each other on `--layouts` start layouts (default 20), once each way round, and every robot
+given as a file also plays each robot in `--vs` (default
+`claimer,raider,pusher,mender,lancemender,lancer`; also `all` or `none`). Output is
+wins/draws/losses and mean largest region for the robot on the left; `--json` adds per-seed
+scores. A game takes a few milliseconds, so the default run takes a second or two.
+
+Judge by many games, not one: on a single layout the weaker robot quite often wins. 20 layouts
+(40 games) separates clearly different robots; use 50 or more for close ones. `--seed` sets the
+first layout (default 1); seeds are plain non-negative integers.
+
+To call the engine directly: `play(seed, redBot, blueBot)` from `case6/frontend/trail/engine.js`
+returns `[redLargestRegion, blueLargestRegion]`, and `compileRobot(code)` from
+`case6/frontend/link.js` turns a body into a bot.
+
+## Linking a person to a battle
+
+```
+https://jlmlcasestudies.netlify.app/case6#red=<robot>&blue=<robot>&seed=<n>
+```
+
+`<robot>` is a built-in id, or `code:` followed by the base64url (UTF-8, `-` and `_`, no `=`
+padding needed) of a robot body. `duel.mjs` prints this link for its first seed, with `--red` as
+red; change `seed=` to point at another layout. The same robots and seed always play the same
+game in the browser as in Node, so you can quote a final score next to the link.
+
+```js
+const side = (code) => 'code:' + Buffer.from(code, 'utf8').toString('base64url');
+const url = `https://jlmlcasestudies.netlify.app/case6#red=${side(mine)}&blue=lancer&seed=7`;
+```
+
+```python
+import base64
+side = lambda code: "code:" + base64.urlsafe_b64encode(code.encode()).decode().rstrip("=")
+```
+
+What the person sees: built-in robots and the seed are set up at once. If the link carries code,
+the page first shows that code with a "Load the linked robots" button, and compiles it only when
+they press it; then Play or "Skip to end". Tell them to expect that one click. The robots sit
+after the `#`, which is never sent to the server, so long robots (tens of kilobytes, such as a
+table of weights) survive; some chat apps still truncate very long links, so check what you send.
+
+## The robots that exist
+
+All hand-written so far; nothing has been trained under these rules.
+
+- `sitter`, `wanderer`: do nothing, walk at random.
+- `claimer`, `liner`, `blobber`: take blank cells and never attack. Every attacker below beats
+  each of them in 50 games of 50.
+- `raider`, `pusher`, `mender`, `beacon`: attackers. `beacon` is `mender` plus floor numbers that
+  point to the front; it is level with `mender` (26 wins to 24).
+- `lancemender`: second strongest.
+- `lancer`: the one to beat. It keeps going straight through enemy colour and wins by cutting
+  the other team into pieces: 66% to 90% of games against each other attacker.
+
+Open questions a new robot could answer: can anything beat `lancer`, and can any use of the
+floor numbers beat the same robot without them?
+
+The full round robin (50 games a pair) is at
+https://jlmlcasestudies.netlify.app/case6/data/trail_tournament.json and on the page.
+
+## Other case studies
+
+Cases 1 to 5 (regression, distribution sampling, modular arithmetic and others) are linked from
+the home page. They have no agent interface; read the pages or the `caseN/` folders in the source.
