@@ -42,8 +42,11 @@ function pushOut(cfg, world, i) {
 }
 
 // A fresh arena: random obstacles, hunters bunched in the middle, runners around them.
-// `hunter` and `runner` are the two networks' weights.
-export function makeWorld(cfg, rng, hunter, runner) {
+// `hunter` and `runner` are the two teams' networks. Each is either a plain
+// array of weights (the local-sensing network of tag_es.py) or
+// { kind: 'omni', dims, w } (the all-seeing attention network of tag_omni_es.py).
+// `options.blind[team]` hides teammates from that team; only the analysis uses it.
+export function makeWorld(cfg, rng, hunter, runner, options = {}) {
   const n = cfg.N_HUNTERS + cfg.N_RUNNERS;
   const m = cfg.OBSTACLE_R_MAX;
   const obstacles = Array.from({ length: cfg.N_OBSTACLES }, () => ({
@@ -55,6 +58,7 @@ export function makeWorld(cfg, rng, hunter, runner) {
     n,
     obstacles,
     theta: [hunter, runner],
+    blind: options.blind || [false, false],
     x: new Float32Array(n),
     y: new Float32Array(n),
     heading: new Float32Array(n),
@@ -156,7 +160,114 @@ function observe(cfg, world, i) {
   };
   put(o1, d1, true);
   put(o2, d2, true);
-  put(m1, dm, false);
+  put(world.blind[iHunter ? 0 : 1] ? -1 : m1, dm, false);
+}
+
+// ---- the all-seeing attention network (tag_omni_es.py) ----------------------
+
+const omniScratch = new Map();
+function scratchFor(dims, maxTokens) {
+  const key = `${dims.D},${dims.HEADS},${dims.HIDDEN},${dims.SELF},${maxTokens}`;
+  if (!omniScratch.has(key)) {
+    omniScratch.set(key, {
+      me: new Float64Array(dims.SELF),
+      token: new Float64Array(dims.TOKEN),
+      e: new Float64Array(maxTokens * dims.D),
+      score: new Float64Array(maxTokens),
+      pooled: new Float64Array(dims.HEADS * dims.D + dims.SELF),
+      hidden: new Float64Array(dims.HIDDEN),
+      out: new Float64Array(2),
+    });
+  }
+  return omniScratch.get(key);
+}
+
+// Steering and throttle for bot i when its team uses the attention network.
+function omniPolicy(cfg, world, i, net) {
+  const { x, y, heading, v, alive, n } = world;
+  const { dims, w } = net;
+  const { D, HEADS, HIDDEN, SELF, TOKEN } = dims;
+  const nh = cfg.N_HUNTERS;
+  const iHunter = i < nh;
+  const sc = scratchFor(dims, n + world.obstacles.length);
+  const ch = Math.cos(heading[i]);
+  const sh = Math.sin(heading[i]);
+  const vix = v[i] * ch;
+  const viy = v[i] * sh;
+  // the bot's own features
+  const nRays = cfg.RAY_ANGLES_DEG.length;
+  for (let r = 0; r < nRays; r++) {
+    sc.me[r] = castRay(cfg, world, x[i], y[i], heading[i] + (cfg.RAY_ANGLES_DEG[r] * Math.PI) / 180) / cfg.RAY_RANGE;
+  }
+  sc.me[nRays] = v[i] / cfg.V_MAX[iHunter ? 0 : 1];
+  sc.me[nRays + 1] = (2 * x[i]) / cfg.ARENA_W - 1;
+  sc.me[nRays + 2] = (2 * y[i]) / cfg.ARENA_H - 1;
+  sc.me[nRays + 3] = ch;
+  sc.me[nRays + 4] = sh;
+  // weight offsets, in the order of SHAPES in tag_omni_es.py
+  const embedB = D * TOKEN;
+  const queryW = embedB + D;
+  const queryB = queryW + HEADS * D * SELF;
+  const hiddenW = queryB + HEADS * D;
+  const width = HEADS * D + SELF;
+  const hiddenB = hiddenW + HIDDEN * width;
+  const outW = hiddenB + HIDDEN;
+  const outB = outW + 2 * HIDDEN;
+  // every other live bot and every obstacle becomes one vector
+  let m = 0;
+  const add = (dx, dy, rvx, rvy, mate, opp, obstacle, radius) => {
+    const t = sc.token;
+    t[0] = dx * ch + dy * sh;
+    t[1] = -dx * sh + dy * ch;
+    t[2] = rvx * ch + rvy * sh;
+    t[3] = -rvx * sh + rvy * ch;
+    t[4] = mate; t[5] = opp; t[6] = obstacle; t[7] = radius;
+    for (let d = 0; d < D; d++) {
+      let a = w[embedB + d];
+      for (let k = 0; k < TOKEN; k++) a += w[d * TOKEN + k] * t[k];
+      sc.e[m * D + d] = Math.tanh(a);
+    }
+    m++;
+  };
+  for (let j = 0; j < n; j++) {
+    if (j === i || !alive[j]) continue;
+    const mate = j < nh === iHunter;
+    if (mate && world.blind[iHunter ? 0 : 1]) continue;
+    add(x[j] - x[i], y[j] - y[i], v[j] * Math.cos(heading[j]) - vix, v[j] * Math.sin(heading[j]) - viy, mate ? 1 : 0, mate ? 0 : 1, 0, 0);
+  }
+  for (const o of world.obstacles) add(o.x - x[i], o.y - y[i], -vix, -viy, 0, 0, 1, o.r * dims.RADIUS_SCALE);
+  // each head attends over those vectors with a query built from the bot's own features
+  const norm = 1 / Math.sqrt(D);
+  for (let h = 0; h < HEADS; h++) {
+    let top = -Infinity;
+    for (let j = 0; j < m; j++) sc.score[j] = 0;
+    for (let d = 0; d < D; d++) {
+      const row = h * D + d;
+      let q = w[queryB + row];
+      for (let k = 0; k < SELF; k++) q += w[queryW + row * SELF + k] * sc.me[k];
+      for (let j = 0; j < m; j++) sc.score[j] += q * sc.e[j * D + d];
+    }
+    for (let j = 0; j < m; j++) { sc.score[j] *= norm; if (sc.score[j] > top) top = sc.score[j]; }
+    let total = 0;
+    for (let j = 0; j < m; j++) { sc.score[j] = Math.exp(sc.score[j] - top); total += sc.score[j]; }
+    for (let d = 0; d < D; d++) {
+      let a = 0;
+      for (let j = 0; j < m; j++) a += sc.score[j] * sc.e[j * D + d];
+      sc.pooled[h * D + d] = a / total;
+    }
+  }
+  for (let k = 0; k < SELF; k++) sc.pooled[HEADS * D + k] = sc.me[k];
+  for (let u = 0; u < HIDDEN; u++) {
+    let a = w[hiddenB + u];
+    for (let k = 0; k < width; k++) a += w[hiddenW + u * width + k] * sc.pooled[k];
+    sc.hidden[u] = Math.tanh(a);
+  }
+  for (let o = 0; o < 2; o++) {
+    let a = w[outB + o];
+    for (let u = 0; u < HIDDEN; u++) a += w[outW + o * HIDDEN + u] * sc.hidden[u];
+    sc.out[o] = Math.tanh(a);
+  }
+  return sc.out;
 }
 
 // The policy network: tanh layers, weights packed as (out, in) then bias.
@@ -192,8 +303,14 @@ export function stepWorld(cfg, world) {
     world.py[i] = y[i];
     world.pheading[i] = heading[i];
     if (!alive[i]) continue;
-    observe(cfg, world, i);
-    const out = policy(cfg, world.theta[i < nh ? 0 : 1], world.obs, world.layers);
+    const net = world.theta[i < nh ? 0 : 1];
+    let out;
+    if (net.kind === 'omni') {
+      out = omniPolicy(cfg, world, i, net);
+    } else {
+      observe(cfg, world, i);
+      out = policy(cfg, net, world.obs, world.layers);
+    }
     act[2 * i] = out[0];
     act[2 * i + 1] = out[1];
   }

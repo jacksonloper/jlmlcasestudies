@@ -116,8 +116,118 @@ function CrossPlay({ cross, total }) {
   );
 }
 
+const KIND = { local: 'local senses', omni: 'see everything' };
+const cellClass = 'py-1.5 px-3 text-right tabular-nums';
+const pm = (m) => `${m.tagged.toFixed(2)} ± ${m.tagged_se.toFixed(2)}`;
+const share = (x) => `${Math.round(x * 100)}%`;
+
+// The second experiment: the same game with bots that are given the whole situation.
+function OmniSection({ data, omni, compare }) {
+  const cfg = data.config;
+  const total = cfg.N_RUNNERS;
+  const p = omni.policy;
+  const t = omni.training;
+  const match = (h, r) => compare.matchups.find((m) => m.hunters === h && m.runners === r);
+  const blind = (kind) => compare.blind.find((b) => b.kind === kind);
+  const sizes = (kind) => compare.team_size.filter((r) => r.kind === kind);
+  return (
+    <section>
+      <h2 className="text-2xl font-light text-gray-900 mb-3">What if every bot could see everything?</h2>
+      <p className="mb-3">
+        The bots above sense very little: two opponents, one teammate, nothing beyond a distance of {cfg.SIGHT}. That
+        could be why the hunters coordinate so little. So the whole thing was trained again, in the same arena with
+        the same rules, with bots that are given the whole situation: every other live bot, with where it is, how it
+        is moving and which team it is on, and every obstacle, at any distance, plus the bot&apos;s own position and
+        heading. They still have no memory and cannot send each other messages.
+      </p>
+      <p className="mb-3">
+        A list of bots has no natural order, so the network is built not to care about order. Each bot or obstacle
+        is turned into {p.D} numbers by the same small layer. The deciding bot then looks over all of them with{' '}
+        {p.HEADS} attention heads, each choosing what to focus on from the bot&apos;s own state, and a final layer of{' '}
+        {p.HIDDEN} units turns the result into steering and throttle. That is {t.n_params.toLocaleString()} numbers
+        per team, against {data.training.n_params.toLocaleString()} before. Training used the same method and settings
+        ({t.generations} generations, {t.population} copies per generation) and took about{' '}
+        {Math.round(t.seconds / 60)} minutes. Use the switch under the show to watch these bots.
+      </p>
+
+      <HistoryChart history={omni.history} total={total} />
+
+      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Head to head</h3>
+      <p className="mb-3">
+        The final teams from both trainings played each other, {compare.rounds} rounds per pairing. The table shows
+        how many of the {total} runners were tagged.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">Runners tagged (of {total})</th>
+              <th className={`${cellClass} font-medium`}>Runners with {KIND.local}</th>
+              <th className={`${cellClass} font-medium`}>Runners that {KIND.omni}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {['local', 'omni'].map((h) => (
+              <tr key={h} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">Hunters {h === 'local' ? `with ${KIND.local}` : `that ${KIND.omni}`}</td>
+                <td className={cellClass}>{pm(match(h, 'local'))}</td>
+                <td className={cellClass}>{pm(match(h, 'omni'))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* OMNI-PROSE-1 */}
+
+      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Do the all-seeing hunters work together more?</h3>
+      <div className="overflow-x-auto">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">Each kind against its own runners</th>
+              <th className={`${cellClass} font-medium`}>Local senses</th>
+              <th className={`${cellClass} font-medium`}>See everything</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">Runners tagged</td>
+              {['local', 'omni'].map((k) => <td key={k} className={cellClass}>{pm(blind(k).normal)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">… when hunters cannot sense each other</td>
+              {['local', 'omni'].map((k) => <td key={k} className={cellClass}>{pm(blind(k).hunters_blind)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">… when runners cannot sense each other</td>
+              {['local', 'omni'].map((k) => <td key={k} className={cellClass}>{pm(blind(k).runners_blind)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">Tags with a second hunter within {compare.near} of the runner</td>
+              {['local', 'omni'].map((k) => <td key={k} className={cellClass}>{share(blind(k).normal.second_hunter_near)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">… and on the opposite side of the runner from the tagger</td>
+              {['local', 'omni'].map((k) => <td key={k} className={cellClass}>{share(blind(k).normal.pincer)}</td>)}
+            </tr>
+            {sizes('local').map((row, i) => (
+              <tr key={row.hunters} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">Tagged per hunter with {row.hunters} {row.hunters === 1 ? 'hunter' : 'hunters'}</td>
+                <td className={cellClass}>{row.per_hunter.toFixed(2)}</td>
+                <td className={cellClass}>{sizes('omni')[i].per_hunter.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* OMNI-PROSE-2 */}
+    </section>
+  );
+}
+
 export default function Case7() {
-  const { data, error } = useTag();
+  const { data, omni, compare, error } = useTag({ omni: true, compare: true });
+  const [variant, setVariant] = useState('local');
   const boxRef = useRef(null);
   const goFullscreen = () => {
     const el = boxRef.current;
@@ -153,11 +263,24 @@ export default function Case7() {
         <div ref={boxRef} className="bg-black rounded-lg overflow-hidden [&:fullscreen]:rounded-none [&:fullscreen]:flex [&:fullscreen]:items-center">
           {error && <div className="aspect-video flex items-center justify-center text-white">Could not load the trained bots: {error.message}</div>}
           {!error && !data && <div className="aspect-video" />}
-          {data && <TagShow data={data} />}
+          {data && <TagShow key={variant} data={variant === 'omni' && omni ? omni : data} />}
         </div>
         <div className="flex flex-wrap items-center gap-3 mt-3 text-sm">
           <button type="button" onClick={goFullscreen} className="px-3 py-1.5 rounded bg-gray-900 text-white hover:bg-gray-700">Full screen</button>
-          <Link to="/case7/tv" className="px-3 py-1.5 rounded border border-gray-300 text-gray-800 hover:border-gray-500">Open the TV page</Link>
+          <Link to={variant === 'omni' ? '/case7/tv?omni' : '/case7/tv'} className="px-3 py-1.5 rounded border border-gray-300 text-gray-800 hover:border-gray-500">Open the TV page</Link>
+          {omni && <span className="inline-flex rounded border border-gray-300 overflow-hidden" role="group" aria-label="Which bots to show">
+            {[['local', 'Bots with local senses'], ['omni', 'Bots that see everything']].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setVariant(key)}
+                aria-pressed={variant === key}
+                className={`px-3 py-1.5 ${variant === key ? 'bg-gray-900 text-white' : 'bg-white text-gray-800 hover:bg-gray-100'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </span>}
           <span className="text-gray-500">It loops on its own. Arrow keys skip between scenes.</span>
         </div>
 
@@ -235,11 +358,13 @@ export default function Case7() {
               </p>
             </section>
 
+            {omni && compare && <OmniSection data={data} omni={omni} compare={compare} />}
+
             <section>
               <h2 className="text-2xl font-light text-gray-900 mb-3">Reproduce it</h2>
-              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">modal run case7/scripts/modal_train.py</pre>
+              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nnode case7/scripts/compare.mjs'}</pre>
               <p className="mt-3">
-                This writes <code>case7/data/tag.json</code>, which holds the simulator constants, the test log, both
+                The first command writes <code>case7/data/tag.json</code>, which holds the simulator constants, the test log, both
                 networks at {data.snapshots.length} generations and the table above. The site serves that file as it is;
                 it does not call Modal.
               </p>

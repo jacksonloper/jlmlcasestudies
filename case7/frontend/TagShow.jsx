@@ -27,6 +27,13 @@ function glowSprite(color) {
   return c;
 }
 
+// Saved weights in the form sim.js expects: a plain array for the local-sensing
+// network, or a tagged object for the all-seeing attention network.
+function asNetwork(data, weights) {
+  const w = Float32Array.from(weights);
+  return data.policy ? { kind: data.policy.KIND.toLowerCase(), dims: data.policy, w } : w;
+}
+
 // The scenes of one loop: one per era, then two where the teams come from different eras.
 function buildScenes(snapshots) {
   const stride = Math.max(1, Math.ceil((snapshots.length - 1) / (MAX_ERA_SCENES - 1)));
@@ -80,8 +87,8 @@ export default function TagShow({ data, tv = false }) {
     const cfg = data.config;
     const snapshots = data.snapshots.map((s) => ({
       ...s,
-      hunter: Float32Array.from(s.hunter),
-      runner: Float32Array.from(s.runner),
+      hunter: asNetwork(data, s.hunter),
+      runner: asNetwork(data, s.runner),
     }));
     const scenes = buildScenes(snapshots);
     const wrap = wrapRef.current;

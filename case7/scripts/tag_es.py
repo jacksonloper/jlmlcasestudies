@@ -198,6 +198,11 @@ def init_theta(key):
 def step(theta_h, theta_r, obstacles, s):
     obs = observe(s, obstacles)
     act = jnp.concatenate([policy(theta_h, obs[:NH]), policy(theta_r, obs[NH:])], axis=0)
+    return advance(s, act, obstacles)
+
+
+def advance(s, act, obstacles):
+    """Move every bot by one DT given its (steer, throttle), then apply tags."""
     steer, throttle = act[:, 0], act[:, 1]
     dt = C["DT"]
     alive = s["alive"]
@@ -218,7 +223,7 @@ def step(theta_h, theta_r, obstacles, s):
                 survived=s["survived"] + jnp.sum(alive[NH:]))
 
 
-def play(theta_h, theta_r, episode):
+def play(theta_h, theta_r, episode, step=step):
     """One round. Returns (fraction of runner-time survived, fraction of runners left at the end)."""
     obstacles, s0 = episode
     s = jax.lax.fori_loop(0, C["EPISODE_STEPS"], lambda _, s: step(theta_h, theta_r, obstacles, s), s0)
@@ -228,7 +233,10 @@ def play(theta_h, theta_r, episode):
 # ------------------------------------------------------------- training ----
 
 def train(seed=0, generations=500, half_pop=128, episodes=8, sigma=0.08, lr=0.02,
-          snapshot_every=20, archive_every=10, test_episodes=64, cross_episodes=32, log=print):
+          snapshot_every=20, archive_every=10, test_episodes=64, cross_episodes=32, log=print,
+          play=play, init_theta=init_theta, N_PARAMS=N_PARAMS, extra=None):
+    """`play`, `init_theta` and `N_PARAMS` can be swapped to train a different kind of network
+    in the same arena (see tag_omni_es.py); `extra` is merged into the output."""
     key = jax.random.PRNGKey(seed)
     key, kh, kr, kt, kc = jax.random.split(key, 5)
     mean_h, mean_r = init_theta(kh), init_theta(kr)
@@ -310,6 +318,7 @@ def train(seed=0, generations=500, half_pop=128, episodes=8, sigma=0.08, lr=0.02
     cross = np.asarray(cross_fn(sh, sr))                         # [hunter generation, runner generation]
 
     return dict(
+        **(extra or {}),
         config=CONFIG,
         training=dict(seed=seed, generations=generations, population=2 * half_pop, episodes=episodes,
                       sigma=sigma, learning_rate=lr, archive_every=archive_every,
