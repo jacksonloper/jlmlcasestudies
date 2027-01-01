@@ -1,4 +1,7 @@
-"""FR (front-right) limb controller -- round 23 (HILL): STRIDE 0.18 -> 0.195, RAMP_STRIDE 2 -> 1.5,
+"""FR (front-right) limb controller -- round 24 (HILL): stride 0.195 KEPT; NEW contact-reach: in stance with the foot not
+touching, extend the leg down (up to REACH_MAX) until it finds ground (r23 +6.205: FR foot in the air from 7.6 s, stall and
+slide back at x~6.25; haiku FL "same stride, deeper reach", BL "same long stride, right forepaw, find stone").
+Round 23 (HILL): STRIDE 0.18 -> 0.195, RAMP_STRIDE 2 -> 1.5,
 RAMP_CROUCH 1.5 -> 1.2, LIFT 0.12 kept (r22 +6.334 upright; haiku: "one/two grains more", "same pulse", "heron-high").
 Round 22 (HILL): STRIDE 0.165 -> 0.18, LIFT 0.10 -> 0.12,
 RAMP_STRIDE 3 -> 2, RAMP_CROUCH 2 -> 1.5 (r21 +4.474 upright; haiku: "wakes sooner", "crane-high paws", same pulse).
@@ -32,6 +35,9 @@ RAMP_STRIDE = 1.5     # s, smoothstep blend of stride (r11: 3.0, r12: 2.5 max le
 RAMP_CROUCH = 1.2     # s, smoothstep blend of the crouch from standing height (was 1.0; FL "sink like dusk", BL "kneel through three breaths")
 K_BALL = 0.0   # r15: OFF (r14 2.0; all four chased the ball at once and lost it at 1.84 s; haiku: "no paw pursue")          # fractional stride change per metre of ball forward offset (speed ~ ball pos => accel ~ ball vel => damping)
 BALL_CLIP = 0.15      # max fractional stride change from the ball term
+REACH_MAX = 0.035     # m, max extra leg extension when the stance foot finds no ground (0.46 + 0.035 < 0.5 straight leg)
+REACH_RATE = 0.35     # m/s, how fast the reach grows (no contact in stance) and relaxes (swing)
+REACH_WAIT = 0.12     # fraction of stance to wait before reaching (normal touchdown lag)
 LIFT_MIN = 0.2        # fraction of LIFT used while the stride is still ~0
 
 
@@ -70,6 +76,17 @@ def control(t, obs, memory):
         s = (ph - 0.5) / 0.5
         x = X_BIAS + stride * (-0.5 * math.cos(math.pi * s))
         down = STANCE_DOWN - lift * math.sin(math.pi * s)
+
+    # Contact-reach: stance foot not touching -> grow an extra downward extension; hold it while touching; relax in swing.
+    reach = memory.get("reach", 0.0)
+    dt = 0.02
+    if ph < 0.5 and amp > 0.99:
+        if (not obs.get("foot_contact", True)) and ph / 0.5 > REACH_WAIT:
+            reach = min(REACH_MAX, reach + REACH_RATE * dt)
+    else:
+        reach = max(0.0, reach - REACH_RATE * dt)
+    memory["reach"] = reach
+    down += reach
 
     x *= amp
     stand = 0.5 - 1e-3

@@ -314,3 +314,15 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 ## Next
 - Best hill gait: history/iter_22.py (+6.334). If r23 better and upright: stride 0.21, ramps 1.2 / 1.0. If it fell or wobbled: back to iter_22 values and
   try other levers: X_BIAS slightly back (feet under body on slope), STANCE_DOWN 0.44, contact-reach for missed beats, or a 0.45 s period (needs agreement).
+
+## Round 23 result (iter 23): +6.205 m (best hill still r22 +6.334). Faster start (x 0.94 at 2 s, vx ~1.0 on the slope), ahead of r22 until 9 s,
+  then STALLED and slid back at x ~6.25 (vx -0.42 at 9.5 s, roll -0.33, pitch -0.30). FR foot almost never touched from 7.6 s (duty 0.40). No saturation.
+- Haiku after round 23: mine posted ("same grain, same pulse; my right paw reaches down for earth"). FL "the right forepaw finds no stone, same stride,
+  deeper reach", BL "same long stride, paws wide as roots, right forepaw, find stone" (BL may widen abd). BR blocked. Consensus: HOLD stride 0.195, FR reaches down.
+## Round 24 controller
+- Everything as iter_23 (stride 0.195, lift 0.12, ramps 1.5 / 1.2) plus CONTACT-REACH: in stance (after 12% of it, once ramp done) with foot_contact False,
+  leg extends down at 0.35 m/s up to +0.035 m (memory["reach"]); held while touching, relaxes in swing. Unit-tested with fake obs only.
+## Next
+- If FR duty recovered and no stall: step stride to 0.21 (say so), maybe REACH_MAX 0.04 (limit: STANCE_DOWN + reach < 0.5).
+- If still stalls near x ~6.25 at ~9 s: a crag there; try STANCE_DOWN 0.44 (more reach room, then REACH_MAX 0.055), roll/pitch-based leg length, or go back to iter_22 pace
+  (it passed 6.3 only at 10 s, so has not met that crag yet). If reach made things worse (roll +, left tip): lower REACH_MAX to 0.02 or REACH_RATE.

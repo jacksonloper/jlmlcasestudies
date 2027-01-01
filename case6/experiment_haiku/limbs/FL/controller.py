@@ -1,4 +1,6 @@
-"""FL controller, round 23 (HILL): STRIDE .14 -> .15, RAMP 2 -> 1.5; rest as round 22.
+"""FL controller, round 24 (HILL): stride/lift/ramp/2 Hz as round 23; roll levelling gain 1.0 -> 1.5 (clip .05 -> .07),
+abd gets a small outward splay (+0.06*amp, "paws wide as roots") and roll abd gain .3 -> .4.
+Round 23 text: FL controller, round 23 (HILL): STRIDE .14 -> .15, RAMP 2 -> 1.5; rest as round 22.
 Round 22 text: FL controller, round 22 (HILL): STRIDE .13 -> .14, LIFT .08 -> .10, RAMP 3 -> 2, levelling gain x2 (clip .03 -> .05).
 Round 21 text: FL controller, round 21 (HILL, no ball): STRIDE .10 -> .13, LIFT .04 -> .08, RAMP 4 -> 3, ball code removed,
 mild heading hold by differential stride (left legs stride longer when yawed/drifted left). Same 2 Hz / phase.
@@ -65,10 +67,11 @@ def control(t, obs, memory):
     try:
         roll, pitch = obs["torso_rpy"][0], obs["torso_rpy"][1]
         # +pitch = nose down -> front hips low; +roll = left side up
-        corr = 0.5 * (HIPX[limb] * (pitch + 0.10 * amp)) - 1.0 * (HIPY[limb] * roll)
-        corr = max(-0.05, min(0.05, corr))
+        corr = 0.5 * (HIPX[limb] * (pitch + 0.10 * amp)) - 1.5 * (HIPY[limb] * roll)
+        corr = max(-0.07, min(0.07, corr))
         down += corr
-        abd = max(-0.2, min(0.2, -0.3 * roll))   # keep foot under hip in world
+        splay = 0.06 * amp * (1.0 if HIPY[limb] > 0 else -1.0)   # + = outward for left legs (as BL/BR targets show)
+        abd = max(-0.25, min(0.25, splay - 0.4 * roll))   # keep foot under hip in world, slightly wide
     except Exception:
         abd = 0.0
 

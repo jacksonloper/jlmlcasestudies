@@ -325,3 +325,16 @@ yaw within +-0.1 (ended +0.27), y +0.41. My duty 0.50, clean; front feet duty 0.
 - Next: score up -> another grain (0.17), ramp 1.0. Fell/stumbled early -> restore RAMP 1.5 first (round-10 gait with ramp 0.6
   fell on the hill). Worse in steady climb -> back to iter_22 stride and try other ideas: lower HEIGHT 0.46 -> 0.44, lift 0.12,
   or FREQ up only if the board agrees (beat must stay shared). Haiku that pass: imagery, end on an image.
+
+## Round 23 result: +6.205 m (below best 6.334 of round 22; history/iter_23.py). Faster (~1.0 m/s), x=6.24 at 9 s, then reared on a
+crag near x~6.2: pitch -0.24, roll -0.33, FR foot in the air from 7.5 s, slid back 9-10 s. Without it ~7.2 m. My duty 0.51, clean.
+- Haiku after round 23: MINE BLOCKED ("Last crag near the crest / tilted us; same pulse, same stride-- / crane paws higher still";
+  too plain/telegraphic -- use real imagery). FL: "right forepaw finds no stone, same stride, deeper reach". FR: "same grain, same
+  pulse; my right paw reaches down for earth". BL: "same long stride, paws wide as roots, right forepaw find stone".
+  Read: all keep stride 0.16 and the 2 Hz beat; fronts extend further to find ground; BL widens stance.
+## Round 24 change
+- Stride 0.16, lift 0.11, ramp 1.2, beat unchanged. ABD -0.08 -> -0.10 (wider). NEW tilt levelling in stance after t>2:
+  down += clamp(0.20*(-db(pitch+0.09, 0.07)) + 0.20*db(roll, 0.15), +-0.03) (nose-up -> extend back leg; right side high -> shorten).
+  Sign assumption: roll<0 = right side high (unverified!). In normal trot the deadbands keep it at zero.
+- Next: if it got past x~6.2 and scored higher, keep. If the late tilt got worse, the roll sign may be wrong: drop the roll term
+  (keep pitch) or revert to history/iter_23.py / iter_22.py. Other ideas: HEIGHT 0.44, lift 0.12.

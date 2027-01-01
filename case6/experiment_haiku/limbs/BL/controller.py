@@ -1,4 +1,7 @@
-"""BL (back-left) limb controller -- round 23 (hill; score = x after 10 s).
+"""BL (back-left) limb controller -- round 24 (hill; score = x after 10 s).
+Round 24 vs round 23 (history/iter_23.py): ABD_OUT 0.06 -> 0.09 (wider base), and roll levelling: stance/swing
+leg length changed by K_ROLL*roll (low-passed, clamped +-0.025 m) so the left leg shortens when the torso
+tips right (roll < 0). STEP, LIFT, RAMP, clock, steering identical.
 Round 23 vs round 22 (history/iter_22.py): STEP 0.21 -> 0.24, RAMP 2.0 -> 1.5; rest identical.
 Round 22 vs round 21 (history/iter_21.py): STEP 0.17 -> 0.21, LIFT 0.09 -> 0.10, RAMP 3.0 -> 2.0; rest identical.
 
@@ -16,10 +19,12 @@ LIFT = 0.10         # m, swing foot clearance
 RAMP = 1.5          # s, amplitude ramp-in (smoothstep)
 CROUCH_T = 3.0      # s, crouch ease-in
 X_BIAS = -0.02      # m, back feet slightly behind the hip
-ABD_OUT = 0.06      # rad, splay left foot outward (+y) for a wider base
+ABD_OUT = 0.09      # rad, splay left foot outward (+y) for a wider base
 L = 0.25
 K_YAW = 1.0         # stride gain per rad of heading error (left limb: + sign)
 K_Y = 0.3           # rad of desired right turn per m of leftward drift
+K_ROLL = 0.10        # m of leg length per rad of roll (left limb: + sign)
+ROLL_MAX = 0.025     # m
 STEER_MAX = 0.35    # max fractional stride change
 
 
@@ -52,6 +57,16 @@ def control(t, obs, memory):
     st += 0.1 * (raw - st)               # ~0.2 s low-pass
     memory["steer"] = st
     amp = amp * (1.0 + st)
+
+    # roll levelling: roll < 0 = tipped right -> shorten the left leg
+    try:
+        rr = max(-ROLL_MAX, min(ROLL_MAX, K_ROLL * float(obs["torso_rpy"][0])))
+    except Exception:
+        rr = 0.0
+    rl = memory.get("rl", 0.0)
+    rl += 0.1 * (rr - rl)
+    memory["rl"] = rl
+    down0 = down0 + _smooth(t / CROUCH_T) * rl
 
     if phase < 0.5:                      # stance: foot sweeps front -> back
         s = phase / 0.5

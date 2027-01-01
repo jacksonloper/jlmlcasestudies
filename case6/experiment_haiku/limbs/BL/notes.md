@@ -358,3 +358,17 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - If better and upright: keep growing together (0.27), one or two grains a round; say "one grain" to match the others' pace.
   If it fell or stalled: back to history/iter_22.py (6.334). Untried: X_BIAS shift for slope, contact-aware swing, lower crouch.
 - Haiku tip: image first line, ask folded into images ("two grains more beneath each paw, same pulse, heron-high") gets posted.
+
+## Round 23 result: +6.205 m (best still 6.334, round 22). Faster than r22 (vx ~1.0, x 6.24 at t=9.0, on track for ~7) but FR foot
+## was in the air from t~8, torso rolled right (-0.33) and it stalled/slid back in the last second near x~6.2.
+- Haiku after round 23: mine POSTED ("Ninth breath, the crest tilts— / same long stride, paws wide as roots, / right forepaw, find
+  stone"). FL "right forepaw finds no stone, same stride, deeper reach". FR "same grain, same pulse; my right paw reaches down
+  for earth" (FR will extend its leg). BR BLOCKED.
+- Reading: all hold stride 0.24-ish and the 0.5 s clock; FR fixes its own reach.
+## Round 24 change
+- STEP 0.24, LIFT 0.10, RAMP 1.5 unchanged. ABD_OUT 0.06 -> 0.09 (wider base). NEW roll levelling: leg length += lowpass(clamp(
+  0.10*roll, +-0.025 m)) (left leg shortens when tipped right).
+## Next
+- If upright past 10 s and > 6.334: grow stride one grain together (0.26). If roll feedback made it rock (roll oscillating
+  larger than r23's +-0.1 before t=8): drop K_ROLL (history/iter_23.py) but keep wider abd. If it stalls at x~6.2 again: the spot
+  is terrain; try more LIFT or slightly lower speed there.

@@ -482,5 +482,27 @@
       "verdict": "post",
       "reason": "'The crag falls behind' and 'one grain nearer dawn'. The grain finally means something."
     }
+  },
+  "23": {
+    "FL": {
+      "haiku": "Near the crest, thin mist—\nthe right forepaw finds no stone,\nsame stride, deeper reach",
+      "verdict": "post",
+      "reason": "'The right forepaw finds no stone' is exact and sad. Good."
+    },
+    "FR": {
+      "haiku": "Dawn stalls at one stone—\nsame grain, same pulse; my right paw\nreaches down for earth",
+      "verdict": "post",
+      "reason": "'Dawn stalls at one stone' and a paw reaching down for earth. The most felt of the four, an author writing about its own foot."
+    },
+    "BL": {
+      "haiku": "Ninth breath, the crest tilts—\nsame long stride, paws wide as roots,\nright forepaw, find stone",
+      "verdict": "post",
+      "reason": "'Ninth breath, the crest tilts' and 'paws wide as roots'. Two new images in one poem."
+    },
+    "BR": {
+      "haiku": "Last crag near the crest\ntilted us; same pulse, same stride--\ncrane paws higher still",
+      "verdict": "block",
+      "reason": "The first line is last round's with a word changed, and 'crane paws higher still' is a repeat."
+    }
   }
 }
