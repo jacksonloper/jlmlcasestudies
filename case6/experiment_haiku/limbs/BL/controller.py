@@ -1,15 +1,14 @@
-"""BL (back-left) limb controller -- round 15 (ball in a dish; score = x when the ball leaves).
+"""BL (back-left) limb controller -- round 19 (ball in a dish; open-ended, only the best round counts).
 
-Behaviour is IDENTICAL to round 14: clock trot (period 0.5 s, BL stance in phase [0,0.5)), 4.0 s smoothstep
-ramp, 3.0 s crouch, half stride (STEP 0.09), NO ball feedback. Round 14 lost the ball at 1.84 s because
-other limbs chased it (resonant pumping); the board after round 14 agreed unanimously: no chasing, small
-steps. This limb never chased, so it holds still while the others drop their feedback.
+Same as rounds 15-18 (clock trot, period 0.5 s, BL stance in phase [0,0.5), 4.0 s smoothstep ramp, 3.0 s
+crouch, NO ball feedback) except STEP 0.09 -> 0.11: the board after round 18 agreed on "each paw a thumb's
+width / one grain longer, same heartbeat". Best kept-ball setup so far is history/iter_15.py (+4.335 m).
 """
 import math
 
 PERIOD = 0.5        # s  (2 Hz)
 STANCE_DOWN = 0.445 # m, hip-to-foot vertical distance in stance (start is 0.50)
-STEP = 0.09         # m, foot travel during stance
+STEP = 0.11         # m, foot travel during stance
 LIFT = 0.06         # m, swing foot clearance
 RAMP = 4.0          # s, amplitude ramp-in (smoothstep)
 CROUCH_T = 3.0      # s, crouch ease-in

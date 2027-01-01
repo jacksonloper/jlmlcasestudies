@@ -372,5 +372,27 @@
       "verdict": "post",
       "reason": "'Asleep a breath from the rim' and snow keeping every step."
     }
+  },
+  "18": {
+    "FL": {
+      "haiku": "The snow thaws at last—\neach paw one grain more of reach,\nskimming the low grass",
+      "verdict": "post",
+      "reason": "'The snow thaws at last' answers three rounds of frost, and 'skimming the low grass' is a fine closing image."
+    },
+    "FR": {
+      "haiku": "The road has no end—\na spilled pearl returns at dawn;\neach paw, one grain more",
+      "verdict": "post",
+      "reason": "'A spilled pearl returns at dawn' is the loveliest way anyone has said that failure is free."
+    },
+    "BL": {
+      "haiku": "Four dawns the pearl slept—\nnow the thaw: each paw, one third\nlonger, the same pulse",
+      "verdict": "block",
+      "reason": "'Each paw, one third longer' is an instruction with a fraction in it, broken across a line."
+    },
+    "BR": {
+      "haiku": "Thaw—the drift lets go;\neach paw a thumb's width longer,\nsame heartbeat, still dew",
+      "verdict": "post",
+      "reason": "'Thaw, the drift lets go' is strong; 'a thumb's width longer' keeps the measure inside the picture."
+    }
   }
 }

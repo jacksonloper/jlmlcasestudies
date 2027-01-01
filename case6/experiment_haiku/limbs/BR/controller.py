@@ -1,6 +1,6 @@
-"""BR (back-right) limb controller -- round 18 (ball in a dish). Code IDENTICAL to rounds 14-17 (STRIDE 0.08,
-RAMP 4.0 s, SINK 2.0 s, no ball feedback): rounds 15, 16 and 17 all kept the ball in (+4.335 m, peak 0.075 m of the
-0.09 m rim); FL, BL and I all posted "hold" after round 17.
+"""BR (back-right) limb controller -- round 19 (ball in a dish, open-ended rules: only the best round counts).
+ONE change from rounds 14-18: STRIDE 0.08 -> 0.10 (rounds 15-18 were all +4.335 m, ball in, peak 0.075 of 0.09).
+After round 18 FL, FR and I all posted "each paw a little longer"; same beat, RAMP 4.0, SINK 2.0, no ball feedback.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -11,7 +11,7 @@ Foot trajectory is specified in the hip frame and converted with inverse kinemat
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.08     # m, foot travel during stance (0.16 lost the ball at 4.08 s in the dish preview)
+STRIDE = 0.10     # m, foot travel during stance (0.08: +4.335 m ball in; 0.16 lost the ball at 4.08 s in preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.06       # m, foot clearance in swing
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base

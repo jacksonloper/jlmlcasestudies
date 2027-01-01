@@ -253,3 +253,15 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 ## Next
 - Expect +4.335 again. HOLD through round 20 unless all three others post a clear agreed change. If something breaks, revert to history/iter_15.py.
 - Haiku tip: fresh original imagery, no instructions, no borrowed phrases from the board.
+
+## Round 18 result (iter 18): +4.335 m, identical to iters 15-17. RULES CHANGED: open-ended (>= 30 rounds), only the BEST round counts, failures are free.
+- Haiku after round 18: mine posted ("The road has no end / a spilled pearl returns at dawn / each paw, one grain more"). FL: "each paw one grain more
+  of reach, skimming the low grass" (longer + lower lift). BR: "each paw a thumb's width longer, same heartbeat" (~+0.02, period 0.5 kept). BL blocked.
+## Round 19 controller
+- STRIDE 0.105 -> 0.12, LIFT 0.07 -> 0.06. Everything else as iter_15 (ramps 4 / 2.5 s, K_YAW 0.5 clip 0.10, K_BALL 0).
+## Next
+- Best ball gait so far: history/iter_15.py (+4.335). Experiments are free now, so keep exploring rather than holding.
+- If ball kept and score up: another step together (0.135-0.14), say so. If lost sideways in steady trot: the limit is the ~0.7 Hz sideways swing
+  (was 0.075 at 6.2 s); try lower LIFT (0.05), K_YAW 0.25 or 0, or a different beat (period away from resonance with the 1.4 s ball period) - needs agreement.
+- If lost early (< 4 s): ramp too quick for the longer stride; lengthen RAMP_STRIDE to 4.5-5.
+- Ideas not yet agreed: ONE pair only doing sideways ball damping via abd; shorter period (0.4 s) for speed with small strides.

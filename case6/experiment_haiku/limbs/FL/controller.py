@@ -1,4 +1,5 @@
-"""FL controller, round 15 (ball chase gains zeroed by haiku consensus; otherwise round 14)
+"""FL controller, round 19: STRIDE .08 -> .09, LIFT .06 -> .05 (haiku consensus "one grain more"); otherwise round 15.
+Round 15 text: FL controller, round 15 (ball chase gains zeroed by haiku consensus; otherwise round 14)
 Round 14 text: FL controller, round 14 (BALL IN A DISH): same 2 Hz trot and phase as always, but STRIDE halved
 (.16 -> .08, haiku consensus "same heartbeat, but half the stride"), 4 s smoothstep ramp kept, plus a gentle
 "chase the ball" term: the leg lengthens when the ball sits at / rolls toward this corner (tilts the dish
@@ -9,9 +10,9 @@ import math
 
 L = 0.25
 F = 2.0            # Hz gait frequency
-STRIDE = 0.08      # m, foot travel during stance
+STRIDE = 0.09      # m, foot travel during stance
 STAND = 0.46       # m, hip-to-foot distance in stance (slight crouch)
-LIFT = 0.06        # m, swing foot clearance
+LIFT = 0.05        # m, swing foot clearance
 RAMP = 4.0         # s, smooth ramp-in of stride, lift and crouch
 STAND0 = 0.495     # m, leg length at t = 0 (nearly straight, as the creature starts)
 KV_F, KP_F = 0.0, 0.0   # round 15: ball chase OFF (it shook the dish)  #  # m per m/s, m per m: ball forward -> front legs longer

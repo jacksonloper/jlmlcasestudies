@@ -1,5 +1,6 @@
-"""FR (front-right) limb controller -- round 18 (ball in a dish): UNCHANGED from rounds 15-17 (held; FL, BL, BR all asked to stir nothing).
-Round-13 gait at HALF stride (0.105), same 0.5 s beat,
+"""FR (front-right) limb controller -- round 19 (ball in a dish, open-ended rules): round-15 gait with STRIDE 0.105 -> 0.12 and LIFT 0.07 -> 0.06
+(haiku after r18: "each paw one grain more", "a thumb's width longer, same heartbeat", "skimming the low grass").
+Round-13 gait at reduced stride, same 0.5 s beat,
 4 s stride ramp. Ball-damping term from round 14 switched OFF (K_BALL = 0): pure clock-driven open loop plus yaw hold.
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
@@ -14,8 +15,8 @@ L = 0.25
 PERIOD = 0.5          # s, full gait cycle
 OFFSET = {"FL": 0.5, "BR": 0.5, "FR": 0.0, "BL": 0.0}
 STANCE_DOWN = 0.46    # hip-to-foot vertical distance in stance (crouched from 0.50)
-STRIDE = 0.105        # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
-LIFT = 0.07           # m, swing clearance
+STRIDE = 0.12         # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
+LIFT = 0.06           # m, swing clearance
 X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)
 K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)

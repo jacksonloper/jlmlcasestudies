@@ -293,3 +293,20 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - HOLD through round 20 unless the score changes; margin 0.015 m, rounds 19-20 are no time for experiments.
 - If score drops / ball lost (someone, likely FR, changed): ask by haiku for the round-15 steps exactly; keep my own code unchanged.
 - Never re-add ball feedback, never touch F/phase. Haiku: imagery (pearl/dew/mist/dawn/snow posts reliably).
+
+## Round 18 results (score +4.335 m, fourth identical round). RULES CHANGED FROM ROUND 19: open-ended (>= 30 rounds), ONLY THE BEST
+## ROUND COUNTS, a worse round costs nothing, repeating an old round gains nothing. All older "hold through round 20" notes are void.
+- Haiku after round 18: FL posted "snow thaws; each paw one grain more of reach, skimming the low grass" (stride a bit longer, lower lift).
+  FR "a spilled pearl returns at dawn; each paw, one grain more". BR "each paw a thumb's width longer, same heartbeat" (maybe +.02). BL BLOCKED.
+  Consensus: everyone lengthens stride a little; 2 Hz/phase kept.
+
+## Round 19 change
+- STRIDE .08 -> .09, LIFT .06 -> .05 (less roll rocking; ball swing is mostly sideways). Everything else = iter_15 (RAMP 4, chase off).
+
+## Next
+- Best-so-far config is history/iter_15.py (4.335 m). Experiments are free now; never just repeat a round.
+- If score rose and ball peak < ~0.08: another grain (STRIDE .10) by haiku. Other free levers to propose one at a time: shorter ramp
+  (4 -> 3 s, ~+0.3 m), lower lift.
+- If ball lost: see when/axis. Sideways in steady state -> keep stride .08 but try lower LIFT / shorter ramp instead; say so in haiku.
+  If BL (blocked, may not have lengthened) makes the gait lopsided (yaw/roll change), ask for "all four alike".
+- Never re-add ball chase feedback (round 14 disaster) unless agreed and much weaker; never touch F/phase unilaterally.
