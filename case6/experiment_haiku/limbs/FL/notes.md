@@ -94,3 +94,37 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If now veering LEFT (yaw > 0): still hold; haiku: right side give back half.
 - If still veering right the same: then I alone shorten slightly (STRIDE .16 -> .145) and say so in haiku.
 - If it fell/collapsed: haiku "second dawn" again; keep this file.
+
+## Round 5 results (score +8.044 m = BEST; upright, clean 2 Hz trot; right veer halved: yaw -0.40, y -1.54)
+- Steady ~1.03 m/s from t=3.5. Duties FL .49, FR .47, BL .47, BR .53. FR hip/knee range grew (FR lengthened); I held.
+- Yaw still creeping negative but flattening (-0.21 at 5 s, -0.39 at 9 s).
+- Haiku after round 5: FL (posted) "right paws, one more breath of reach; left paws, keep your song".
+  FR (posted) "right paws, one breath more". BR (posted) "right reeds lengthen, slow". BL BLOCKED.
+  Unanimous among posted: right side lengthens a little again, left holds.
+
+## Round 6 change
+- NONE (logic identical to iter_2/4/5; docstring only). Consensus says left holds; FR+BR lengthen slightly.
+
+## Next
+- If veer ~gone (|yaw| < 0.15) and score >= 8: haiku proposing ALL four lengthen together by a small amount
+  (e.g. STRIDE .16 -> .18 for me), speed is now the only lever; never touch F/phase.
+- If now veering LEFT (yaw > 0): hold; haiku: right side give back half.
+- If veer unchanged: hold once more / ask right side again; only if it persists by round 8, trim my STRIDE to .15.
+- If it fell or dropped well below 8: haiku "walk the fifth dawn again"; keep this file (= iter_5).
+- Rounds 9-10: prefer safety; final round should be the best known-good configuration, no experiments.
+
+## Round 6 results (score +8.345 m = BEST; upright, clean 2 Hz trot; veer smaller again: yaw -0.24, y -0.56)
+- Steady ~1.08 m/s from t=4.5. Duties FL .48, FR .47, BL .47, BR .52. FR hip/knee range grew again; I held.
+- Haiku after round 6: FL BLOCKED (mine: "stream nearly straight / right paws one last breath / left paws keep your song";
+  too plain/repetitive? use fresher imagery next time). FR (posted) "each paw, one grain more" (all lengthen a hair).
+  BL (posted) "right paws, half a breath". BR (posted) "right reeds, one more breath". Majority: right lengthens a little, left holds.
+
+## Round 7 change
+- NONE (logic identical to iter_2/4/5/6; docstring only). Right side will lengthen again; FR may add a grain everywhere.
+
+## Next
+- If |yaw| < 0.15 and score >= 8.3: veer is solved. For round 8 either hold, or (only if proposed by haiku and echoed)
+  all four lengthen a hair (me STRIDE .16 -> .17). Rounds 9-10: no experiments, keep best known-good.
+- If now veering LEFT (yaw > 0): hold; haiku: right side give back half.
+- If it fell or dropped well below 8: haiku "walk the sixth dawn again"; keep this file (= iter_6).
+- Never touch F (2 Hz) or phase. Make the haiku genuinely image-rich (two of four limbs have been blocked for plainness).

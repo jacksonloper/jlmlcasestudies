@@ -1,4 +1,4 @@
-"""BR (back-right) limb controller -- round 5 (= round 4 code, base stride 0.14 -> 0.15 to counter the right veer).
+"""BR (back-right) limb controller -- round 7 (= round 6 code, base stride 0.16 -> 0.17 to counter the remaining right veer).
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -9,7 +9,7 @@ Foot trajectory is specified in the hip frame and converted with inverse kinemat
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.15     # m, foot travel during stance
+STRIDE = 0.17     # m, foot travel during stance
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.06       # m, foot clearance in swing
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base

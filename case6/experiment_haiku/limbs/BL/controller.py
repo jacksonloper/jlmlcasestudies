@@ -1,4 +1,4 @@
-"""BL (back-left) limb controller -- round 5 = unchanged from rounds 2 and 4 (left paws hold; right paws lengthen per haiku majority).
+"""BL (back-left) limb controller -- round 7 = unchanged from rounds 2, 4, 5, 6 (left paws hold; right paws lengthen per haiku consensus).
 
 
 Clock-keyed trot.  Convention (guessing what strangers would pick):

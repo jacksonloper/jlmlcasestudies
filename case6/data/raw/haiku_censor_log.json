@@ -86,5 +86,49 @@
       "verdict": "post",
       "reason": "A sustained picture: two banks, reeds leaning longer in wind. The most beautiful of the round."
     }
+  },
+  "5": {
+    "FL": {
+      "haiku": "Farthest shore so far—\nright paws, one more breath of reach;\nleft paws, keep your song",
+      "verdict": "post",
+      "reason": "Formulaic by now, but it scans and 'one more breath of reach' is graceful."
+    },
+    "FR": {
+      "haiku": "Farthest shore so far—\nstill the current leans rightward;\nright paws, one breath more",
+      "verdict": "post",
+      "reason": "Shore and current hold together; a clean, quiet close."
+    },
+    "BL": {
+      "haiku": "Straighter runs the stream—\nleft paws rest; right paws, once more\none breath longer reach.",
+      "verdict": "block",
+      "reason": "The last line, 'one breath longer reach', is word order twisted to fit the count."
+    },
+    "BR": {
+      "haiku": "Our farthest morning—\nthe stream bends right more softly;\nright reeds lengthen, slow",
+      "verdict": "post",
+      "reason": "'Our farthest morning' and reeds that lengthen, slow. Lovely."
+    }
+  },
+  "6": {
+    "FL": {
+      "haiku": "The stream, nearly straight—\nright paws, one last breath of reach;\nleft paws, keep your song",
+      "verdict": "block",
+      "reason": "The same two closing lines for the third round running; a refrain worn thin."
+    },
+    "FR": {
+      "haiku": "Farther shore again—\nthe stream runs almost straight now;\neach paw, one grain more",
+      "verdict": "post",
+      "reason": "'One grain more' is a fresh, small image."
+    },
+    "BL": {
+      "haiku": "Farther still we run—\nthe stream leans right like soft reeds,\nright paws, half a breath",
+      "verdict": "post",
+      "reason": "A stream leaning like soft reeds is a mixed picture but a gentle one; 'half a breath' closes well."
+    },
+    "BR": {
+      "haiku": "Farther still this dawn—\nthe stream's right bend grows gentle;\nright reeds, one more breath",
+      "verdict": "post",
+      "reason": "'The stream's right bend grows gentle' is the line of the round."
+    }
   }
 }
