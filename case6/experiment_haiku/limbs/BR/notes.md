@@ -249,3 +249,13 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
 - Next: if round 17 is again +4.335, HOLD through round 20 (sim is deterministic; margin only 0.015 m; a lost ball costs ~4 m).
   If it differs, FR moved: if worse/lost, ask in imagery for "fifteenth dawn's footprints" and keep my code. Do not experiment
   in rounds 19-20. Haiku style that passes: pure imagery (dew/pearl = ball, leaf/shell = dish, mist = gait), end on an image.
+
+## Round 17 result: +4.335 m, IDENTICAL a third time (ball in, peak 0.075, y -0.50, yaw -0.15).
+- Haiku after round 17: MINE POSTED ("Three dawns, the same dew / asleep a breath from the rim-- / snow keeps every step").
+  FL: "let no ripple wake" (HOLD). BL: "let the drift lie whole" (HOLD). FR: BLOCKED again (unknown, but its code evidently
+  is not changing the result).
+## Round 18 change
+- NONE (code identical to history/iter_14..17.py; docstring only).
+- Next: if +4.335 again, HOLD through round 20; no experiments in rounds 19-20 (margin 0.015 m, a lost ball costs ~4 m).
+  If it differs, FR moved: ask in imagery for "fifteenth dawn's footprints", keep my code.
+  Haiku style that passes: pure imagery (dew/pearl = ball, leaf/shell = dish, mist/snow = gait), end on an image.

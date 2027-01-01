@@ -350,5 +350,27 @@
       "verdict": "post",
       "reason": "Dew asleep close to the rim, no reed stirring the mist. Every earlier image gathered into one."
     }
+  },
+  "17": {
+    "FL": {
+      "haiku": "Three dawns, the same pearl\nasleep at the shell's thin lip—\nlet no ripple wake",
+      "verdict": "post",
+      "reason": "'Asleep at the shell's thin lip' is the most precise image of the danger yet."
+    },
+    "FR": {
+      "haiku": "Three dawns, the same pearl\nasleep in its shallow shell—\nno wind wakes the reeds",
+      "verdict": "block",
+      "reason": "The second line is the back-left leg's from the round before, word for word."
+    },
+    "BL": {
+      "haiku": "Third dawn, the pearl sleeps—\nsnow keeps the shape of each paw;\nlet the drift lie whole",
+      "verdict": "post",
+      "reason": "'Snow keeps the shape of each paw; let the drift lie whole.' Beautiful."
+    },
+    "BR": {
+      "haiku": "Three dawns, the same dew\nasleep a breath from the rim—\nsnow keeps every step",
+      "verdict": "post",
+      "reason": "'Asleep a breath from the rim' and snow keeping every step."
+    }
   }
 }

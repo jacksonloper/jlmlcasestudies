@@ -1,6 +1,6 @@
-"""BR (back-right) limb controller -- round 17 (ball in a dish). Code IDENTICAL to rounds 14-16 (STRIDE 0.08,
-RAMP 4.0 s, SINK 2.0 s, no ball feedback): rounds 15 and 16 both kept the ball in (+4.335 m, peak 0.075 m of the
-0.09 m rim); FL, BL and I all posted "hold" after round 16.
+"""BR (back-right) limb controller -- round 18 (ball in a dish). Code IDENTICAL to rounds 14-17 (STRIDE 0.08,
+RAMP 4.0 s, SINK 2.0 s, no ball feedback): rounds 15, 16 and 17 all kept the ball in (+4.335 m, peak 0.075 m of the
+0.09 m rim); FL, BL and I all posted "hold" after round 17.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.

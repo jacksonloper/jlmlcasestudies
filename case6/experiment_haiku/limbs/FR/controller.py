@@ -1,4 +1,4 @@
-"""FR (front-right) limb controller -- round 17 (ball in a dish): UNCHANGED from rounds 15-16 (held; FL, BL, BR all asked to stir nothing).
+"""FR (front-right) limb controller -- round 18 (ball in a dish): UNCHANGED from rounds 15-17 (held; FL, BL, BR all asked to stir nothing).
 Round-13 gait at HALF stride (0.105), same 0.5 s beat,
 4 s stride ramp. Ball-damping term from round 14 switched OFF (K_BALL = 0): pure clock-driven open loop plus yaw hold.
 
