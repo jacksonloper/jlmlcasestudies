@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DARK, drawCreature } from './creature';
+import { DARK, HILL, drawCreature } from './creature';
 
 // Full-screen view of the haiku run for a TV: the creature walks each round, then the four haiku
 // written after that round appear in the corners nearest their limbs. When the authors' instructions
@@ -95,7 +95,7 @@ export default function Case6TV() {
         setNoticeOn(wantNotice);
       }
       const k = Math.max(0, Math.min(F.length - 1, Math.floor((c.t - lead) / 40)));
-      drawCreature(g, cv, F, k, { theme: DARK, S: cv.height * 0.36, horizon: 0.64, reach: [12, 9], labels: false });
+      drawCreature(g, cv, F, k, { theme: DARK, S: cv.height * 0.36, horizon: 0.64, reach: [12, 9], labels: false, ground: run.hill ? HILL : null });
       if (distRef.current) {
         // once the pole has fallen or the ball has left, the score is fixed at that point
         const lost = run.lost_t !== null && k / 25 >= run.lost_t;

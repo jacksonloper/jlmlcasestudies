@@ -612,9 +612,10 @@ export default function Case6() {
   }, []);
 
   const best = useMemo(() => data && data.rounds.reduce((a, b) => (b.distance > a.distance ? b : a)), [data]);
-  // The haiku run's file holds 20 rounds: 1-10 are the comparison with the first run, 11-20 carry cargo.
+  // The haiku run's file holds 30 rounds: 1-10 are the comparison with the first run, 11-20 carry cargo,
+  // and 21-30 (a craggy hill) are shown only in the TV view.
   const haiku10 = useMemo(() => haiku && { ...haiku, rounds: haiku.rounds.slice(0, 10) }, [haiku]);
-  const carry = useMemo(() => haiku && { ...haiku, rounds: haiku.rounds.slice(10) }, [haiku]);
+  const carry = useMemo(() => haiku && { ...haiku, rounds: haiku.rounds.slice(10, 20) }, [haiku]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -802,7 +803,7 @@ export default function Case6() {
                   round after a failed attempt stopped costing anything.
                 </p>
                 <h3 className="text-sm font-medium text-gray-900">Score by round (metres), rounds 10–20 of the haiku run</h3>
-                <CarryChart rounds={haiku.rounds.slice(9)} selected={cround} onSelect={setCround} />
+                <CarryChart rounds={haiku.rounds.slice(9, 20)} selected={cround} onSelect={setCround} />
                 <p className="text-xs text-gray-500 mb-6">
                   Dashed lines mark a change to the authors&apos; instructions. Click a round from 11 on to replay it below.
                 </p>

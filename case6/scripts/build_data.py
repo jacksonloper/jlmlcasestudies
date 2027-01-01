@@ -100,11 +100,11 @@ for r in rounds:
     print(r["round"], f"{r['distance']:+.2f}", "flip", r["flip_t"], r["similarity_to_round2"])
 
 
-# ---- second run: the haiku channel (rounds 1-10), then the same authors carrying a pole and a ball ----
+# ---- second run: the haiku channel (rounds 1-10), then a pole and a ball (11-20), then a craggy hill (21-30) ----
 import re
 
 HEXP = CASE / "experiment_haiku"
-HROUNDS = range(1, 21)
+HROUNDS = range(1, 31)
 censor = json.loads((CASE / "data" / "raw" / "haiku_censor_log.json").read_text())
 hspec = (HEXP / "SPEC.md").read_text()
 
@@ -113,7 +113,7 @@ notices = {}
 for m in re.finditer(r"^## NEW FROM ROUND (\d+): (.+)\n((?:.*\n)*?)(?=^## )", hspec, re.M):
     bold = re.search(r"\*\*(.+?)\*\*", m.group(3), re.S)
     notices[int(m.group(1))] = {"title": m.group(2).strip(), "body": " ".join(bold.group(1).split())}
-assert sorted(notices) == [11, 13, 14, 19], sorted(notices)
+assert sorted(notices) == [11, 13, 14, 19, 21], sorted(notices)
 
 hrounds = []
 for n in HROUNDS:
@@ -150,6 +150,8 @@ for n in HROUNDS:
         "distance": d["distance"],          # the score: with cargo, x when the cargo was lost
         "walked": d.get("walked", d["distance"]),
         "cargo": "pole" if "pole" in d["frames"][0] else "dish" if "ball" in d["frames"][0] else None,
+        "hill": bool(d.get("hill")),        # rounds 21-30: the ground is the craggy hill of sim.terrain_height
+        "climbed": d.get("climbed"),        # height gained on the hill, m
         "lost_t": d.get("pole_fall_t"),     # when the pole fell or the ball left, if it did
         "max_tilt": d.get("pole_max_tilt"), # peak pole lean (rad) or peak ball offset (m)
         "notice": notices.get(n),           # rule change announced before this round

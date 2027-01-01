@@ -32,16 +32,34 @@ export const DARK = {
   cargoLost: '#5c5c58',
 };
 
+// The craggy hill of rounds 21-30: the same formula as terrain_height in experiment/sim.py
+// (grade 0.10, crag scale 1.0). `base` is the smooth slope alone, which the camera follows.
+export const HILL = {
+  base: (x) => 0.1 * Math.max(x - 0.6, 0),
+  height: (x, y) => {
+    const u = Math.min(1, Math.max(0, (x - 0.6) / 0.8));
+    const ease = u * u * (3 - 2 * u);
+    const crag =
+      0.022 * (1 - Math.abs(Math.sin(3.1 * x + 1.9 * y + 0.4))) +
+      0.016 * (1 - Math.abs(Math.sin(2.3 * x - 4.7 * y + 1.3))) +
+      0.01 * Math.sin(9.7 * x + 0.8) * Math.cos(7.9 * y + 2.1) +
+      0.006 * Math.sin(17.3 * x + 5.9 * y + 0.2);
+    return 0.1 * Math.max(x - 0.6, 0) + ease * crag;
+  },
+};
+
 // Draws frame k of F. S is pixels per metre; `horizon` is where the ground under the torso sits
 // (fraction of canvas height); `reach` is how many metres of floor grid to draw around the torso.
-export function drawCreature(g, cv, F, k, { theme = LIGHT, S = 230, horizon = 0.66, reach = [5, 4], labels = true } = {}) {
+export function drawCreature(g, cv, F, k, { theme = LIGHT, S = 230, horizon = 0.66, reach = [5, 4], labels = true, ground = null } = {}) {
   const [p, R, legs, cargo] = F[k];
-  const cam = [p[0], p[1]];
+  // on a hill the camera rises with the slope, so the creature stays put on screen
+  const cam = [p[0], p[1], ground ? ground.base(p[0]) : 0];
+  const gz = (x, y) => (ground ? ground.height(x, y) : 0);
   const u = S / 230; // line widths were tuned at 230 px per metre
   const P = (q) => {
     const dx = q[0] - cam[0];
     const dy = q[1] - cam[1];
-    return [cv.width / 2 + (dx - 0.5 * dy) * S, cv.height * horizon - (q[2] + 0.32 * dy) * S];
+    return [cv.width / 2 + (dx - 0.5 * dy) * S, cv.height * horizon - (q[2] - cam[2] + 0.32 * dy) * S];
   };
   const line = (a, b, w, col) => {
     g.strokeStyle = col;
@@ -56,13 +74,38 @@ export function drawCreature(g, cv, F, k, { theme = LIGHT, S = 230, horizon = 0.
   const [rx, ry] = reach;
   const x0 = Math.floor(cam[0]) - rx;
   const y0 = Math.floor(cam[1]) - ry;
-  for (let x = x0; x <= x0 + 2 * rx; x++) line([x, y0, 0], [x, y0 + 2 * ry, 0], x === 0 ? 4 : 1.5, x === 0 ? theme.start : theme.grid);
-  for (let y = y0; y <= y0 + 2 * ry; y++) line([x0, y, 0], [x0 + 2 * rx, y, 0], 1.5, theme.grid);
+  if (ground) {
+    // grid lines every half metre, bent over the terrain
+    const curve = (at, n, w, col) => {
+      g.strokeStyle = col;
+      g.lineWidth = w * u;
+      g.lineJoin = 'round';
+      g.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const [x, y] = at(i);
+        const q = P([x, y, gz(x, y)]);
+        if (i) g.lineTo(...q);
+        else g.moveTo(...q);
+      }
+      g.stroke();
+    };
+    const step = 0.08;
+    for (let x = x0; x <= x0 + 2 * rx; x += 0.5) {
+      const major = x === Math.round(x);
+      curve((i) => [x, y0 + i * step], Math.round((2 * ry) / step), x === 0 ? 4 : major ? 1.5 : 0.8, x === 0 ? theme.start : theme.grid);
+    }
+    for (let y = y0; y <= y0 + 2 * ry; y += 0.5) {
+      curve((i) => [x0 + i * step, y], Math.round((2 * rx) / step), y === Math.round(y) ? 1.5 : 0.8, theme.grid);
+    }
+  } else {
+    for (let x = x0; x <= x0 + 2 * rx; x++) line([x, y0, 0], [x, y0 + 2 * ry, 0], x === 0 ? 4 : 1.5, x === 0 ? theme.start : theme.grid);
+    for (let y = y0; y <= y0 + 2 * ry; y++) line([x0, y, 0], [x0 + 2 * rx, y, 0], 1.5, theme.grid);
+  }
   if (labels) {
     g.fillStyle = theme.text;
     g.font = `${26 * u}px system-ui`;
     for (let x = x0; x <= x0 + 2 * rx; x++) {
-      const q = P([x, cam[1] - 1.6, 0]);
+      const q = P([x, cam[1] - 1.6, gz(x, cam[1] - 1.6)]);
       g.fillText(`${x} m`, q[0] - 18 * u, q[1] + 30 * u);
     }
   }
@@ -71,7 +114,7 @@ export function drawCreature(g, cv, F, k, { theme = LIGHT, S = 230, horizon = 0.
   g.setLineDash([8 * u, 8 * u]);
   g.beginPath();
   for (let i = 0; i <= k; i++) {
-    const q = P([F[i][0][0], F[i][0][1], 0]);
+    const q = P([F[i][0][0], F[i][0][1], gz(F[i][0][0], F[i][0][1])]);
     if (i) g.lineTo(...q);
     else g.moveTo(...q);
   }
