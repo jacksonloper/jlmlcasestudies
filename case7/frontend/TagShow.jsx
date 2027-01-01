@@ -415,6 +415,8 @@ export default function TagShow({ data, tv = false }) {
 
   const u = (n) => `calc(var(--u, 10px) * ${n})`;
   const maxGen = data.history[data.history.length - 1].generation;
+  // evolution strategies counts generations; PPO counts updates to the network
+  const stepWord = data.training.method === 'ppo' ? 'update' : 'generation';
   const roundSeconds = data.config.EPISODE_STEPS * data.config.DT;
   const label = { fontSize: u(1.15), letterSpacing: '0.28em', opacity: 0.6 };
   const hunterColor = rgb(HUNTER);
@@ -432,7 +434,7 @@ export default function TagShow({ data, tv = false }) {
           <div className="absolute" style={{ left: u(2.4), top: u(1.3) }}>
             {hud.kind === 'era' ? (
               <>
-                <div style={label}>GENERATION</div>
+                <div style={label}>{stepWord.toUpperCase()}</div>
                 <div style={{ fontSize: u(5.2), fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
                   {hud.hunterGen}
                   <span style={{ fontSize: u(1.7), fontWeight: 400, opacity: 0.5 }}> / {maxGen}</span>
@@ -442,10 +444,10 @@ export default function TagShow({ data, tv = false }) {
               <>
                 <div style={label}>TIME TRAVEL</div>
                 <div style={{ fontSize: u(2.1), fontWeight: 700, lineHeight: 1.25 }}>
-                  <div style={{ color: hunterColor }}>Hunters from generation {hud.hunterGen}</div>
+                  <div style={{ color: hunterColor }}>Hunters from {stepWord} {hud.hunterGen}</div>
                   <div style={{ color: runnerColor }}>
                     <span style={{ opacity: 0.6, fontWeight: 400, color: '#fff' }}>vs </span>
-                    runners from generation {hud.runnerGen}
+                    runners from {stepWord} {hud.runnerGen}
                   </div>
                 </div>
               </>
@@ -476,10 +478,10 @@ export default function TagShow({ data, tv = false }) {
             <div className="flex justify-between items-end" style={{ fontSize: u(1.2), opacity: 0.8, marginBottom: u(0.4) }}>
               <span>
                 {hud.kind === 'era'
-                  ? `In training tests, ${(hud.snap.runners_left * hud.total).toFixed(1)} of ${hud.total} runners lasted the round at this generation`
+                  ? `In training tests, ${(hud.snap.runners_left * hud.total).toFixed(1)} of ${hud.total} runners lasted the round at this ${stepWord}`
                   : `In the test after training, ${(hud.crossLeft * hud.total).toFixed(1)} of ${hud.total} runners lasted the round in this match-up`}
               </span>
-              <span style={{ opacity: 0.75, whiteSpace: 'nowrap', marginLeft: u(2) }}>runners left after a round, by generation →</span>
+              <span style={{ opacity: 0.75, whiteSpace: 'nowrap', marginLeft: u(2) }}>runners left after a round, by {stepWord} →</span>
             </div>
             <div style={{ height: u(3.8) }}>
               <HudCurve history={data.history} current={hud.kind === 'era' ? hud.hunterGen : null} />

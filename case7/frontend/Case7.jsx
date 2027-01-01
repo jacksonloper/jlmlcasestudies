@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import TagShow from './TagShow';
-import useTag from './useTag';
+import useTag, { TEAM_LABELS } from './useTag';
 
 // Runners left after a round against generation, from the training log. Hover for values.
-function HistoryChart({ history, total }) {
+function HistoryChart({ history, total, word = 'generation', caption }) {
   const [hover, setHover] = useState(null);
   const ref = useRef(null);
   const W = 640;
@@ -18,9 +18,10 @@ function HistoryChart({ history, total }) {
     const r = ref.current.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * W;
     const g = Math.round(((x - m.l) / (W - m.l - m.r)) * maxGen);
-    setHover(history[Math.min(Math.max(g, 0), history.length - 1)]);
+    setHover(history.reduce((a, b) => (Math.abs(b.generation - g) < Math.abs(a.generation - g) ? b : a)));
   };
-  const title = `Runners left after a round (of ${total}), each generation's teams against each other`;
+  const title = caption || `Runners left after a round (of ${total}), each ${word}'s teams against each other`;
+  const tick = maxGen / 5;
   return (
     <figure className="m-0">
       <figcaption className="text-sm font-medium text-gray-900 mb-1">{title}</figcaption>
@@ -31,10 +32,10 @@ function HistoryChart({ history, total }) {
             <text x={m.l - 6} y={py(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{v}</text>
           </g>
         ))}
-        {[0, 100, 200, 300, 400, 500].filter((g) => g <= maxGen).map((g) => (
+        {[0, 1, 2, 3, 4, 5].map((i) => Math.round(i * tick)).map((g) => (
           <text key={g} x={px(g)} y={H - m.b + 16} textAnchor="middle" fontSize="11" fill="#6b7280">{g}</text>
         ))}
-        <text x={(m.l + W - m.r) / 2} y={H - 2} textAnchor="middle" fontSize="11" fill="#6b7280">generation</text>
+        <text x={(m.l + W - m.r) / 2} y={H - 2} textAnchor="middle" fontSize="11" fill="#6b7280">{word}</text>
         <path d={d} fill="none" stroke="#2563eb" strokeWidth="2" strokeLinejoin="round" />
         {hover && (
           <g>
@@ -47,7 +48,7 @@ function HistoryChart({ history, total }) {
               fontSize="12"
               fill="#111827"
             >
-              gen {hover.generation}: {(hover.runners_left * total).toFixed(1)} left
+              {word} {hover.generation}: {(hover.runners_left * total).toFixed(1)} left
             </text>
           </g>
         )}
@@ -117,6 +118,7 @@ function CrossPlay({ cross, total }) {
 }
 
 const KIND = { local: 'local senses', omni: 'see everything' };
+const TEAM_NAMES = TEAM_LABELS;
 const cellClass = 'py-1.5 px-3 text-right tabular-nums';
 const pm = (m) => `${m.tagged.toFixed(2)} ± ${m.tagged_se.toFixed(2)}`;
 const share = (x) => `${Math.round(x * 100)}%`;
@@ -127,9 +129,9 @@ function OmniSection({ data, omni, compare }) {
   const total = cfg.N_RUNNERS;
   const p = omni.policy;
   const t = omni.training;
-  const match = (h, r) => compare.matchups.find((m) => m.hunters === h && m.runners === r);
-  const blind = (kind) => compare.blind.find((b) => b.kind === kind);
-  const sizes = (kind) => compare.team_size.filter((r) => r.kind === kind);
+  const match = (h, r) => compare.matchups.find((m) => m.hunters === `es_${h}` && m.runners === `es_${r}`);
+  const blind = (kind) => compare.blind.find((b) => b.id === `es_${kind}`);
+  const sizes = (kind) => compare.team_size.filter((r) => r.id === `es_${kind}`);
   // the last generation at which the all-seeing runners still had at least a quarter of the team left
   const collapse = [...omni.history].reverse().find((h) => h.runners_left >= 0.25) || omni.history[0];
   return (
@@ -250,9 +252,138 @@ function OmniSection({ data, omni, compare }) {
   );
 }
 
+// The third experiment: both kinds of bot trained with PPO, and all four pairs of teams compared.
+function PpoSection({ teams, compare }) {
+  const cfg = teams.es_local.config;
+  const total = cfg.N_RUNNERS;
+  const ids = compare.teams.map((t) => t.id);
+  const info = (id) => compare.teams.find((t) => t.id === id);
+  const match = (h, r) => compare.matchups.find((m) => m.hunters === h && m.runners === r);
+  const blind = (id) => compare.blind.find((b) => b.id === id);
+  const size = (id, n) => compare.team_size.find((r) => r.id === id && r.hunters === n);
+  const t = teams.ppo_local.training;
+  const minutes = (id) => Math.round(info(id).seconds / 60);
+  const thousands = (id) => `${Math.round(info(id).rounds_played / 1000).toLocaleString()},000`;
+  return (
+    <section>
+      <h2 className="text-2xl font-light text-gray-900 mb-3">The same game learned with PPO</h2>
+      <p className="mb-3">
+        Evolution strategies changes a whole network at random, plays whole rounds, and keeps what scored well. It
+        gets one number per round to learn from. PPO (proximal policy optimisation) is the usual modern method. Each
+        bot&apos;s action gets a little random noise, a second network estimates how well things are going, and the
+        acting network is adjusted by gradient descent towards actions that turned out better than expected. It
+        learns from every step of every bot.
+      </p>
+      <p className="mb-3">
+        Both kinds of bot were trained again this way, with the same networks in the same arena. Each hunter is
+        rewarded whenever any hunter makes a tag; a runner is penalised when it is tagged. As before, part of the
+        time each team plays an opponent saved from earlier in training. Each run made {t.generations.toLocaleString()}{' '}
+        updates, each from {t.rollout} steps in {t.n_envs.toLocaleString()} arenas at once.
+      </p>
+      <div className="overflow-x-auto mb-6">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">Team</th>
+              <th className={`${cellClass} font-medium`}>Numbers in each network</th>
+              <th className={`${cellClass} font-medium`}>Rounds played in training</th>
+              <th className={`${cellClass} font-medium`}>Training time (minutes)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ids.map((id) => (
+              <tr key={id} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">{TEAM_NAMES[id]}</td>
+                <td className={cellClass}>{info(id).n_params.toLocaleString()}</td>
+                <td className={cellClass}>{thousands(id)}</td>
+                <td className={cellClass}>{minutes(id)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="space-y-6">
+        {['ppo_local', 'ppo_omni'].filter((id) => teams[id]).map((id) => (
+          <HistoryChart key={id} history={teams[id].history} total={total} word="update" caption={`${TEAM_NAMES[id]}: runners left after a round (of ${total})`} />
+        ))}
+      </div>
+      {/* PPO-PROSE-0 */}
+
+      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Every team against every other</h3>
+      <p className="mb-3">
+        Runners tagged out of {total}, averaged over {compare.rounds} rounds per pairing. Each row is a team of
+        hunters and each column a team of runners. Along a row, lower means better runners; down a column, higher
+        means better hunters. Every average is within ±{Math.max(...compare.matchups.map((m) => m.tagged_se)).toFixed(2)}.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">Hunters ↓ · Runners →</th>
+              {ids.map((id) => <th key={id} className={`${cellClass} font-medium`}>{TEAM_NAMES[id]}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {ids.map((h) => (
+              <tr key={h} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">{TEAM_NAMES[h]}</td>
+                {ids.map((r) => <td key={r} className={cellClass}>{match(h, r).tagged.toFixed(1)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* PPO-PROSE-1 */}
+
+      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Teamwork, measured the same way for every team</h3>
+      <div className="overflow-x-auto">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">Each team against its own runners</th>
+              {ids.map((id) => <th key={id} className={`${cellClass} font-medium`}>{TEAM_NAMES[id]}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">Runners tagged</td>
+              {ids.map((id) => <td key={id} className={cellClass}>{pm(blind(id).normal)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">… when hunters cannot sense each other</td>
+              {ids.map((id) => <td key={id} className={cellClass}>{pm(blind(id).hunters_blind)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">… when runners cannot sense each other</td>
+              {ids.map((id) => <td key={id} className={cellClass}>{pm(blind(id).runners_blind)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">Tags with a second hunter within {compare.near} of the runner</td>
+              {ids.map((id) => <td key={id} className={cellClass}>{share(blind(id).normal.second_hunter_near)}</td>)}
+            </tr>
+            <tr className="border-b border-gray-100">
+              <td className="py-1.5 px-3">… and on the opposite side of the runner from the tagger</td>
+              {ids.map((id) => <td key={id} className={cellClass}>{share(blind(id).normal.pincer)}</td>)}
+            </tr>
+            {[1, 2, 4, 8].map((n) => (
+              <tr key={n} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">Tagged per hunter with {n} {n === 1 ? 'hunter' : 'hunters'}</td>
+                {ids.map((id) => <td key={id} className={cellClass}>{size(id, n).per_hunter.toFixed(2)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* PPO-PROSE-2 */}
+    </section>
+  );
+}
+
 export default function Case7() {
-  const { data, omni, compare, error } = useTag({ omni: true, compare: true });
-  const [variant, setVariant] = useState('local');
+  const { data, teams, compare, error } = useTag({ want: 'es_omni,ppo_local,ppo_omni', compare: true });
+  const [variant, setVariant] = useState('es_local');
+  const shown = Object.keys(TEAM_LABELS).filter((id) => teams[id]);
   const boxRef = useRef(null);
   const goFullscreen = () => {
     const el = boxRef.current;
@@ -288,13 +419,13 @@ export default function Case7() {
         <div ref={boxRef} className="bg-black rounded-lg overflow-hidden [&:fullscreen]:rounded-none [&:fullscreen]:flex [&:fullscreen]:items-center">
           {error && <div className="aspect-video flex items-center justify-center text-white">Could not load the trained bots: {error.message}</div>}
           {!error && !data && <div className="aspect-video" />}
-          {data && <TagShow key={variant} data={variant === 'omni' && omni ? omni : data} />}
+          {data && <TagShow key={variant} data={teams[variant] || data} />}
         </div>
         <div className="flex flex-wrap items-center gap-3 mt-3 text-sm">
           <button type="button" onClick={goFullscreen} className="px-3 py-1.5 rounded bg-gray-900 text-white hover:bg-gray-700">Full screen</button>
-          <Link to={variant === 'omni' ? '/case7/tv?omni' : '/case7/tv'} className="px-3 py-1.5 rounded border border-gray-300 text-gray-800 hover:border-gray-500">Open the TV page</Link>
-          {omni && <span className="inline-flex rounded border border-gray-300 overflow-hidden" role="group" aria-label="Which bots to show">
-            {[['local', 'Bots with local senses'], ['omni', 'Bots that see everything']].map(([key, label]) => (
+          <Link to={variant === 'es_local' ? '/case7/tv' : `/case7/tv?team=${variant}`} className="px-3 py-1.5 rounded border border-gray-300 text-gray-800 hover:border-gray-500">Open the TV page</Link>
+          {shown.length > 1 && <span className="inline-flex rounded border border-gray-300 overflow-hidden" role="group" aria-label="Which bots to show">
+            {shown.map((key) => [key, TEAM_LABELS[key]]).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
@@ -383,7 +514,9 @@ export default function Case7() {
               </p>
             </section>
 
-            {omni && compare && <OmniSection data={data} omni={omni} compare={compare} />}
+            {teams.es_omni && compare && <OmniSection data={data} omni={teams.es_omni} compare={compare} />}
+
+            {teams.ppo_local && compare?.teams.some((t) => t.id === 'ppo_local') && <PpoSection teams={teams} compare={compare} />}
 
             <section>
               <h2 className="text-2xl font-light text-gray-900 mb-3">Reproduce it</h2>

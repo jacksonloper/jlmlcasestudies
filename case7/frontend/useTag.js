@@ -6,22 +6,39 @@ const load = (name) =>
     return r.json();
   });
 
-// Loads the training output written by case7/scripts/modal_train.py:
-//   data  the bots with local senses (tag.json)
-//   omni  the bots that see everything (tag_omni.json), if `omni` is set
-//   compare  the head-to-head measurements (compare.json), if `compare` is set
-export default function useTag({ omni = false, compare = false } = {}) {
-  const [state, setState] = useState({ data: null, omni: null, compare: null, error: null });
+// One file per trained pair of teams, written by case7/scripts/modal_train.py.
+export const TEAM_FILES = {
+  es_local: 'tag.json',
+  es_omni: 'tag_omni.json',
+  ppo_local: 'tag_ppo_local.json',
+  ppo_omni: 'tag_ppo_omni.json',
+};
+export const TEAM_LABELS = {
+  es_local: 'Local senses, evolution',
+  es_omni: 'Sees everything, evolution',
+  ppo_local: 'Local senses, PPO',
+  ppo_omni: 'Sees everything, PPO',
+};
+
+// Loads the original experiment (`data`) and, on request, the later ones:
+//   want     ids from TEAM_FILES to load as well; missing files are skipped
+//   compare  also load the head-to-head measurements (compare.json)
+// Returns { data, teams: { id: data }, compare, error }.
+export default function useTag({ want = '', compare = false } = {}) {
+  const [state, setState] = useState({ data: null, teams: {}, compare: null, error: null });
   useEffect(() => {
     let cancelled = false;
-    // The second experiment's files are optional: without them the page shows the first experiment only.
+    const ids = want ? want.split(',').filter((id) => TEAM_FILES[id] && id !== 'es_local') : [];
     const optional = (name) => load(name).catch(() => null);
-    Promise.all([load('tag.json'), omni ? optional('tag_omni.json') : null, compare ? optional('compare.json') : null])
-      .then(([data, omniData, compareData]) => {
-        if (!cancelled) setState({ data, omni: omniData, compare: compareData, error: null });
+    Promise.all([load(TEAM_FILES.es_local), compare ? optional('compare.json') : null, ...ids.map((id) => optional(TEAM_FILES[id]))])
+      .then(([data, compareData, ...rest]) => {
+        if (cancelled) return;
+        const teams = { es_local: data };
+        ids.forEach((id, i) => { if (rest[i]) teams[id] = rest[i]; });
+        setState({ data, teams, compare: compareData, error: null });
       })
-      .catch((error) => { if (!cancelled) setState({ data: null, omni: null, compare: null, error }); });
+      .catch((error) => { if (!cancelled) setState({ data: null, teams: {}, compare: null, error }); });
     return () => { cancelled = true; };
-  }, [omni, compare]);
+  }, [want, compare]);
   return state;
 }
