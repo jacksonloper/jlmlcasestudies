@@ -59,6 +59,15 @@ modal run case7/scripts/modal_train.py
 
 Trains both teams (about 13 minutes on a T4) and writes `case7/data/tag.json`. Same arrangement as Case Study 6: the simulator exists in JAX (`case7/scripts/tag_es.py`) and in JavaScript (`case7/frontend/sim.js`), the shared constants live in `CONFIG` in `tag_es.py`, and the deployed site never calls Modal.
 
+### Case Study 8: Herding in 3D
+
+```bash
+modal run case8/scripts/modal_train.py
+node case8/scripts/analyze.mjs
+```
+
+The first command trains both teams in the 3D tank (about 18 minutes on a T4) and writes `case8/data/ocean.json`. The second measures herding with the JavaScript simulator (about 8 minutes, no GPU) and writes `case8/data/analysis.json`; rerun it whenever `ocean.json` changes. The simulator exists in JAX (`case8/scripts/ocean_es.py`) and in JavaScript (`case8/frontend/sim.js`), with shared constants in `CONFIG` in `ocean_es.py`. The page's findings are written from `analysis.json`, so reread the prose in `case8/frontend/Case8.jsx` after retraining: a different run may not show the same behaviour.
+
 ### Modal behind an HTTPS proxy
 
 If `modal` reports "Could not connect to the Modal server" in a sandbox that routes traffic through an HTTPS proxy, install `modal[api-proxy-support]` and set `MODAL_EXTRA_CA_CERT_FILE` to the proxy's CA bundle.

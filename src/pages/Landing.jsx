@@ -37,6 +37,11 @@ export default function Landing() {
       title: 'Case Study 7: Hunters and Runners',
       description: 'Two teams of bots learn against each other: hunters learn to tag, runners learn to get away, and neither gets to stop (made for a TV)',
     },
+    {
+      id: 'case8',
+      title: 'Case Study 8: Herding in 3D',
+      description: 'The hunters and runners move into a tank of water. Do the hunters learn to herd, like dolphins driving fish to the surface? (made for a TV)',
+    },
   ];
 
   return (

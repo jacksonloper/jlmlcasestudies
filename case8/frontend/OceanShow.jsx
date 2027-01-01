@@ -167,7 +167,7 @@ export default function OceanShow({ data, tv = false }) {
       canvas.width = W;
       canvas.height = H;
       cx = W / 2;
-      cy = H * 0.5;
+      cy = H * 0.515;
       // the largest focal length that keeps the whole tank on screen at every camera angle
       focal = 1;
       let best = Infinity;
@@ -175,7 +175,7 @@ export default function OceanShow({ data, tv = false }) {
         aimCamera(az);
         for (let c = 0; c < 8; c++) {
           const p = project(c & 1 ? BX : 0, c & 2 ? BY : 0, c & 4 ? BZ : 0);
-          best = Math.min(best, (W * 0.47) / Math.abs(p[0] - cx), (H * 0.34) / Math.abs(p[1] - cy));
+          best = Math.min(best, (W * 0.47) / Math.abs(p[0] - cx), (H * 0.35) / Math.abs(p[1] - cy));
         }
       }
       focal = best;

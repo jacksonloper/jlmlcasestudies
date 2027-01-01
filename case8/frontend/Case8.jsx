@@ -95,6 +95,21 @@ export default function Case8() {
     ['Open water', 'open'],
   ];
   const cell = 'py-1.5 px-3 text-right tabular-nums';
+  const n1 = (x) => x.toFixed(1);
+  const low = data ? data.history.reduce((p, q) => (q.runners_left < p.runners_left ? q : p)) : null;
+  const rebound = data ? data.history.filter((h) => h.generation > low.generation).reduce((p, q) => (q.runners_left > p.runners_left ? q : p)) : null;
+  const tail = data ? data.history.slice(-100) : null;
+  const tailMean = tail ? (tail.reduce((p, h) => p + h.runners_left, 0) / tail.length) * total : null;
+  const tailMin = tail ? Math.min(...tail.map((h) => h.runners_left)) * total : null;
+  const tailMax = tail ? Math.max(...tail.map((h) => h.runners_left)) * total : null;
+  // against the final hunters: the final runners, and the saved runner team that does best
+  const lastRow = data ? data.cross_play.runners_left[data.cross_play.runners_left.length - 1] : null;
+  const bestRunner = lastRow ? lastRow.indexOf(Math.max(...lastRow)) : null;
+  const solo = a ? a.team_size.find((r) => r.hunters === 1) : null;
+  const later = a ? a.eras.filter((e) => e.generation >= 100) : null;
+  const surfaceLow = later ? later.reduce((p, e) => ((e.tag_share.surface ?? 0) < (p.tag_share.surface ?? 0) ? e : p)) : null;
+  const surfaceHigh = later ? later.reduce((p, e) => ((e.tag_share.surface ?? 0) > (p.tag_share.surface ?? 0) ? e : p)) : null;
+  const gen40 = a ? a.eras.find((e) => e.generation === 40) : null;
 
   return (
     <div className="min-h-screen bg-white">
@@ -166,7 +181,22 @@ export default function Case8() {
                 yTicks={[0, 4, 8, 12, 16].filter((v) => v <= total)}
                 format={(v) => v.toFixed(1).replace(/\.0$/, '')}
               />
-              {/* RESULTS-PROSE-1 */}
+              <p className="mt-4">
+                Untrained, about {Math.round(data.history[0].runners_left * total)} of {total} runners last the round.
+                The hunters learn first: at generation {low.generation} only {n1(low.runners_left * total)} are left on
+                average. The runners then recover, to {n1(rebound.runners_left * total)} at generation{' '}
+                {rebound.generation}, and after that the number keeps swinging. Over the last 100 generations it
+                averaged {n1(tailMean)} and ranged from {n1(tailMin)} to {n1(tailMax)}. In two dimensions the same
+                training settled to a flat line; here it did not.
+              </p>
+              <p className="mt-3">
+                The swings are not steady progress. After training, every saved hunter team played every saved runner
+                team for {t.cross_episodes} rounds. Against the final hunters, the final runners have{' '}
+                {n1(lastRow[lastRow.length - 1] * total)} left, but the runners saved at generation{' '}
+                {data.cross_play.generations[bestRunner]} have {n1(lastRow[bestRunner] * total)}. An earlier runner team
+                handles the final hunters better than the final runners do, which is what you would see if the teams
+                were going round in circles of tactic and counter-tactic.
+              </p>
             </section>
 
             <section>
@@ -205,15 +235,46 @@ export default function Case8() {
                 The first three zones overlap at edges and corners, so their shares add up to more than &ldquo;near any
                 boundary&rdquo;.
               </p>
-              {/* RESULTS-PROSE-2 */}
+              <p className="mt-4">
+                The surface stands out. Runners spend {pct(a.final.time_share.surface)} of their time near it, less than
+                its {pct(a.volume_share.surface)} share of the tank, yet {pct(a.final.tag_share.surface)} of all tags
+                happen there. A runner-second near the surface is about{' '}
+                {(a.final.tags_per_second.surface / a.final.tags_per_second.open).toFixed(0)} times as dangerous as one
+                in open water. The side walls are the opposite: runners spend {pct(a.final.time_share.side)} of their
+                time near them and only {pct(a.final.tag_share.side)} of tags happen there. Almost nobody goes near the
+                floor.
+              </p>
+              <p className="mt-3">
+                The hunters tend to come from below. A hunter is lower than the runner nearest to it{' '}
+                {pct(a.final.hunter_below_target)} of the time. And the runners go up because they are chased: with no
+                hunters in the tank, the same runners spend {(a.runners_alone.time_share.surface * 100).toFixed(1)}% of
+                their time near the surface.
+              </p>
+              <p className="mt-3">
+                So in the final generation, runners do get driven up against the surface and caught there. Three
+                cautions. Most tags ({pct(a.final.tag_share.open)}) still happen in open water. Nothing in the
+                simulation makes the surface different from the floor (there is no gravity and no air), so the fact
+                that it is the surface and not the floor is an accident of this one training run. And these counts
+                cannot say whether the hunters steer runners upward or the runners choose to flee upward and the
+                hunters take advantage.
+              </p>
+              <p className="mt-3">
+                It also comes and goes. At generation 40 the runners fled to the surface in a body (
+                {pct(gen40.time_share.surface)} of their time) and were caught there. From generation 100 on, the share
+                of tags near the surface ranges from {pct(surfaceLow.tag_share.surface ?? 0)} (generation{' '}
+                {surfaceLow.generation}) to {pct(surfaceHigh.tag_share.surface)} (generation {surfaceHigh.generation}),
+                with no steady trend. In every one of those generations where runners
+                spend more than 1% of their time near the surface, the share of tags there is higher than the share
+                of time.
+              </p>
               <div className="mt-6">
                 <LineChart
                   rows={a.eras}
                   series={[
-                    { label: 'share of tags', color: ORANGE, get: (e) => e.tag_share.boundary ?? 0 },
-                    { label: 'share of runner time', color: BLUE, dash: '5 4', get: (e) => e.time_share.boundary, nudge: 0 },
+                    { label: 'share of tags', color: ORANGE, get: (e) => e.tag_share.surface ?? 0 },
+                    { label: 'share of runner time', color: BLUE, dash: '5 4', get: (e) => e.time_share.surface },
                   ]}
-                  title={`Near any boundary, by generation (${a.eras[0].rounds} rounds each)`}
+                  title={`Near the surface, by generation (${a.eras[0].rounds} rounds each)`}
                   yMax={1}
                   yTicks={[0, 0.25, 0.5, 0.75, 1]}
                   format={pct}
@@ -253,7 +314,27 @@ export default function Case8() {
                   </tbody>
                 </table>
               </div>
-              {/* RESULTS-PROSE-3 */}
+              <p className="mt-4">
+                There is no sign that they coordinate. Hiding the hunters from each other changes nothing: they tag{' '}
+                {a.hunters_blind_to_teammates.tagged.toFixed(2)} runners instead of {a.final.tagged.toFixed(2)}, which is
+                within the noise. A hunter on its own still makes {pct(solo.tag_share.surface)} of its tags near the
+                surface, so driving runners upward is something each hunter does by itself.
+              </p>
+              <p className="mt-3">
+                Each hunter does catch more when there are more hunters ({a.team_size.map((r) => r.per_hunter.toFixed(2)).join(', ')}{' '}
+                per hunter with {a.team_size.map((r) => r.hunters).join(', ')}). But since hunters that cannot sense each
+                other do just as well, that is crowding: a runner fleeing one hunter runs into another. In Case Study 7,
+                hiding teammates cost the hunters about one and a half tags per round, so the flat arena produced more
+                hunter teamwork than the tank did.
+              </p>
+              <p className="mt-3">
+                The runners are the ones using each other here. When they cannot sense their teammates,{' '}
+                {a.runners_blind_to_teammates.tagged.toFixed(2)} of them are tagged instead of {a.final.tagged.toFixed(2)}.
+              </p>
+              <p className="mt-3">
+                The answer to the question at the top, for this run: the hunters learned to catch runners against the
+                surface, but each on its own. They did not learn to herd as a group.
+              </p>
             </section>
 
             <section>

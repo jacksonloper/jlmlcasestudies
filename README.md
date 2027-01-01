@@ -21,6 +21,10 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
   - `frontend/` - The page, the canvas show (TagShow.jsx) and the JavaScript simulator (sim.js)
   - `scripts/` - The JAX simulator and two-sided evolution-strategies trainer (tag_es.py) and its Modal entrypoint (modal_train.py)
   - `data/` - tag.json: both teams' networks over training, the test log and the cross-play table
+- `case8/` - Case Study 8: Herding in 3D (the hunters and runners in a tank of water; TV show at `/case8/tv`)
+  - `frontend/` - The page, the canvas show with its own perspective camera (OceanShow.jsx) and the JavaScript simulator (sim.js)
+  - `scripts/` - The JAX simulator and trainer (ocean_es.py), its Modal entrypoint (modal_train.py) and the herding measurements (analyze.mjs)
+  - `data/` - ocean.json (both teams' networks over training, test log, cross-play table) and analysis.json (herding measurements)
 - `dataset1/` - Shared dataset for case studies
   - `data/` - Generated data files (train.npy, test_x.npy, test_y.npy)
   - `scripts/` - Data generation script (generate_data.py)
