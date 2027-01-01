@@ -167,7 +167,7 @@ This project is configured for Netlify deployment. Simply connect your repositor
 
 ## Case Study 6: Gravity Well Arena
 
-Two ships orbit a planet and shoot at each other. Each ship is flown by a bot: a JavaScript `tick(obs)` function that sees the whole world every tick and returns `{ left, right, fire }`. Anyone can submit a bot under a name, and the page plays every pair of current bots over 5 rounds.
+Two teams of three ships orbit a planet and shoot at each other. A team is flown by one bot: a JavaScript `tick(obs)` function that runs for each ship, sees the whole world every tick and returns `{ left, right, fire }`. Anyone can submit a bot under a name, and the page plays any two bots against each other over 5 rounds.
 
 - `case6/arena/engine.js` - the complete rules and physics. The page runs this file, and it is served at `/case6/engine.js` so anyone can run the same matches in Node.
 - `case6/arena/examples.json` - the example bots (Hunter, Sentry, Heckler, Blank).
