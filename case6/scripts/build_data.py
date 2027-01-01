@@ -5,6 +5,9 @@ Everything here is derived from files the experiment actually produced:
   experiment/limbs/<LIMB>/history/   the controller each author submitted each round
   data/raw/author_reports.json       excerpts of each author's end-of-round report
 
+The second run (experiment_haiku/, with a censored haiku channel) is written to data/haiku.json
+from the same kinds of files plus data/raw/haiku_censor_log.json (the censor's verdicts).
+
 It also re-runs the simulator once with all four round-2 controllers together, to check
 that the simulation is deterministic (i.e. that the best run could have been replayed).
 """
@@ -95,3 +98,55 @@ out = {
 print("wrote data/walk.json", (CASE / "data" / "walk.json").stat().st_size // 1024, "KB")
 for r in rounds:
     print(r["round"], f"{r['distance']:+.2f}", "flip", r["flip_t"], r["similarity_to_round2"])
+
+
+# ---- second run: the haiku channel ----
+HEXP = CASE / "experiment_haiku"
+censor = json.loads((CASE / "data" / "raw" / "haiku_censor_log.json").read_text())
+hrounds = []
+for n in ROUNDS:
+    d = json.loads((HEXP / "results" / f"iter_{n}.json").read_text())
+    frames, flip_t, contact = [], None, {l: [] for l in LIMBS}
+    for f in d["frames"]:
+        if flip_t is None and f["R"][8] < 0:
+            flip_t = f["t"]
+        frames.append([f["p"], f["R"], [f["legs"][l] for l in LIMBS]])
+        for l in LIMBS:
+            contact[l].append(1 if f["legs"][l][3] else 0)
+    last = d["frames"][-1]
+    hcode = {l: (HEXP / "limbs" / l / "history" / f"iter_{n}.py").read_text() for l in LIMBS}
+    # which legs changed their code (ignoring comments and docstrings) since the previous round
+    changed = None
+    if n > 1:
+        changed = [l for l in LIMBS if body_lines(hcode[l]) != body_lines(
+            (HEXP / "limbs" / l / "history" / f"iter_{n - 1}.py").read_text())]
+    haiku = None
+    if str(n) in censor:
+        haiku = {}
+        for l in LIMBS:
+            written = (HEXP / "limbs" / l / "haiku" / f"after_round_{n}.txt").read_text().strip()
+            c = censor[str(n)][l]
+            assert c["haiku"].strip() == written, (n, l)
+            haiku[l] = {"text": written, "posted": c["verdict"] == "post", "reason": c["reason"]}
+    hrounds.append({
+        "round": n,
+        "distance": d["distance"],
+        "final_y": last["p"][1],
+        "flip_t": flip_t,
+        "contact": contact,
+        "changed": changed,
+        "haiku": haiku,               # written after watching this round; None after the last
+        "code": hcode,
+        "frames": frames,
+    })
+hout = {
+    "limbs": LIMBS,
+    "spec": (HEXP / "SPEC.md").read_text(),
+    "instructions": (HEXP / "AUTHOR_INSTRUCTIONS.md").read_text(),
+    "rounds": hrounds,
+}
+(CASE / "data" / "haiku.json").write_text(json.dumps(hout, separators=(",", ":")))
+print("wrote data/haiku.json", (CASE / "data" / "haiku.json").stat().st_size // 1024, "KB")
+for r in hrounds:
+    blocked = [l for l in LIMBS if r["haiku"] and not r["haiku"][l]["posted"]]
+    print(r["round"], f"{r['distance']:+.2f}", "flip", r["flip_t"], "changed", r["changed"], "blocked", blocked)

@@ -15,8 +15,10 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
   - `scripts/` - Case 2 specific Python scripts (generate_reference.py, generate_groundtruth.py)
 - `case6/` - Case Study 6: Four Limbs, Four Authors
   - `experiment/` - The simulator (`sim.py`), the rules given to the limb authors, each limb's controllers and notes per round, and the per-round result reports
-  - `scripts/build_data.py` - Builds `data/walk.json` for the page from the recorded experiment
-  - `frontend/` - The case study page (Case6.jsx)
+  - `experiment_haiku/` - The second run, where the authors exchange one censored haiku per round: rules, controllers, notes, haiku and results
+  - `scripts/build_data.py` - Builds `data/walk.json` and `data/haiku.json` for the page from the two recorded runs
+  - `scripts/post_haiku.py` - Records the censor's verdicts and writes each round's haiku board
+  - `frontend/` - The case study page (Case6.jsx) and a full-screen view of the haiku run (Case6TV.jsx, at `/case6/tv` or `/tv`)
 - `dataset1/` - Shared dataset for case studies
   - `data/` - Generated data files (train.npy, test_x.npy, test_y.npy)
   - `scripts/` - Data generation script (generate_data.py)

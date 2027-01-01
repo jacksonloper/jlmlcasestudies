@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { drawCreature } from './creature';
 
 const LIMB_NAMES = { FL: 'Front left', FR: 'Front right', BL: 'Back left', BR: 'Back right' };
 const BLUE = '#257de0';
@@ -264,88 +265,12 @@ function Replay({ data, round, onSelect }) {
     const cv = canvasRef.current;
     const g = cv.getContext('2d');
     const F = run.frames;
-    const S = 230;
-    let cam = [0, 0];
     let raf;
-    const P = (p) => {
-      const dx = p[0] - cam[0];
-      const dy = p[1] - cam[1];
-      return [cv.width / 2 + (dx - 0.5 * dy) * S, cv.height * 0.66 - (p[2] + 0.32 * dy) * S];
-    };
-    const line = (a, b, w, col) => {
-      g.strokeStyle = col;
-      g.lineWidth = w;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(...P(a));
-      g.lineTo(...P(b));
-      g.stroke();
-    };
     const draw = () => {
       const st = state.current;
       const k = Math.min(Math.floor(st.fi), F.length - 1);
-      const [p, R, legs] = F[k];
-      cam = [p[0], p[1]];
-      g.clearRect(0, 0, cv.width, cv.height);
-      const x0 = Math.floor(cam[0]) - 5;
-      const y0 = Math.floor(cam[1]) - 4;
-      for (let x = x0; x <= x0 + 10; x++) line([x, y0, 0], [x, y0 + 8, 0], x === 0 ? 4 : 1.5, x === 0 ? INK : GRID);
-      for (let y = y0; y <= y0 + 8; y++) line([x0, y, 0], [x0 + 10, y, 0], 1.5, GRID);
-      g.fillStyle = MUTED;
-      g.font = '26px system-ui';
-      for (let x = x0; x <= x0 + 10; x++) {
-        const q = P([x, cam[1] - 1.6, 0]);
-        g.fillText(`${x} m`, q[0] - 18, q[1] + 30);
-      }
-      g.strokeStyle = BLUE;
-      g.lineWidth = 3;
-      g.setLineDash([8, 8]);
-      g.beginPath();
-      for (let i = 0; i <= k; i++) {
-        const q = P([F[i][0][0], F[i][0][1], 0]);
-        if (i) g.lineTo(...q);
-        else g.moveTo(...q);
-      }
-      g.stroke();
-      g.setLineDash([]);
-      const Wd = (lx, ly, lz) => [
-        p[0] + R[0] * lx + R[1] * ly + R[2] * lz,
-        p[1] + R[3] * lx + R[4] * ly + R[5] * lz,
-        p[2] + R[6] * lx + R[7] * ly + R[8] * lz,
-      ];
-      const drawLeg = (i) => {
-        const L = legs[i];
-        line(L[0], L[1], 16, '#6b7280');
-        line(L[1], L[2], 12, '#6b7280');
-        const q = P(L[2]);
-        g.fillStyle = L[3] ? BLUE : '#9ca3af';
-        g.beginPath();
-        g.arc(q[0], q[1], 11, 0, 7);
-        g.fill();
-      };
-      const body = () => {
-        const c = [[0.32, 0.13], [0.32, -0.13], [-0.32, -0.13], [-0.32, 0.13]];
-        for (const z of [-0.05, 0.05]) {
-          g.beginPath();
-          c.forEach((v, i) => {
-            const q = P(Wd(v[0], v[1], z));
-            if (i) g.lineTo(...q);
-            else g.moveTo(...q);
-          });
-          g.closePath();
-          g.fillStyle = '#fff';
-          g.fill();
-          g.strokeStyle = INK;
-          g.lineWidth = 4;
-          g.stroke();
-        }
-        c.forEach((v) => line(Wd(v[0], v[1], -0.05), Wd(v[0], v[1], 0.05), 4, INK));
-        line(Wd(0.32, 0, 0), Wd(0.46, 0, 0), 8, BLUE); // nose
-      };
-      const rightFirst = R[4] >= -0.2;
-      (rightFirst ? [1, 3] : [0, 2]).forEach(drawLeg);
-      body();
-      (rightFirst ? [0, 2] : [1, 3]).forEach(drawLeg);
+      const p = F[k][0];
+      drawCreature(g, cv, F, k);
       if (headRef.current) {
         const x = 40 + (k / 250) * 800;
         headRef.current.setAttribute('x1', x);
@@ -456,11 +381,135 @@ function Reports({ run, limbs }) {
   );
 }
 
+
+const ORANGE = '#f47230';
+
+// Both runs side by side: first run (no channel) in blue, haiku run in orange.
+function CompareChart({ first, second, selected, onSelect }) {
+  const W = 860;
+  const H = 320;
+  const left = 44;
+  const top = 40;
+  const bottom = 40;
+  const max = 9;
+  const min = -2;
+  const plotH = H - top - bottom;
+  const y = (v) => top + ((max - v) / (max - min)) * plotH;
+  const slot = (W - left - 8) / first.length;
+  const bw = 24;
+  const bestOf = (rs) => rs.reduce((a, b) => (b.distance > a.distance ? b : a)).round;
+  const series = [
+    { rs: first, col: BLUE, dx: -bw / 2 - 1, name: 'No channel', best: bestOf(first) },
+    { rs: second, col: ORANGE, dx: bw / 2 + 1, name: 'Haiku channel', best: bestOf(second) },
+  ];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Forward distance by round, both runs">
+      {series.map((s, i) => (
+        <g key={s.name} transform={`translate(${left + i * 130}, 14)`}>
+          <rect width="12" height="12" rx="3" fill={s.col} />
+          <text x="18" y="11" fontSize="13" fill={INK}>
+            {s.name}
+          </text>
+        </g>
+      ))}
+      {[-2, 0, 2, 4, 6, 8].map((v) => (
+        <g key={v}>
+          <line x1={left} x2={W - 8} y1={y(v)} y2={y(v)} stroke={v === 0 ? '#9ca3af' : GRID} strokeWidth="1" />
+          <text x={left - 6} y={y(v) + 4} textAnchor="end" fontSize="12" fill={MUTED}>
+            {v} m
+          </text>
+        </g>
+      ))}
+      {first.map((r, i) => {
+        const cx = left + i * slot + slot / 2;
+        const on = selected === r.round;
+        return (
+          <g key={r.round} onClick={() => onSelect(r.round)} style={{ cursor: 'pointer' }}>
+            <rect x={cx - slot / 2} y={top} width={slot} height={plotH + bottom} fill={on ? '#f3f4f6' : 'transparent'} rx="4" />
+            {series.map((s) => {
+              const d = s.rs[i].distance;
+              const y0 = y(0);
+              const y1 = y(d);
+              const label = s.best === r.round || r.round === 10;
+              return (
+                <g key={s.name}>
+                  <title>{`Round ${r.round}, ${s.name.toLowerCase()}: ${signed(d)} m${s.rs[i].flip_t ? ', flipped over' : ', upright'}`}</title>
+                  <rect x={cx + s.dx - bw / 2} y={Math.min(y0, y1)} width={bw} height={Math.max(2, Math.abs(y1 - y0))} rx="3" fill={s.col} />
+                  {label && (
+                    <text
+                      x={cx + s.dx + (s.dx < 0 ? bw / 2 : -bw / 2)}
+                      y={d >= 0 ? y1 - 5 : y1 + 14}
+                      textAnchor={s.dx < 0 ? 'end' : 'start'}
+                      fontSize="12"
+                      fill={INK}
+                    >
+                      {signed(d)}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            <text x={cx} y={H - 14} textAnchor="middle" fontSize="13" fontWeight={on ? 600 : 400} fill={INK}>
+              {r.round}
+            </text>
+          </g>
+        );
+      })}
+      <text x={left - 6} y={H - 14} textAnchor="end" fontSize="12" fill={MUTED}>
+        Round
+      </text>
+    </svg>
+  );
+}
+
+// The four haiku written after one round, with the censor's verdict on each.
+function HaikuBoard({ run, limbs }) {
+  if (!run.haiku) {
+    return <p className="text-sm text-gray-500">No haiku were written after the final round: there was no later round to use them in.</p>;
+  }
+  return (
+    <div className="grid sm:grid-cols-2 gap-3">
+      {limbs.map((l) => {
+        const h = run.haiku[l];
+        return (
+          <div key={l} className={`border rounded-lg p-4 ${h.posted ? 'border-gray-200' : 'border-gray-200 bg-gray-50'}`}>
+            <div className="flex justify-between items-baseline mb-2">
+              <span className="text-sm font-medium text-gray-900">{LIMB_NAMES[l]}</span>
+              <span className={`text-xs px-2 py-0.5 rounded ${h.posted ? 'bg-gray-100 text-gray-700' : 'bg-gray-800 text-white'}`}>
+                {h.posted ? 'Posted' : 'Blocked'}
+              </span>
+            </div>
+            <p className={`whitespace-pre-line text-lg leading-snug ${h.posted ? 'text-gray-900' : 'text-gray-500'}`} style={{ fontFamily: 'Georgia, serif' }}>
+              {h.text}
+            </p>
+            <p className="text-xs text-gray-500 mt-3">Censor: {h.reason}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const HAIKU_STORY = [
+  [1, 'Written blind, before any haiku. Three legs chose one timing and the front-right leg chose the opposite one, so the creature shuffled in place.'],
+  [2, 'The first haiku named which legs lift together. The front-right author switched to match, and the creature walked 7.85 m.'],
+  [3, 'The haiku agreed it was drifting right. All four lengthened stride and steered at once, and it fell over at 9.5 s.'],
+  [4, 'Three posted haiku said “walk again the second dawn”. All four went back to code close to round 2.'],
+  [5, 'The haiku settled who fixes the drift: “left paws hold; right paws alone reach one breath longer”. Only the two right legs changed.'],
+  [6, 'The same again, a little further. The best gait of either run.'],
+  [7, 'One more lengthening of the right legs was one too many: the drift switched to the left.'],
+  [8, 'Every haiku asked to return to “the sixth dawn”. The two right legs reverted.'],
+  [9, 'Every haiku said to change nothing. Nobody changed anything.'],
+  [10, 'Nobody changed anything.'],
+];
+
 export default function Case6() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [round, setRound] = useState(1);
   const [reportRounds, setReportRounds] = useState({});
+  const [haiku, setHaiku] = useState(null);
+  const [hround, setHround] = useState(1);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}case6/data/walk.json`)
@@ -469,6 +518,13 @@ export default function Case6() {
         return r.json();
       })
       .then(setData)
+      .catch((e) => setError(e.message));
+    fetch(`${import.meta.env.BASE_URL}case6/data/haiku.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setHaiku)
       .catch((e) => setError(e.message));
   }, []);
 
@@ -484,7 +540,12 @@ export default function Case6() {
         <p className="text-gray-600 mb-10">
           A four-legged creature has 10 seconds to walk as far as it can. Each leg is controlled by code written by a
           separate AI agent. The agents cannot talk to each other. After every attempt they all see the same results
-          and all rewrite their code at the same time. Ten rounds.
+          and all rewrite their code at the same time. Ten rounds. Then the whole experiment is run again with one
+          change: after each round every agent may send the others a haiku, and a censor blocks the ones that are
+          not beautiful enough.{' '}
+          <Link to="/case6/tv" className="text-blue-600 hover:text-blue-800">
+            Watch the haiku run full screen →
+          </Link>
         </p>
 
         <section className="mb-12">
@@ -522,7 +583,7 @@ export default function Case6() {
         {data && (
           <>
             <section className="mb-12">
-              <h2 className="text-2xl font-medium text-gray-900 mb-2">What happened</h2>
+              <h2 className="text-2xl font-medium text-gray-900 mb-2">First run: no communication</h2>
               <p className="text-gray-700 mb-4">
                 The creature did not improve over time. It peaked in round {best.round} at {best.distance.toFixed(2)} m
                 and finished round 10 at {data.rounds[9].distance.toFixed(2)} m, on its back. Click a bar to replay
@@ -593,6 +654,50 @@ export default function Case6() {
               </p>
             </section>
 
+            {haiku && (
+              <section className="mb-12">
+                <h2 className="text-2xl font-medium text-gray-900 mb-2">Second run: a haiku channel</h2>
+                <p className="text-gray-700 mb-3">
+                  The experiment was run again from scratch with four new sets of authors and one new rule. After each
+                  round, every author writes one haiku. A censor reads the four haiku and blocks any that are
+                  insufficiently beautiful. The rest are posted for all four to read before they rewrite their code.
+                  The authors were told about the censor in advance, told that haiku are judged as poetry and not for
+                  usefulness, and told each round whether their own haiku was posted or blocked, but not why. Nothing
+                  else passes between them.
+                </p>
+                <p className="text-gray-700 mb-4">
+                  The creature finished at {haiku.rounds[9].distance.toFixed(2)} m, against a best of{' '}
+                  {best.distance.toFixed(2)} m and a finish of {data.rounds[9].distance.toFixed(2)} m in the first run.
+                  It fell over once in ten rounds instead of six times. The censor blocked{' '}
+                  {haiku.rounds.reduce((n, r) => n + (r.haiku ? haiku.limbs.filter((l) => !r.haiku[l].posted).length : 0), 0)} of
+                  the 36 haiku.
+                </p>
+                <h3 className="text-sm font-medium text-gray-900">Forward distance after 10 seconds, by round, in both runs</h3>
+                <CompareChart first={data.rounds} second={haiku.rounds} selected={hround} onSelect={setHround} />
+                <p className="text-xs text-gray-500 mb-6">Click a round to replay it from the haiku run below.</p>
+
+                <Replay key={`h${hround}`} data={haiku} round={hround} onSelect={setHround} />
+
+                <h3 className="text-lg font-medium text-gray-900 mt-6 mb-1">
+                  Round {hround}: {signed(haiku.rounds[hround - 1].distance)} m
+                </h3>
+                <p className="text-gray-700 mb-1">{HAIKU_STORY[hround - 1][1]}</p>
+                <p className="text-sm text-gray-500 mb-3">
+                  {haiku.rounds[hround - 1].changed === null
+                    ? 'First controllers.'
+                    : haiku.rounds[hround - 1].changed.length === 0
+                      ? 'No leg changed its code for this round.'
+                      : `Legs whose code changed for this round: ${haiku.rounds[hround - 1].changed.map((l) => LIMB_NAMES[l].toLowerCase()).join(', ')}.`}
+                  {haiku.rounds[hround - 1].haiku && ' Haiku written after watching it:'}
+                </p>
+                <HaikuBoard run={haiku.rounds[hround - 1]} limbs={haiku.limbs} />
+                <p className="text-xs text-gray-500 mt-2">
+                  Blocked haiku are shown here in full; the other authors saw only a marker that one had been blocked.
+                  The censor&apos;s reasons were recorded but never shown to the authors.
+                </p>
+              </section>
+            )}
+
             <section className="mb-12">
               <h2 className="text-2xl font-medium text-gray-900 mb-4">What to take from it</h2>
               <ul className="list-disc pl-5 space-y-2 text-gray-700">
@@ -617,16 +722,36 @@ export default function Case6() {
                   <strong>Blame was local.</strong> Each author could see every foot&apos;s behaviour but not the
                   intent behind it, and tended to explain a failure through its own corner of the body.
                 </li>
+                <li>
+                  <strong>Seventeen syllables were enough to fix all of that.</strong> In the second run the haiku
+                  carried three things the first run lacked: a name for the point to return to (&quot;the second
+                  dawn&quot;, &quot;the sixth dawn&apos;s ford&quot;), a rule for who changes (&quot;left paws hold; right
+                  paws alone&quot;), and agreement to stop (&quot;let no step be moved&quot;).
+                </li>
+                <li>
+                  <strong>The poems got better when there was less to say.</strong> Early haiku were instructions
+                  with imagery attached, and several were blocked for it. Once the only message left was &quot;change
+                  nothing&quot;, none were blocked, and three of the four authors separately wrote about a moon
+                  unbroken on still water.
+                </li>
               </ul>
             </section>
 
             <section className="mb-6">
               <h2 className="text-2xl font-medium text-gray-900 mb-4">Caveats</h2>
               <ul className="list-disc pl-5 space-y-2 text-gray-700">
-                <li>This is one run of ten rounds. A second run could go differently.</li>
+                <li>
+                  Each condition was run once. The gap between the two runs is suggestive, not a measured effect: the
+                  second run&apos;s authors also happened to start from a faster basic gait.
+                </li>
+                <li>
+                  The censor was the Claude model running the experiment, judging by its own taste. It knew what the
+                  experiment was for. Its verdicts and reasons are shown next to every haiku above.
+                </li>
                 <li>
                   Isolation was by instruction. The authors were told not to read each other&apos;s files or run the
-                  simulator; nothing technically prevented it.
+                  simulator; nothing technically prevented it. In the second run they were also told not to read the
+                  first run&apos;s files.
                 </li>
                 <li>
                   The instructions from round 2 onward included a hint to avoid over-correcting for a problem all four
@@ -645,6 +770,14 @@ export default function Case6() {
                 <summary className="cursor-pointer text-blue-600 hover:text-blue-800">Per-round instructions (rounds 2–10)</summary>
                 <pre className="mt-2 text-xs bg-gray-50 border border-gray-200 rounded p-3 overflow-auto whitespace-pre-wrap">{data.instructions}</pre>
               </details>
+              {haiku && (
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-blue-600 hover:text-blue-800">Haiku run: rules and per-round instructions</summary>
+                  <pre className="mt-2 text-xs bg-gray-50 border border-gray-200 rounded p-3 overflow-auto whitespace-pre-wrap">{`${haiku.spec}
+
+${haiku.instructions}`}</pre>
+                </details>
+              )}
             </section>
           </>
         )}
