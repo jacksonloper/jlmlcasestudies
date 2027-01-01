@@ -25,6 +25,8 @@ old runners, and a quarter are old hunters against current runners.
 """
 
 import math
+import os
+import pickle
 import time
 
 import jax
@@ -85,8 +87,11 @@ def networks(kind):
 
 
 def train(kind="omni", seed=0, iterations=1500, n_envs=1024, rollout=50, epochs=3, minibatches=4,
-          lr=3e-4, gamma=0.99, lam=0.95, clip=0.2, entropy=0.003, value_coef=0.5, init_log_std=-0.5,
-          snapshot_every=60, archive_every=30, test_every=5, test_episodes=64, cross_episodes=32, log=print):
+          lr=3e-4, gamma=0.99, lam=0.95, clip=0.2, value_coef=0.5, init_log_std=-0.5, min_log_std=-2.0,
+          snapshot_every=60, archive_every=30, test_every=5, test_episodes=64, cross_episodes=32, log=print,
+          checkpoint=None, checkpoint_every=25, on_checkpoint=None):
+    """`checkpoint` is a file path. If given, progress is saved there every `checkpoint_every` iterations
+    and a run that finds the file carries on from it (cloud GPUs can be taken away mid-run)."""
     net = networks(kind)
     observe, actor, critic = net["observe"], net["actor"], net["critic"]
     key = jax.random.PRNGKey(seed)
@@ -120,7 +125,10 @@ def train(kind="omni", seed=0, iterations=1500, n_envs=1024, rollout=50, epochs=
         return jnp.sum(-0.5 * ((u - mean) / jnp.exp(log_std)) ** 2 - log_std - 0.5 * math.log(2 * math.pi), axis=-1)
 
     def std_rows(p):
-        return jnp.where(is_h[:, None], p["log_std_h"][None], p["log_std_r"][None])      # (N, 2)
+        # The exploration noise may shrink as the bots get surer, but never grow past where it started:
+        # the outputs are squashed to [-1, 1], so beyond that more noise only makes the actions random.
+        rows = jnp.where(is_h[:, None], p["log_std_h"][None], p["log_std_r"][None])      # (N, 2)
+        return jnp.clip(rows, min_log_std, init_log_std)
 
     def env_step(p, th_h, th_r, env, key):
         obstacles, s, t = env
@@ -185,8 +193,7 @@ def train(kind="omni", seed=0, iterations=1500, n_envs=1024, rollout=50, epochs=
             v = 0.5 * (flat["ret"] - value) ** 2
             return ((pg + value_coef * v) * m).sum() / count
 
-        bonus = entropy * (p["log_std_h"].sum() + p["log_std_r"].sum())
-        return team(is_h.astype(jnp.float32)) + team((~is_h).astype(jnp.float32)) - bonus
+        return team(is_h.astype(jnp.float32)) + team((~is_h).astype(jnp.float32))
 
     @jax.jit
     def iteration(p, opt_state, envs, old_h, old_r, key):
@@ -227,7 +234,28 @@ def train(kind="omni", seed=0, iterations=1500, n_envs=1024, rollout=50, epochs=
     arch_h = jnp.zeros((n_arch, n_params)).at[0].set(params["actor_h"])
     arch_r = jnp.zeros((n_arch, n_params)).at[0].set(params["actor_r"])
     history, snapshots = [], []
+    start = 0
     t0 = time.time()
+    if checkpoint and os.path.exists(checkpoint):
+        with open(checkpoint, "rb") as f:
+            saved = pickle.load(f)
+        to_jax = lambda tree: jax.tree_util.tree_map(jnp.asarray, tree)
+        params, opt_state, envs, arch_h, arch_r, key = (to_jax(saved[k]) for k in
+                                                        ["params", "opt_state", "envs", "arch_h", "arch_r", "key"])
+        history, snapshots, start = saved["history"], saved["snapshots"], saved["iteration"]
+        t0 = time.time() - saved["seconds"]
+        log(f"resuming from iteration {start}")
+
+    def save(it):
+        to_np = lambda tree: jax.tree_util.tree_map(np.asarray, tree)
+        state = dict(params=to_np(params), opt_state=to_np(opt_state), envs=to_np(envs), arch_h=np.asarray(arch_h),
+                     arch_r=np.asarray(arch_r), key=np.asarray(key), history=history, snapshots=snapshots,
+                     iteration=it, seconds=time.time() - t0)
+        with open(checkpoint + ".tmp", "wb") as f:
+            pickle.dump(state, f)
+        os.replace(checkpoint + ".tmp", checkpoint)
+        if on_checkpoint:
+            on_checkpoint()
 
     def record(it):
         if it % test_every and it != iterations:
@@ -240,11 +268,12 @@ def train(kind="omni", seed=0, iterations=1500, n_envs=1024, rollout=50, epochs=
                                   runner=[round(float(x), 4) for x in np.asarray(params["actor_r"])]))
         if it % (4 * test_every) == 0:
             log(f"iter {it:5d}  runners left {left * NR:5.2f}/{NR}  survival time {tf:5.3f}"
-                f"  std {float(jnp.exp(params['log_std_h']).mean()):.2f}/{float(jnp.exp(params['log_std_r']).mean()):.2f}"
+                f"  noise {float(jnp.exp(std_rows(params)[0]).mean()):.2f}/{float(jnp.exp(std_rows(params)[-1]).mean()):.2f}"
                 f"  [{time.time() - t0:6.1f}s]")
 
-    record(0)
-    for it in range(iterations):
+    if start == 0:
+        record(0)
+    for it in range(start, iterations):
         key, k, ka = jax.random.split(key, 3)
         j = int(jax.random.randint(ka, (), 0, it // archive_every + 1))
         params, opt_state, envs = iteration(params, opt_state, envs, arch_h[j], arch_r[j], k)
@@ -252,6 +281,8 @@ def train(kind="omni", seed=0, iterations=1500, n_envs=1024, rollout=50, epochs=
             arch_h = arch_h.at[(it + 1) // archive_every].set(params["actor_h"])
             arch_r = arch_r.at[(it + 1) // archive_every].set(params["actor_r"])
         record(it + 1)
+        if checkpoint and (it + 1) % checkpoint_every == 0:
+            save(it + 1)
 
     sh = jnp.array([s["hunter"] for s in snapshots])
     sr = jnp.array([s["runner"] for s in snapshots])
@@ -264,7 +295,7 @@ def train(kind="omni", seed=0, iterations=1500, n_envs=1024, rollout=50, epochs=
         config=T.CONFIG,
         training=dict(method="ppo", kind=kind, seed=seed, generations=iterations, n_envs=n_envs, rollout=rollout,
                       epochs=epochs, minibatches=minibatches, learning_rate=lr, gamma=gamma, gae_lambda=lam,
-                      clip=clip, entropy=entropy, archive_every=archive_every, test_every=test_every,
+                      clip=clip, archive_every=archive_every, test_every=test_every,
                       test_episodes=test_episodes, cross_episodes=cross_episodes, n_params=n_params,
                       rounds_played=iterations * n_envs * rollout // STEPS, seconds=time.time() - t0),
         history=history,

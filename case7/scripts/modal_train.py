@@ -25,6 +25,7 @@ case7/data/tag_ppo_omni.json.
 """
 
 import json
+import time
 from pathlib import Path
 
 import modal
@@ -52,13 +53,26 @@ def train_remote(omni=False, **kwargs):
     return (tag_omni_es if omni else tag_es).train(**kwargs)
 
 
-@app.function(image=image, gpu="T4", timeout=4 * 60 * 60)
-def train_ppo_remote(**kwargs):
+# Modal can take a GPU away mid-run and start the function again with the same
+# input. PPO runs are long enough for that to matter, so they save their
+# progress to this volume and a restarted run carries on from it.
+checkpoints = modal.Volume.from_name("case7-ppo-checkpoints", create_if_missing=True)
+
+
+@app.function(image=image, gpu="T4", timeout=6 * 60 * 60, volumes={"/checkpoints": checkpoints})
+def train_ppo_remote(run_id, **kwargs):
+    import os
+
     import jax
     import tag_ppo
 
     print("JAX devices:", jax.devices())
-    return tag_ppo.train(**kwargs)
+    path = f"/checkpoints/{run_id}.pkl"
+    out = tag_ppo.train(checkpoint=path, on_checkpoint=checkpoints.commit, **kwargs)
+    if os.path.exists(path):
+        os.remove(path)
+        checkpoints.commit()
+    return out
 
 
 @app.local_entrypoint()
@@ -67,7 +81,7 @@ def main(seed: int = 0, generations: int = 500, half_pop: int = 128, episodes: i
          omni: bool = False, ppo: str = "", iterations: int = 1500, n_envs: int = 1024):
     if ppo:
         output_suffix = output_suffix or f"_ppo_{ppo}"
-        out = train_ppo_remote.remote(kind=ppo, seed=seed, iterations=iterations, n_envs=n_envs)
+        out = train_ppo_remote.remote(f"{ppo}-{int(time.time())}", kind=ppo, seed=seed, iterations=iterations, n_envs=n_envs)
     else:
         if omni and not output_suffix:
             output_suffix = "_omni"
