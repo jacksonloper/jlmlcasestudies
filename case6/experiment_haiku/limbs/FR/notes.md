@@ -304,3 +304,13 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - Best hill gait so far: history/iter_21.py (+4.474). If r22 is better and upright: ramps to 1.5 / 1, stride +0.015 if others agree.
 - If it still stalls near x ~4.5: the crag there; try higher lift still, or contact-reach (stance foot not touching -> extend down), or steer around (no ground obs).
 - If it fell early: ramp too short -> back to 3 / 2 with the new lift.
+
+## Round 22 result (iter 22): +6.334 m, BEST HILL round (r21 +4.474). Upright, no stall; vx 0.75-1.05 on the slope, yaw ~0 (final +0.27), y +0.41.
+- Start still slow (x 0.08 at 1 s, 0.40 at 1.5 s). Wobble late (9.5 s: roll -0.19, pitch -0.21, vx 0.58). FR duty 0.41, misses some beats 4-10 s. No saturation.
+- Haiku after round 22: mine posted ("one grain more in each high paw, first light, the same pulse"). BL "two grains more beneath each paw, same pulse, heron-high",
+  BR "same pulse, each high paw reaching one grain nearer dawn". FL blocked. Consensus: longer stride (+1 to 2 grains), keep high lift, period 0.5.
+## Round 23 controller
+- STRIDE 0.18 -> 0.195, RAMP_STRIDE 2 -> 1.5, RAMP_CROUCH 1.5 -> 1.2. LIFT 0.12, K_YAW 0.5 / clip 0.20 unchanged.
+## Next
+- Best hill gait: history/iter_22.py (+6.334). If r23 better and upright: stride 0.21, ramps 1.2 / 1.0. If it fell or wobbled: back to iter_22 values and
+  try other levers: X_BIAS slightly back (feet under body on slope), STANCE_DOWN 0.44, contact-reach for missed beats, or a 0.45 s period (needs agreement).

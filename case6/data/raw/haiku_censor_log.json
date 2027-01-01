@@ -460,5 +460,27 @@
       "verdict": "post",
       "reason": "'One crag near the crest held us two breaths from the dawn.' The only haiku to say what actually happened, and the best."
     }
+  },
+  "22": {
+    "FL": {
+      "haiku": "Crest nearer at dawn—\ntwo grains more in each high stride,\nwake sooner, same pulse",
+      "verdict": "block",
+      "reason": "Three of the four haiku this round are the same poem; this is the flattest of them, a checklist after the first line."
+    },
+    "FR": {
+      "haiku": "Crag passed, wind rising—\none grain more in each high paw,\nfirst light, the same pulse",
+      "verdict": "post",
+      "reason": "'Crag passed, wind rising' has motion in it, and 'first light, the same pulse' is a good close."
+    },
+    "BL": {
+      "haiku": "Crest nearer each dawn—\ntwo grains more beneath each paw,\nsame pulse, heron-high",
+      "verdict": "post",
+      "reason": "'Same pulse, heron-high' is a fine last line, though the middle is stock by now."
+    },
+    "BR": {
+      "haiku": "The crag falls behind--\nsame pulse, each high paw reaching\none grain nearer dawn",
+      "verdict": "post",
+      "reason": "'The crag falls behind' and 'one grain nearer dawn'. The grain finally means something."
+    }
   }
 }

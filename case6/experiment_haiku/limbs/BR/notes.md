@@ -314,3 +314,14 @@ from 4.57 to 4.47). Without the stall it would have been ~5.6 m. My duty 0.49, c
 - Next: if it passed x~4.5 and scored higher -> keep going (stride 0.16, ramp 1.0). If it fell/stumbled early -> back to
   history/iter_21.py values but keep the lift. If it stalls at the same crag again, try something different there: e.g. when
   torso vx < 0.2 after t > 3, boost lift/extension (stall-escape), or lower HEIGHT. Haiku that pass: imagery, end on an image.
+
+## Round 22 result: +6.334 m (HILL BEST; history/iter_22.py). Upright, steady ~0.85 m/s from 1.5 s, passed the x~4.5 crag,
+yaw within +-0.1 (ended +0.27), y +0.41. My duty 0.50, clean; front feet duty 0.41-0.44 (some missed steps). Slowed to 0.58 at 9.5 s.
+- Haiku after round 22: MINE POSTED ("The crag falls behind-- / same pulse, each high paw reaching / one grain nearer dawn").
+  FR: "one grain more in each high paw, same pulse" (+0.01). BL: "two grains more beneath each paw, same pulse, heron-high"
+  (+0.02 stride, lift kept). FL: BLOCKED. A "grain" has been read as ~0.01 m of stride.
+## Round 23 change
+- STRIDE 0.15 -> 0.16, RAMP 1.5 -> 1.2. Everything else as history/iter_22.py (LIFT 0.11, 2 Hz).
+- Next: score up -> another grain (0.17), ramp 1.0. Fell/stumbled early -> restore RAMP 1.5 first (round-10 gait with ramp 0.6
+  fell on the hill). Worse in steady climb -> back to iter_22 stride and try other ideas: lower HEIGHT 0.46 -> 0.44, lift 0.12,
+  or FREQ up only if the board agrees (beat must stay shared). Haiku that pass: imagery, end on an image.
