@@ -13,6 +13,10 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
 - `case2/` - Case Study 2: Distribution Sampling
   - `frontend/` - Case 2 specific frontend pages (Case2.jsx, Case2Solutions.jsx)
   - `scripts/` - Case 2 specific Python scripts (generate_reference.py, generate_groundtruth.py)
+- `case6/` - Case Study 6: Four Limbs, Four Authors
+  - `experiment/` - The simulator (`sim.py`), the rules given to the limb authors, each limb's controllers and notes per round, and the per-round result reports
+  - `scripts/build_data.py` - Builds `data/walk.json` for the page from the recorded experiment
+  - `frontend/` - The case study page (Case6.jsx)
 - `dataset1/` - Shared dataset for case studies
   - `data/` - Generated data files (train.npy, test_x.npy, test_y.npy)
   - `scripts/` - Data generation script (generate_data.py)

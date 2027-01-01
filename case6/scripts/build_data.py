@@ -1,0 +1,97 @@
+"""Build case6/data/walk.json for the Case Study 6 page from the recorded experiment.
+
+Everything here is derived from files the experiment actually produced:
+  experiment/results/iter_<N>.json   recorded trajectories (25 fps)
+  experiment/limbs/<LIMB>/history/   the controller each author submitted each round
+  data/raw/author_reports.json       excerpts of each author's end-of-round report
+
+It also re-runs the simulator once with all four round-2 controllers together, to check
+that the simulation is deterministic (i.e. that the best run could have been replayed).
+"""
+import difflib
+import importlib.util
+import json
+import math
+import sys
+from pathlib import Path
+
+CASE = Path(__file__).resolve().parent.parent
+EXP = CASE / "experiment"
+sys.path.insert(0, str(EXP))
+import sim  # noqa: E402
+
+LIMBS = ["FL", "FR", "BL", "BR"]
+ROUNDS = range(1, 11)
+
+
+def code(limb, n):
+    return (EXP / "limbs" / limb / "history" / f"iter_{n}.py").read_text()
+
+
+def body_lines(src):
+    """Code lines only: drop blanks, comments and docstrings so wording changes don't count."""
+    out, in_doc = [], False
+    for ln in src.splitlines():
+        s = ln.strip()
+        if s.startswith('"""') or s.startswith("'''"):
+            if not (len(s) > 3 and s.endswith(s[:3])):
+                in_doc = not in_doc
+            continue
+        if in_doc or not s or s.startswith("#"):
+            continue
+        out.append(s.split("  #")[0].rstrip())
+    return out
+
+
+def load(limb, n):
+    path = EXP / "limbs" / limb / "history" / f"iter_{n}.py"
+    spec = importlib.util.spec_from_file_location(f"c_{limb}_{n}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.control
+
+
+reports = json.loads((CASE / "data" / "raw" / "author_reports.json").read_text())
+rounds = []
+for n in ROUNDS:
+    d = json.loads((EXP / "results" / f"iter_{n}.json").read_text())
+    frames, flip_t, contact = [], None, {l: [] for l in LIMBS}
+    for f in d["frames"]:
+        R = f["R"]
+        if flip_t is None and R[8] < 0:
+            flip_t = f["t"]
+        frames.append([f["p"], R, [f["legs"][l] for l in LIMBS]])
+        for l in LIMBS:
+            contact[l].append(1 if f["legs"][l][3] else 0)
+    last = d["frames"][-1]
+    sim_to_r2 = {}
+    for l in LIMBS:
+        a, b = body_lines(code(l, 2)), body_lines(code(l, n))
+        sim_to_r2[l] = round(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), 3)
+    rounds.append({
+        "round": n,
+        "distance": d["distance"],
+        "final_y": last["p"][1],
+        "final_yaw": math.atan2(last["R"][3], last["R"][0]),
+        "flip_t": flip_t,
+        "contact": contact,          # per limb, 25 samples per second
+        "similarity_to_round2": sim_to_r2,
+        "reports": reports[str(n)],
+        "code": {l: code(l, n) for l in LIMBS},
+        "frames": frames,
+    })
+
+replay = sim.run({l: load(l, 2) for l in LIMBS}, record=False)["distance"]
+print(f"round-2 controllers re-run together: {replay:+.3f} m (recorded {rounds[1]['distance']:+.3f} m)")
+
+out = {
+    "limbs": LIMBS,
+    "round2_replay_distance": replay,
+    "spec": (EXP / "SPEC.md").read_text(),
+    "instructions": (EXP / "AUTHOR_INSTRUCTIONS.md").read_text(),
+    "rounds": rounds,
+}
+(CASE / "data" / "walk.json").write_text(json.dumps(out, separators=(",", ":")))
+print("wrote data/walk.json", (CASE / "data" / "walk.json").stat().st_size // 1024, "KB")
+for r in rounds:
+    print(r["round"], f"{r['distance']:+.2f}", "flip", r["flip_t"], r["similarity_to_round2"])
