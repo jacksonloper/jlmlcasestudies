@@ -548,5 +548,27 @@
       "verdict": "post",
       "reason": "'Sunlit ridge at last' is the first sunlight in twenty-five rounds; 'half a grain' is a nice caution."
     }
+  },
+  "26": {
+    "FL": {
+      "haiku": "Crags snag the low paw—\nsame stride, same pulse; each heron\nlifts one grain higher",
+      "verdict": "post",
+      "reason": "'Crags snag the low paw' has the sound of the thing it describes."
+    },
+    "FR": {
+      "haiku": "Earlier dawn, same ridge—\nsame waking, same pulse; all paws\nhalf a grain more stride",
+      "verdict": "block",
+      "reason": "'Same waking, same pulse; all paws / half a grain more stride' is a memo, and the grain belongs to someone else's haiku."
+    },
+    "BL": {
+      "haiku": "Frost on the high ridge—\nall four paws, one grain more reach,\nwake as two dawns past",
+      "verdict": "post",
+      "reason": "'Frost on the high ridge' is fresh, though the last line is borrowed."
+    },
+    "BR": {
+      "haiku": "This dawn, the old pulse—\nnext dawn let five wingbeats fall\nwhere four crossed the pond",
+      "verdict": "post",
+      "reason": "'Let five wingbeats fall where four crossed the pond.' A new idea and the most beautiful image of the whole run."
+    }
   }
 }

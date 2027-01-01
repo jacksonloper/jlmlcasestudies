@@ -422,3 +422,21 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 ## Next
 - If better and clean: ramp 0.7, or half a grain of stride (.145) by haiku (r23's full .15 stalled at x~6.2; r24 splay/strong levelling fell: do not retry).
 - If the faster start stumbled: back to iter_25.py (ramp 1.5) and try stride .145 or lift .12 instead.
+
+## Round 26 results (+6.662 m; best hill still round 25, +6.745, history/iter_25.py)
+- Clean, upright, ~0.9 m/s; start slightly quicker (x=0.24 at 1 s vs 0.16) but slow patches at 6-7 s; FR stance patchy again. Basically
+  a tie with r25: ramp 1.0 (and BR's probable half grain) bought nothing.
+- Haiku after round 26: FL posted "Crags snag the low paw / same stride, same pulse; each heron / lifts one grain higher".
+  FR BLOCKED. BL "all four paws, one grain more reach, wake as two dawns past" (stride +.01, ramp back to r25's 1.5).
+  BR "This dawn, the old pulse / next dawn let five wingbeats fall where four crossed the pond" = keep 2 Hz in round 27,
+  then ALL go to 2.5 Hz in ROUND 28 (five beats where four).
+
+## Round 27 change
+- iter_25.py with STRIDE .14 -> .145 (compromise: I said same, BL one grain more, r23's .15 stalled), LIFT .10 -> .11 (my haiku),
+  RAMP back to 1.5 (BL). F still 2.0.
+
+## Next
+- ROUND 28: BR proposed F = 2.5 Hz for everyone (announced one round ahead). Unless the round-27 haiku cancel it, set F = 2.5
+  (keep offsets/phase formula; consider stride ~.12 so foot speed stays sane) and confirm in my round-27 haiku ("five wingbeats").
+  A frequency mismatch between limbs wrecks the trot, so follow the haiku majority exactly.
+- If r27 stalled/fell: base = iter_25.py. Splay/strong levelling (r24): do not retry.

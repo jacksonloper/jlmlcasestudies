@@ -1,22 +1,20 @@
-"""BR (back-right) limb controller -- round 26 (sixth HILL round).
-Round 25: +6.745 m (hill best), upright and clean. Board: FL/FR "same stride, same pulse, wake one breath sooner"
-(shorter ramp); mine "same pulse, half a grain more stride". So: round-25 controller with STRIDE 0.15 -> 0.155
-and RAMP 1.2 -> 1.0.
+"""BR (back-right) limb controller -- round 27 (seventh HILL round).
+Round 26 (stride 0.155, ramp 1.0): +6.662, slightly below round 25 (+6.745, history/iter_25.py).
+Board: FL "same stride, same pulse, lift one grain higher"; BL "one grain more reach, wake as two dawns past";
+mine "this dawn the old pulse, next dawn five wingbeats where four" (2.5 Hz proposed for ROUND 28, not now).
+So: round-25 controller (stride 0.15, ramp 1.2) with LIFT 0.11 -> 0.12. Beat stays 2 Hz this round.
 
-Trot keyed off the shared clock t:
-  phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
-  phase in [0, 0.5)  -> SWING  (foot lifted, moves forward)
-  phase in [0.5, 1)  -> STANCE (foot on floor, pushes backward)
-Foot trajectory is specified in the hip frame and converted with inverse kinematics.
+Trot keyed off the shared clock t: phase = (t * FREQ + OFFSET) mod 1, OFFSET 0.0 for FL and BR, 0.5 for FR and BL.
+  phase in [0, 0.5) -> SWING; [0.5, 1) -> STANCE. Foot trajectory in the hip frame, converted with IK.
 """
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.155    # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
+STRIDE = 0.15     # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
-LIFT = 0.11       # m, foot clearance in swing (0.06 through round 19)
+LIFT = 0.12       # m, foot clearance in swing (0.06 through round 19)
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
-RAMP = 1.0        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
+RAMP = 1.2        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
 SINK = 1.0        # s, ease from straight leg (0.50) down to HEIGHT
 STAND = 0.50      # m, leg length at t=0
 OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}

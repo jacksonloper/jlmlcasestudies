@@ -1,4 +1,5 @@
-"""FL controller, round 26 (HILL): round 25 (best, 6.745) with RAMP 1.5 -> 1.0 only.
+"""FL controller, round 27 (HILL): round 25 (best, 6.745) with STRIDE .14 -> .145, LIFT .10 -> .11 (RAMP back to 1.5).
+Round 26 text: FL controller, round 26 (HILL): round 25 (best, 6.745) with RAMP 1.5 -> 1.0 only.
 Round 25 text: FL controller, round 25 (HILL): exactly round 22 (best, 6.334) except RAMP 2.0 -> 1.5.
 Round 22 text: FL controller, round 22 (HILL): STRIDE .13 -> .14, LIFT .08 -> .10, RAMP 3 -> 2, levelling gain x2 (clip .03 -> .05).
 Round 21 text: FL controller, round 21 (HILL, no ball): STRIDE .10 -> .13, LIFT .04 -> .08, RAMP 4 -> 3, ball code removed,
@@ -16,10 +17,10 @@ import math
 
 L = 0.25
 F = 2.0            # Hz gait frequency
-STRIDE = 0.14      # m, foot travel during stance
+STRIDE = 0.145     # m, foot travel during stance
 STAND = 0.46       # m, hip-to-foot distance in stance (slight crouch)
-LIFT = 0.10        # m, swing foot clearance
-RAMP = 1.0         # s, smooth ramp-in of stride, lift and crouch
+LIFT = 0.11        # m, swing foot clearance
+RAMP = 1.5         # s, smooth ramp-in of stride, lift and crouch
 STAND0 = 0.495     # m, leg length at t = 0 (nearly straight, as the creature starts)
 K_YAW, K_Y, STEER_MAX = 0.4, 0.15, 0.2   # heading hold: stride scale = 1 +- clip(K_YAW*yaw + K_Y*y)
 KV_F, KP_F = 0.0, 0.0   # round 15: ball chase OFF (it shook the dish)  #  # m per m/s, m per m: ball forward -> front legs longer

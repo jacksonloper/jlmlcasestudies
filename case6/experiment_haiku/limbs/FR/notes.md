@@ -347,3 +347,16 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 ## Next
 - Best hill gait: history/iter_25.py (+6.745). If r26 better: another small ramp cut (1.45 / 1.15) and/or half a grain of stride (0.1875) if others say so.
   r23 (stride 0.195, ramps 1.5/1.2) stalled at 9 s, so beware going to both at once. If r26 worse: return to iter_25 exactly + try LIFT 0.13 or half-grain stride only.
+
+## Round 26 result (iter 26): +6.662 m (best hill still r25 +6.745). Clean and upright; quicker start (+0.1 m at 2 s) but lost it mid-hill
+  (vx dips 0.67 at 6 s, 0.59 at 7 s). FR duty 0.43. So quicker ramps alone = noise; no more ramp cuts.
+- Haiku after round 26: mine BLOCKED (it proposed half a grain more stride). FL "crags snag the low paw, same stride, same pulse, each heron lifts one
+  grain higher" (more LIFT). BL "all four paws one grain more reach, wake as two dawns past" (stride +0.015?, older ramps). BR "this dawn the old pulse;
+  next dawn let five wingbeats fall where four crossed" = BR proposes period 0.5 -> 0.4 s FROM ROUND 28 (r27 keeps 0.5).
+## Round 27 controller
+- As iter_26 (ramps 1.6/1.25, period 0.5) with STRIDE 0.18 -> 0.1875 (compromise between FL "same" and BL "+1 grain") and LIFT 0.12 -> 0.135 (FL's ask).
+## Next
+- BR wants period 0.4 s in round 28 (5 beats per 2 s). Check the r27 haiku for agreement before switching: a period mismatch between limbs is
+  catastrophic, so switch only if the others clearly confirm; if switching, keep phase convention (FL+BR swing first half) and consider stride ~0.15-0.16
+  (same or slightly higher speed). Say clearly in my haiku whether I switch.
+- If r27 > 6.745: keep lift 0.135, stride 0.1875. If worse: history/iter_25.py is the best gait. Do NOT retry contact-reach; ramp cuts do nothing.

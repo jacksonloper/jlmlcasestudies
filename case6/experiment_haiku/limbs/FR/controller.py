@@ -1,4 +1,6 @@
-"""FR (front-right) limb controller -- round 26 (HILL): r25 gait (+6.745 best) with ramps 1.8/1.4 -> 1.6/1.25, stride 0.18 held
+"""FR (front-right) limb controller -- round 27 (HILL): r26 gait with STRIDE 0.18 -> 0.1875 and LIFT 0.12 -> 0.135, ramps 1.6/1.25 and 0.5 s pulse held
+(haiku r26: FL "lifts one grain higher, same stride", BL "one grain more reach", BR "old pulse this dawn, five beats for four next dawn").
+Round 26 (HILL): r25 gait (+6.745 best) with ramps 1.8/1.4 -> 1.6/1.25, stride 0.18 held
 (haiku r25: FL "same stride, wakes one breath sooner", BR "half a grain more stride").
 Round 25 (HILL): back to the round-22 gait (best, +6.334; contact-reach of r24 REMOVED,
 stride 0.18) with only slightly quicker ramps 2.0/1.5 -> 1.8/1.4 (haiku r24: all "walk as two dawns past", FL "waking soon").
@@ -24,8 +26,8 @@ L = 0.25
 PERIOD = 0.5          # s, full gait cycle
 OFFSET = {"FL": 0.5, "BR": 0.5, "FR": 0.0, "BL": 0.0}
 STANCE_DOWN = 0.46    # hip-to-foot vertical distance in stance (crouched from 0.50)
-STRIDE = 0.18         # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
-LIFT = 0.12           # m, swing clearance
+STRIDE = 0.1875        # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
+LIFT = 0.135          # m, swing clearance
 X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)
 K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)
