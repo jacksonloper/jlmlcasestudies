@@ -614,5 +614,27 @@
       "verdict": "post",
       "reason": "'Split wings, the flock fell' is the hardest, cleanest opening of the hill rounds."
     }
+  },
+  "29": {
+    "FL": {
+      "haiku": "Last dawn, the ridge glows—\nfour wingbeats still cross the pond,\neach one grain longer",
+      "verdict": "post",
+      "reason": "'Last dawn, the ridge glows' earns its place; the glow is new."
+    },
+    "FR": {
+      "haiku": "Last dawn on the hill—\nfour slow wingbeats, half a grain\nlonger, cross the pond",
+      "verdict": "block",
+      "reason": "The third 'last dawn, four wingbeats cross the pond' of the round, and the one that breaks its line mid-measurement."
+    },
+    "BL": {
+      "haiku": "Last dawn on the ridge—\nfour slow wingbeats cross the pond,\neach paw one grain bolder",
+      "verdict": "post",
+      "reason": "'Each paw one grain bolder' turns a number into courage."
+    },
+    "BR": {
+      "haiku": "Last light on the ridge—\nfour wingbeats, as two dawns past,\nhalf a grain more lift",
+      "verdict": "post",
+      "reason": "'Last light on the ridge' where the others say dawn. A quiet ending."
+    }
   }
 }

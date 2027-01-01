@@ -1,4 +1,5 @@
-"""BL (back-left) limb controller -- round 29 (hill): round-27 gait (history/iter_27.py, 6.934 m; PERIOD 0.5) with STEP 0.23 -> 0.235.
+"""BL (back-left) limb controller -- round 30 (hill, last): round-29 gait with STEP 0.235 -> 0.24, LIFT 0.11 -> 0.115. PERIOD 0.5.
+Round 29 (hill): round-27 gait (history/iter_27.py, 6.934 m; PERIOD 0.5) with STEP 0.23 -> 0.235.
 Round 28 (2.053 m, clock mismatch 3 limbs 0.4 s vs FR 0.5 s): round-27 gait (history/iter_27.py, 6.934 m) with PERIOD 0.5 -> 0.4, STEP 0.23 -> 0.21.
 Round 27: round-26 gait with STEP 0.22 -> 0.23, LIFT 0.10 -> 0.11, RAMP 1.2 -> 1.5. PERIOD still 0.5.
 Round 26: round-25 gait (history/iter_25.py, 6.745 m) with STEP 0.21 -> 0.22, RAMP 1.5 -> 1.2.
@@ -14,8 +15,8 @@ import math
 
 PERIOD = 0.5        # s  (2 Hz)
 STANCE_DOWN = 0.445 # m, hip-to-foot vertical distance in stance (start is 0.50)
-STEP = 0.235        # m, foot travel during stance
-LIFT = 0.11         # m, swing foot clearance
+STEP = 0.24         # m, foot travel during stance
+LIFT = 0.115        # m, swing foot clearance
 RAMP = 1.5          # s, amplitude ramp-in (smoothstep)
 CROUCH_T = 3.0      # s, crouch ease-in
 X_BIAS = -0.02      # m, back feet slightly behind the hip

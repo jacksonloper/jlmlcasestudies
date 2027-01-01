@@ -398,3 +398,10 @@ stumbled from 2 s on (roll +0.3, yaw swings to -1.2, long air gaps for every foo
 - Next (round 30, LAST): risk is BL staying at 2.5 Hz. If round 29 was mixed-beat (check diagram: 0.5 s vs 0.4 s periods), say
   clearly "four wingbeats" in the haiku and stay at 2 Hz. If clean and ~6.9, keep iter_27 base with one tiny change (lift 0.13 or
   ramp 1.0). Do not retry 2.5 Hz, do not re-add the tilt term.
+
+## Round 29 result: +6.545 m (best still 6.934, round 27). Upright, all four at 2 Hz, ~0.95 m/s, slowed after 9 s (pitch -0.19).
+- Haiku after round 29: MINE POSTED ("Last light on the ridge-- / four wingbeats, as two dawns past, / half a grain more lift").
+  FL: "four wingbeats still, each one grain longer" (stride +0.01). BL: "four slow wingbeats, each paw one grain bolder". FR: BLOCKED.
+## Round 30 change (LAST round)
+- controller.py = history/iter_27.py (2 Hz, stride 0.15, ramp 1.2) with LIFT 0.12 -> 0.125, as announced. Stride kept at 0.15
+  (0.155 did not help in r26; 0.16 tipped in r23).

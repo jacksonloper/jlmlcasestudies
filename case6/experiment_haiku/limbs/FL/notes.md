@@ -474,3 +474,12 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 ## Next (round 30 is the LAST)
 - If BL stayed at 2.5 Hz and it broke again: haiku must call all four back to four wingbeats / the highest dawn (round 27).
 - If clean ~6.9: last round, try one small lever (stride .15 or lift .12) or keep; nothing to lose.
+
+## Round 29 results (+6.545 m; best hill still round 27, +6.934, history/iter_27.py)
+- Clean, upright, all four at 2 Hz, ~0.95 m/s; FL foot hung in the air 2-4.5 s (roll +0.15), slow patch at 9-9.5 s. Ramp 1.25 bought nothing.
+- Haiku after round 29: FL posted "Last dawn, the ridge glows / four wingbeats still cross the pond, / each one grain longer".
+  BL "four slow wingbeats... each paw one grain bolder" (2 Hz, stride +.01). BR "four wingbeats, as two dawns past, half a grain more lift"
+  (r27 config, lift +.005). FR BLOCKED.
+
+## Round 30 change (LAST round)
+- iter_27.py with STRIDE .145 -> .155, LIFT .11 -> .115, RAMP 1.5. F 2.0. Nothing to lose; best stays r27 if this is worse.

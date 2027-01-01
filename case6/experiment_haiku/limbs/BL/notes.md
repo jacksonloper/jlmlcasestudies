@@ -447,3 +447,12 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - If r29 is all 0.5 s and >= 6.9: for r30 creep once more (STEP 0.24 was too much in r23 with all four; stay <= 0.24) or keep.
 - Do NOT propose a clock change for round 30: one round cannot absorb a mismatch.
 - Haiku tip: "One wing beat alone— ... to cross the still pond" posted; full images in every line work.
+
+## Round 29 result: +6.545 m (best still 6.934, round 27). All four on the 0.5 s clock, upright, vx ~0.95 until t=8.5, slowed
+## (0.6-0.7) in the last second with pitch -0.19. Noise-level spread around the r25-r27 walk.
+- Haiku after round 29: mine POSTED ("Last dawn on the ridge— / four slow wingbeats cross the pond, / each paw one grain bolder").
+  FL "four wingbeats still cross the pond, each one grain longer". BR "four wingbeats, as two dawns past, half a grain more lift".
+  FR BLOCKED. Reading: unanimous 0.5 s clock, stride +0.01-ish, lift +0.005.
+## Round 30 change (LAST round)
+- PERIOD 0.5. STEP 0.235 -> 0.24, LIFT 0.11 -> 0.115. Everything else as round 29.
+- Best file remains history/iter_27.py (6.934) unless round 30 beats it.

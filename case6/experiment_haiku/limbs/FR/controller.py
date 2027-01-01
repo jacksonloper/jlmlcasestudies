@@ -1,4 +1,5 @@
-"""FR controller -- round 29 (HILL): back to the round-27 gait (period 0.5 s, stride 0.1875) after the 0.4 s pulse failed in r28; only LIFT 0.135 -> 0.14.
+"""FR controller -- round 30 (HILL, last): r29 gait with STRIDE 0.1875 -> 0.2025 (FL, BL haiku: one grain longer), LIFT 0.14, period 0.5 held.
+Older header: FR controller -- round 29 (HILL): back to the round-27 gait (period 0.5 s, stride 0.1875) after the 0.4 s pulse failed in r28; only LIFT 0.135 -> 0.14.
 Older header: FR (front-right) limb controller -- round 27 (HILL): r26 gait with STRIDE 0.18 -> 0.1875 and LIFT 0.12 -> 0.135, ramps 1.6/1.25 and 0.5 s pulse held
 (haiku r26: FL "lifts one grain higher, same stride", BL "one grain more reach", BR "old pulse this dawn, five beats for four next dawn").
 Round 26 (HILL): r25 gait (+6.745 best) with ramps 1.8/1.4 -> 1.6/1.25, stride 0.18 held
@@ -27,7 +28,7 @@ L = 0.25
 PERIOD = 0.5          # s, full gait cycle
 OFFSET = {"FL": 0.5, "BR": 0.5, "FR": 0.0, "BL": 0.0}
 STANCE_DOWN = 0.46    # hip-to-foot vertical distance in stance (crouched from 0.50)
-STRIDE = 0.1875        # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
+STRIDE = 0.2025        # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
 LIFT = 0.14          # m, swing clearance
 X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)

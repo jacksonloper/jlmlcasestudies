@@ -381,3 +381,10 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 ## Next (round 30 is the last)
 - If r29 ~ r27 or better: keep period 0.5; at most half a grain of stride (0.195) if others agree. If r29 is a mess because BL/FL stayed at 0.4 s:
   say "four wingbeats" again and stay on iter_27. Never 0.4 s, never contact-reach.
+
+## Round 29 result (iter 29): +6.545 m (best hill still r27 +6.934). Clean, upright, vx ~0.9-1.0, all back on the 0.5 s pulse.
+- Haiku after round 29: mine BLOCKED (proposed half a grain more stride). FL "four wingbeats, each one grain longer", BL "four slow wingbeats, each paw one
+  grain bolder", BR "four wingbeats as two dawns past, half a grain more lift". So period 0.5 for all; FL+BL (both left) add 0.015 stride, BR does not.
+## Round 30 controller (LAST round)
+- As iter_29 (period 0.5, lift 0.14, ramps 1.6/1.25) with STRIDE 0.1875 -> 0.2025: a full grain, matching FL and BL, and so the right side is not
+  shorter than the left (BR holds its stride), which would yaw the body right. Yaw hold unchanged.
