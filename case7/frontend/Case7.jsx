@@ -130,6 +130,8 @@ function OmniSection({ data, omni, compare }) {
   const match = (h, r) => compare.matchups.find((m) => m.hunters === h && m.runners === r);
   const blind = (kind) => compare.blind.find((b) => b.kind === kind);
   const sizes = (kind) => compare.team_size.filter((r) => r.kind === kind);
+  // the last generation at which the all-seeing runners still had at least a quarter of the team left
+  const collapse = [...omni.history].reverse().find((h) => h.runners_left >= 0.25) || omni.history[0];
   return (
     <section>
       <h2 className="text-2xl font-light text-gray-900 mb-3">What if every bot could see everything?</h2>
@@ -177,7 +179,24 @@ function OmniSection({ data, omni, compare }) {
           </tbody>
         </table>
       </div>
-      {/* OMNI-PROSE-1 */}
+      <p className="mt-4">
+        Seeing everything made both teams worse. The all-seeing hunters tag all {total} of their own runners, but
+        against the runners with local senses they tag {match('omni', 'local').tagged.toFixed(1)}, where the hunters
+        with local senses tag {match('local', 'local').tagged.toFixed(1)}. The all-seeing runners lose all {total} to
+        either kind of hunter.
+      </p>
+      <p className="mt-3">
+        The chart above shows how it went wrong. Up to about generation {collapse.generation} the two all-seeing
+        teams traded blows. After that the runners stopped keeping up, and the number left fell to zero and stayed
+        there. Once the runners were easy, nothing pushed the hunters to get better, so they ended up good at
+        catching weak runners and poor at catching capable ones.
+      </p>
+      <p className="mt-3">
+        A likely reason, which this experiment does not test: the bots with local senses are handed their nearest
+        opponents directly, while an all-seeing bot has to learn to pick the one that matters out of{' '}
+        {cfg.N_HUNTERS + total - 1 + cfg.N_OBSTACLES} things. Evolution strategies learns from one score per round,
+        and may be too blunt a method to teach that to a network nearly four times the size.
+      </p>
 
       <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Do the all-seeing hunters work together more?</h3>
       <div className="overflow-x-auto">
@@ -220,7 +239,13 @@ function OmniSection({ data, omni, compare }) {
           </tbody>
         </table>
       </div>
-      {/* OMNI-PROSE-2 */}
+      <p className="mt-4">
+        This table cannot answer the question. Hiding the all-seeing hunters from each other costs them{' '}
+        {(blind('omni').normal.tagged - blind('omni').hunters_blind.tagged).toFixed(1)} tags of {total}, but their
+        runners are so weak that a single all-seeing hunter tags {sizes('omni')[0].tagged.toFixed(1)} of them on its
+        own. Hunters that were never pushed to need each other show nothing about whether seeing everything makes
+        teamwork possible. That needs a training run in which both all-seeing teams stay competitive.
+      </p>
     </section>
   );
 }

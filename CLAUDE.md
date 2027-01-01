@@ -59,6 +59,15 @@ modal run case7/scripts/modal_train.py
 
 Trains both teams (about 13 minutes on a T4) and writes `case7/data/tag.json`. Same arrangement as Case Study 6: the simulator exists in JAX (`case7/scripts/tag_es.py`) and in JavaScript (`case7/frontend/sim.js`), the shared constants live in `CONFIG` in `tag_es.py`, and the deployed site never calls Modal.
 
+A second experiment in the same arena gives every bot the whole situation through an order-independent attention network (`case7/scripts/tag_omni_es.py`, ported in the same `sim.js`):
+
+```bash
+modal run case7/scripts/modal_train.py --omni   # about 40 minutes on a T4, writes case7/data/tag_omni.json
+node case7/scripts/compare.mjs                  # about 9 minutes, writes case7/data/compare.json
+```
+
+`compare.mjs` plays the two kinds of team against each other; rerun it whenever either data file changes, then reread the "What if every bot could see everything?" prose in `case7/frontend/Case7.jsx`, which describes what that particular run did.
+
 ### Case Study 8: Herding in 3D
 
 ```bash
