@@ -1,5 +1,5 @@
-"""FR (front-right) limb controller -- round 14 (ball in a dish): round-13 gait at HALF stride (0.105), same 0.5 s beat,
-4 s stride ramp, plus a mild ball-damping term (stride grows when the ball sits forward in the dish).
+"""FR (front-right) limb controller -- round 15 (ball in a dish): round-13 gait at HALF stride (0.105), same 0.5 s beat,
+4 s stride ramp. Ball-damping term from round 14 switched OFF (K_BALL = 0): pure clock-driven open loop plus yaw hold.
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
 FL+BR LIFT (swing) in the first half of each 0.5 s, FR+BL press (stance) then; swapped in second half.
@@ -21,7 +21,7 @@ K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)
 YAW_CLIP = 0.10       # max fractional stride change, either way
 RAMP_STRIDE = 4.0     # s, smoothstep blend of stride (r11: 3.0, r12: 2.5 max lean 0.21; r13 limit 0.20 -> 4.0, "four slow breaths")
 RAMP_CROUCH = 2.5     # s, smoothstep blend of the crouch from standing height (was 1.0; FL "sink like dusk", BL "kneel through three breaths")
-K_BALL = 2.0          # fractional stride change per metre of ball forward offset (speed ~ ball pos => accel ~ ball vel => damping)
+K_BALL = 0.0   # r15: OFF (r14 2.0; all four chased the ball at once and lost it at 1.84 s; haiku: "no paw pursue")          # fractional stride change per metre of ball forward offset (speed ~ ball pos => accel ~ ball vel => damping)
 BALL_CLIP = 0.15      # max fractional stride change from the ball term
 LIFT_MIN = 0.2        # fraction of LIFT used while the stride is still ~0
 

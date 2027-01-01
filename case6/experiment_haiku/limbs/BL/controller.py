@@ -1,8 +1,9 @@
-"""BL (back-left) limb controller -- round 14 (ball in a dish; score = x when the ball leaves).
+"""BL (back-left) limb controller -- round 15 (ball in a dish; score = x when the ball leaves).
 
-Same clock trot as rounds 2-13 (period 0.5 s, BL stance in phase [0,0.5)), same 4.0 s smoothstep ramp and
-3.0 s crouch as round 13, but the stride is HALVED (STEP 0.18 -> 0.09) as the board agreed after round 13
-("same heartbeat, but half the stride"). No ball feedback.
+Behaviour is IDENTICAL to round 14: clock trot (period 0.5 s, BL stance in phase [0,0.5)), 4.0 s smoothstep
+ramp, 3.0 s crouch, half stride (STEP 0.09), NO ball feedback. Round 14 lost the ball at 1.84 s because
+other limbs chased it (resonant pumping); the board after round 14 agreed unanimously: no chasing, small
+steps. This limb never chased, so it holds still while the others drop their feedback.
 """
 import math
 

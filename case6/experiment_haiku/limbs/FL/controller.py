@@ -1,4 +1,5 @@
-"""FL controller, round 14 (BALL IN A DISH): same 2 Hz trot and phase as always, but STRIDE halved
+"""FL controller, round 15 (ball chase gains zeroed by haiku consensus; otherwise round 14)
+Round 14 text: FL controller, round 14 (BALL IN A DISH): same 2 Hz trot and phase as always, but STRIDE halved
 (.16 -> .08, haiku consensus "same heartbeat, but half the stride"), 4 s smoothstep ramp kept, plus a gentle
 "chase the ball" term: the leg lengthens when the ball sits at / rolls toward this corner (tilts the dish
 to damp the ball). Phase: phase = (F*t + offset) mod 1, offset 0 for FL & BR, 0.5 for FR & BL;
@@ -13,8 +14,8 @@ STAND = 0.46       # m, hip-to-foot distance in stance (slight crouch)
 LIFT = 0.06        # m, swing foot clearance
 RAMP = 4.0         # s, smooth ramp-in of stride, lift and crouch
 STAND0 = 0.495     # m, leg length at t = 0 (nearly straight, as the creature starts)
-KV_F, KP_F = 0.08, 0.10   # m per m/s, m per m: ball forward -> front legs longer
-KV_L, KP_L = 0.04, 0.05   # ball left -> left legs longer
+KV_F, KP_F = 0.0, 0.0   # round 15: ball chase OFF (it shook the dish)  #  # m per m/s, m per m: ball forward -> front legs longer
+KV_L, KP_L = 0.0, 0.0   #  # ball left -> left legs longer
 OFFSET = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
 HIPX = {"FL": 0.3, "FR": 0.3, "BL": -0.3, "BR": -0.3}
 HIPY = {"FL": 0.15, "FR": -0.15, "BL": 0.15, "BR": -0.15}

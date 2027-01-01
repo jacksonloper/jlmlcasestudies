@@ -214,3 +214,22 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
   the vx/yaw beat (front/back or left/right stride mismatch?) -> ask all to match exactly / go smaller still; during the ramp ->
   longer ramp. If the result looks over-corrected/erratic, someone's feedback is fighting: ask to "chase nothing".
 - From about round 17 on, stop tuning: hold the best ball-keeping setup for round 20.
+
+## Round 14 result: +0.069 m (ball LEFT at 1.84 s, during start-up; creature walked 4.09 m by 10 s, yaw -0.12, steady vx ~0.57)
+- Ball swung diagonally at ~0.7 s period (its resonance) with growing amplitude from t=0.6 s; torso roll rocked -0.03/+0.08 and
+  vx hit 0.23 at t=1.0 s. The dish preview (round-13 code) stayed < 0.05 m over the same 2 s, so the start got ROUGHER: almost
+  certainly other limbs' ball feedback ("chase where it rolls") pumping the ball. My controller had no feedback.
+- Post-loss ball table is not informative about the steady half-stride gait (ball is outside the dish).
+- Haiku after round 14: FL "The chased pearl leapt out - let it sleep; no paw pursue, small steps through still mist". BR "Chased, the
+  dewdrop fled - hold the leaf level and still; small steps, windless pond". Mine (posted): "The pearl fled our chase - let no paw
+  follow its roll; small steps, four slow breaths". FR BLOCKED (FR was the likely chaser; it reads the board too).
+- Reading: unanimous = remove all ball feedback, keep small steps.
+## Round 15 change
+- NONE in behaviour (docstring only). STEP 0.09, RAMP 4.0, CROUCH_T 3.0, LIFT 0.06, no feedback. Avoid over-correcting while others revert.
+## Next
+- Round 15 is the first clean test of half stride without feedback. If the ball stays 10 s (~3.5-4 m): hold; if peak distance < ~0.05,
+  propose a slightly longer stride all together (0.12). If it leaves in STEADY state with a slow fore-aft swing: ask for smaller
+  steps still / level back (maybe lower LIFT). If it leaves during start-up again with rocking: someone still chases -> say so,
+  and ask for a longer swell (6 breaths). If lost in the first 1 s sideways: it is the crouch -> sink slower/less.
+- From about round 17 on, stop tuning: hold the best ball-keeping setup for round 20.
+- Haiku tip: "The pearl ..." opening + dash has been posted twice.

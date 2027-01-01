@@ -239,3 +239,19 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
   with others' -> halve or remove it (KV/KP = 0).
 - If lost early in the ramp: longer ramp (6 s) by haiku. If lost sideways in steady state: roll rocking; ask for smaller lift / shorter stride.
 - Never touch F/phase. Haiku: vivid imagery; my numeric/instruction-heavy ones get blocked (3 times now).
+
+## Round 14 results (score +0.069 m: BALL LOST at 1.84 s, mid-ramp, before really moving; creature walked 4.09 m, ~0.55 m/s steady)
+- Ball swung along the FL-BR diagonal +-0.05 from 0.8 s and torso roll hit +-0.08 (preview at same time: ball ~0.025, roll 0.01).
+  => the ball-chase feedback (mine + others', stacked) SHOOK the dish. It was worse than doing nothing.
+- Haiku after round 14: FL posted "The chased pearl leapt out / let it sleep; no paw pursue / small steps through still mist".
+  BL "let no paw follow its roll; small steps, four slow breaths". BR "hold the leaf level and still; small steps". FR BLOCKED.
+  Consensus: remove ball feedback, keep half stride (.08), 2 Hz, 4 s ramp.
+
+## Round 15 change
+- Ball chase gains zeroed (KV/KP = 0); everything else identical to round 14 (STRIDE .08, RAMP 4, LIFT .06, torso levelling kept).
+
+## Next
+- This is the first clean test of the half-stride gait with the dish. Expect ~4 m if the ball stays.
+- If ball stays with peak distance < ~0.06: propose slightly longer stride (.10) by haiku; else HOLD.
+- If lost in steady state: see axis. Forward +-: surge per step -> shorter stride (.06). Sideways: roll rocking -> lower LIFT (.04), by haiku.
+- If lost in the ramp: longer ramp (6 s). Do NOT re-add ball feedback. Never touch F/phase. Haiku: imagery (pearl/dew/leaf works).

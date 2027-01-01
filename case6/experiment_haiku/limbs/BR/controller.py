@@ -1,6 +1,6 @@
-"""BR (back-right) limb controller -- round 14 (ball in a dish; pole gone). = round 13 code with ONE change:
-STRIDE 0.16 -> 0.08 (half), agreed in the haiku with BL (and FR "step small"). Beat, phase, RAMP 4.0 s and
-SINK 2.0 s unchanged. No ball feedback.
+"""BR (back-right) limb controller -- round 15 (ball in a dish). Code IDENTICAL to round 14 (STRIDE 0.08,
+RAMP 4.0 s, SINK 2.0 s, no ball feedback): round 14 lost the ball at 1.84 s, apparently to another limb's
+ball-chasing, which three haiku agreed to drop. I hold so the only change this round is theirs.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.

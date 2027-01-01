@@ -284,5 +284,27 @@
       "verdict": "post",
       "reason": "Same plain middle line, carried by dew in a leaf and ferns unfurling."
     }
+  },
+  "14": {
+    "FL": {
+      "haiku": "The chased pearl leapt out—\nlet it sleep; no paw pursue,\nsmall steps through still mist",
+      "verdict": "post",
+      "reason": "'Let it sleep; no paw pursue' is gentle and exact."
+    },
+    "FR": {
+      "haiku": "The pearl slipped at dawn—\nfrom the first heartbeat, all step;\nsoft strides swell four breaths",
+      "verdict": "block",
+      "reason": "'From the first heartbeat, all step' is a drill order, and the last line is crowded."
+    },
+    "BL": {
+      "haiku": "The pearl fled our chase—\nlet no paw follow its roll;\nsmall steps, four slow breaths",
+      "verdict": "post",
+      "reason": "The last line is a worn formula, but 'the pearl fled our chase' is a true opening."
+    },
+    "BR": {
+      "haiku": "Chased, the dewdrop fled—\nhold the leaf level and still;\nsmall steps, windless pond",
+      "verdict": "post",
+      "reason": "'Chased, the dewdrop fled' and a windless pond. The best of the round."
+    }
   }
 }

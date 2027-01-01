@@ -203,3 +203,19 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - If lost SIDEWAYS: the cause is roll/yaw wobble, not speed: consider less abd splay change, softer yaw gain (K_YAW 0.5 -> 0.25; the yaw loop may
   feed the 1.4 s speed wobble), lower LIFT. If lost FORE/AFT: raise K_BALL (4) or lengthen ramp; if the ball term made it worse (fwd swing grew), set K_BALL 0.
 - Best no-load gait remains history/iter_6.py (8.345 m); best pole gaits iter_12 / iter_13.
+
+## Round 14 result (iter 14): +0.069 m. Ball LOST at 1.84 s, sideways (creature walked on to 4.09 m, vx ~0.57 steady).
+- Start was much rougher than the dish preview (which kept the ball to 4.08 s): roll +-0.08 at 1.5-2.5 s, vx lurching (0.23 at 1.0 s, 0.03 at 1.5 s),
+  contact diagram ragged until ~3 s. Cause: evidently ALL FOUR added ball-chasing terms at once, fighting each other.
+- Steady half-stride trot after 3 s: roll +-0.06, vx 0.47-0.66 wobble; whether the ball survives that is UNKNOWN (ball already out).
+- Haiku after round 14: mine BLOCKED ("The pearl slipped at dawn / from the first heartbeat, all step / soft strides swell four breaths" -- too plain;
+  use imagery, fewer instructions). FL/BL/BR unanimous: "the chased pearl fled; let no paw pursue/follow its roll; small steps, four slow breaths".
+  Read: remove all ball feedback, keep half stride, 4 s ramp.
+## Round 15 controller
+- ONE change: K_BALL 2.0 -> 0.0 (no ball feedback). Otherwise identical to round 14 (STRIDE 0.105, LIFT 0.07, ramps 4 / 2.5 s, yaw hold 0.5).
+## Next
+- If the ball survives: HOLD, or raise stride in one small agreed step (0.105 -> 0.12) only if max ball distance < 0.06.
+- If lost early (<3 s) again without chasing: start is the problem -> compare with dish_preview (ball ok to 4 s at full stride); consider
+  lower LIFT_MIN, slower crouch, or no crouch change. If lost in steady trot: sideways -> lower LIFT (0.05), softer K_YAW (0.25); fore/aft -> the
+  1.4 s speed wobble, maybe from yaw loops; try K_YAW 0.
+- Do not reintroduce ball feedback unless agreed that only ONE limb pair does it.

@@ -206,3 +206,20 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
   * Lost during the ramp (< 4 s): longer ramp (6 s). Lost later: smaller stride (0.06) and/or lower LIFT (0.04) to cut the bob;
     if the loss is sideways with yaw swinging, consider dropping my yaw term. Ball feedback only if the haiku agree on it.
   Haiku style that passes: pure imagery (dew/pearl = ball, leaf/bowl = dish, breaths = seconds, heartbeat = 2 Hz), end on an image.
+
+## Round 14 result: +0.069 m. Ball LOST at 1.84 s, before real walking began (creature later reached 4.09 m, vx ~0.57, uncounted).
+- Ball swung diagonally (fwd & left in phase = FL-BR axis), growing 0.042 -> 0.060 -> 0.065 -> out; roll +0.08 at 1.5 s; FL/BR
+  contact out of step in the first 2 s. The dish preview (same start, no feedback, stride 0.16) kept the ball < 0.03 m through
+  1.4 s, so the new disturbance was very likely another limb's ball-chasing feedback (FR had announced "chase where it rolls").
+- Haiku after round 14: MINE POSTED ("Chased, the dewdrop fled-- / hold the leaf level and still; / small steps, windless pond").
+  FL: "chased pearl leapt out -- let it sleep; no paw pursue, small steps through still mist". BL: "let no paw follow its roll;
+  small steps, four slow breaths". FR: BLOCKED. => consensus: NO ball feedback, keep small steps, ramp 4 s.
+## Round 15 change
+- NONE (code identical to history/iter_14.py; only the docstring). I never had ball feedback; let the others' removal be the
+  only change so the result is readable.
+- Next: read the ball table in results/iter_15.md.
+  * Still lost < 2 s with the same diagonal swing: someone (FR? its haiku was blocked) still chases, or the tiny-stride start
+    itself rocks. Then say so in imagery and consider: stand fully still for the first 1 s, lower LIFT to 0.04.
+  * Lost during/after the ramp: smaller LIFT (0.04) / stride 0.06; if sideways with yaw swinging, drop my yaw term.
+  * Stayed in (expect ~4 m): peak < 0.05 -> stride 0.10 together with the others (say it); peak 0.06-0.09 -> HOLD.
+  Haiku style that passes: pure imagery (dew/pearl = ball, leaf/bowl = dish, breaths = seconds), end on an image.
