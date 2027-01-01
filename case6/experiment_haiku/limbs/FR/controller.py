@@ -1,4 +1,4 @@
-"""FR (front-right) limb controller -- round 7 (round-6 gait; base stride 0.22, yaw-hold clip 0.10).
+"""FR (front-right) limb controller -- round 8 (exact revert to round 6: base stride 0.21, yaw-hold clip 0.10).
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
 FL+BR LIFT (swing) in the first half of each 0.5 s, FR+BL press (stance) then; swapped in second half.
@@ -12,7 +12,7 @@ L = 0.25
 PERIOD = 0.5          # s, full gait cycle
 OFFSET = {"FL": 0.5, "BR": 0.5, "FR": 0.0, "BL": 0.0}
 STANCE_DOWN = 0.46    # hip-to-foot vertical distance in stance (crouched from 0.50)
-STRIDE = 0.22         # m, foot travel during stance
+STRIDE = 0.21         # m, foot travel during stance
 LIFT = 0.10           # m, swing clearance
 X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)

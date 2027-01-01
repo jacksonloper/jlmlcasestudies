@@ -116,3 +116,19 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - If it veers LEFT now (yaw positive): right overshot; hold, say "right paws ease back half a breath".
 - If still right: hold, "right paws, half a breath more". Never add yaw feedback (round 3 disaster).
 - Haiku tip: imagery + dashes gets posted; bare instructions with semicolons got blocked (round 5).
+
+## Round 7 result: +7.869 m (worse; upright; now veers LEFT: yaw +0.13..0.2, y=+1.60)
+- I held. Right side overshot: BR contact duty collapsed 0.52 -> 0.34 (sparse brief touches, knee mean 0.77 = rides
+  higher), FR duty 0.47 -> 0.43; FL also changed slightly (its hip target range shifted a little).
+- Haiku after round 7: FL "stream leans left; wade back to the sixth dawn's ford, still as a heron". BR "we reached past
+  the farther bank; sixth dawn's footprints wait". FR BLOCKED. Mine BLOCKED ("Now the stream leans left / walk again the
+  sixth dawn's path, / paws as they were then") -- same message as the two posted, so no harm.
+- Reading: consensus to revert everyone to round-6 controllers (8.345 m, slight right veer yaw -0.24).
+## Round 8 change
+- NONE. Code is identical to iter_6 (= iter_2 code: STEP 0.18, no steering); only the docstring differs.
+## Next
+- If round 8 ~8.3 m with mild right veer: round 6 state is restored. For rounds 9-10 HOLD; haiku should say "stay, change
+  nothing" (or at most "right paws a quarter breath"). Do not risk the final round; BL should not change at all.
+- If round 8 is poor: someone did not revert; keep holding and repeat "sixth dawn" in the haiku.
+- Haiku tip: my blocked ones (rounds 5, 7) were plain/derivative or reused an old line ("paws as they were then").
+  Posted ones had a fresh concrete image (cranes, reeds). Use a new image each time.

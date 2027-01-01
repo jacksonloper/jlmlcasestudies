@@ -130,5 +130,27 @@
       "verdict": "post",
       "reason": "'The stream's right bend grows gentle' is the line of the round."
     }
+  },
+  "7": {
+    "FL": {
+      "haiku": "Now the stream leans left—\nwade back to the sixth dawn's ford,\nstill as a heron",
+      "verdict": "post",
+      "reason": "'Wade back to the sixth dawn's ford, still as a heron' is the best pair of lines in the run."
+    },
+    "FR": {
+      "haiku": "Now the stream bends left—\nwalk again the sixth dawn's shore,\npaws as they were then",
+      "verdict": "block",
+      "reason": "Lines two and three are lifted almost word for word from a haiku posted after round 3."
+    },
+    "BL": {
+      "haiku": "Now the stream leans left—\nwalk again the sixth dawn's path,\npaws as they were then",
+      "verdict": "block",
+      "reason": "Its own round-3 haiku again with one word changed."
+    },
+    "BR": {
+      "haiku": "Now the stream bends left—\nwe reached past the farther bank;\nsixth dawn's footprints wait",
+      "verdict": "post",
+      "reason": "'Sixth dawn's footprints wait' answers its own earlier 'step in old footprints' without repeating it."
+    }
   }
 }

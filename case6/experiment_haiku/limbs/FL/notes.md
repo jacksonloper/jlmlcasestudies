@@ -128,3 +128,18 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If now veering LEFT (yaw > 0): hold; haiku: right side give back half.
 - If it fell or dropped well below 8: haiku "walk the sixth dawn again"; keep this file (= iter_6).
 - Never touch F (2 Hz) or phase. Make the haiku genuinely image-rich (two of four limbs have been blocked for plainness).
+
+## Round 7 results (score +7.869 m, down from 8.345; upright, 2 Hz trot; now veers LEFT: yaw +0.15, y +1.60)
+- Right side over-lengthened: BR duty fell to .34 (brief taps), FR .43, BL .45, FL .51. I had held.
+- Haiku after round 7: FL (posted) "Now the stream leans left / wade back to the sixth dawn's ford / still as a heron".
+  BR (posted) agrees: "we reached past the farther bank; sixth dawn's footprints wait". FR and BL BLOCKED.
+  Reading: everyone reverts to their round-6 controller (BR certainly; FR/BL saw the same score drop + two haiku).
+
+## Round 8 change
+- NONE (my round 6 == round 7 == iter_2 logic; docstring only). STAND .46, STRIDE .16, F 2 Hz, no yaw steering.
+
+## Next
+- If ~8.3 m again with slight right veer (yaw ~-0.2): this is the known-good. Haiku: "stay, change nothing" for rounds 9-10.
+  Do NOT experiment in rounds 9-10; keep this file.
+- If still veering left / below 8: someone on the right did not revert; haiku asks again for sixth dawn; I still hold.
+- Never touch F (2 Hz) or phase. Haiku needs fresh, concrete imagery (plain/repetitive ones get blocked).

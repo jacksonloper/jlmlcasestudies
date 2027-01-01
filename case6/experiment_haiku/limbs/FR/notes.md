@@ -110,3 +110,16 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - If score rose and yaw near 0: hold, or +0.01 stride again with all four ("one grain more"). If yaw turned LEFT
   (right side over-lengthened) my yaw hold already shortens; else drop base back to 0.21. If wobbly/worse: revert to
   history/iter_6.py (best round). Keep steps tiny; rounds 9-10 should be conservative (final round matters most).
+
+## Round 7 result (iter 7): score +7.869 m (worse than round 6's 8.345), upright. Veer flipped LEFT (yaw +0.13..0.2, y +1.60).
+- Right side over-lengthened (my 0.22 + BR's extra breath). BR duty fell to 0.34, FR 0.43; vx ~1.0 but lumpier.
+- Haiku after round 7: mine BLOCKED ("Now the stream bends left-- / walk again the sixth dawn's shore, / paws as they
+  were then"; reused old phrasing, maybe too derivative), BL blocked. FL: "wade back to the sixth dawn's ford, still as a
+  heron". BR: "we reached past the farther bank; sixth dawn's footprints wait". So FL, BR and I all intend round-6 revert.
+## Round 8 controller
+- EXACT revert to history/iter_6.py (STRIDE 0.21, K_YAW 0.5, YAW_CLIP 0.10). Only the docstring differs.
+## Next
+- Expect ~8.3 m with a slight right veer (yaw -0.24) if all reverted. If so, HOLD for rounds 9-10 (final round matters
+  most); say "hold still" in fresh imagery. At most a half-step (STRIDE 0.215) and only if no one else moves.
+- If round 8 is not ~8.3, someone (BL?) did not revert: read the gait diagram, keep iter_6 and ask again for the sixth dawn.
+- Haiku: fresh images post; recycled lines from earlier rounds got blocked.
