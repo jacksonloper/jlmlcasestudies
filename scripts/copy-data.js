@@ -165,3 +165,20 @@ if (existsSync(case7Dir)) {
 
   console.log('Case7-specific files copied successfully!');
 }
+
+// Copy case8-specific files (trained 3D hunter and runner networks, and the herding analysis)
+const case8Dir = join(rootDir, 'case8', 'data');
+const targetCase8Dir = join(rootDir, 'public', 'case8', 'data');
+mkdirSync(targetCase8Dir, { recursive: true });
+if (existsSync(case8Dir)) {
+  const case8Files = readdirSync(case8Dir).filter(file => file.endsWith('.json'));
+
+  console.log(`\nCopying ${case8Files.length} case8-specific files to public/case8/data`);
+
+  case8Files.forEach(file => {
+    copyFileSync(join(case8Dir, file), join(targetCase8Dir, file));
+    console.log(`  ✓ Copied ${file}`);
+  });
+
+  console.log('Case8-specific files copied successfully!');
+}

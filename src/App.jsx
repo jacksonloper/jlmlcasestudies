@@ -16,6 +16,8 @@ import Case6 from '@case6/Case6';
 import Case6TV from '@case6/Case6TV';
 import Case7 from '@case7/Case7';
 import Case7TV from '@case7/Case7TV';
+import Case8 from '@case8/Case8';
+import Case8TV from '@case8/Case8TV';
 
 const SITE = 'ML Case Studies';
 const TITLES = {
@@ -34,6 +36,8 @@ const TITLES = {
   '/case6/tv': 'Bots Learning to Race',
   '/case7': 'Case Study 7',
   '/case7/tv': 'Hunters and Runners',
+  '/case8': 'Case Study 8',
+  '/case8/tv': 'Herding in 3D',
 };
 
 // Sets the browser tab title for each page when the route changes.
@@ -67,6 +71,8 @@ function App() {
         <Route path="/case6/tv" element={<Case6TV />} />
         <Route path="/case7" element={<Case7 />} />
         <Route path="/case7/tv" element={<Case7TV />} />
+        <Route path="/case8" element={<Case8 />} />
+        <Route path="/case8/tv" element={<Case8TV />} />
       </Routes>
     </Router>
   );
