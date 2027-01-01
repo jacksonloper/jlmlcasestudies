@@ -36,6 +36,14 @@ POLE_LEN = 0.40
 POLE_MASS = 0.10
 POLE_STIFFNESS = float(os.environ.get("LIMB_POLE_STIFFNESS", "0.5"))  # N*m/rad spring holding it upright
 POLE_DAMPING = float(os.environ.get("LIMB_POLE_DAMPING", "0.03"))
+# Optional challenge (set LIMB_DISH=1): a ball sits in a shallow spherical dish fixed to the top of the torso.
+# A ball sliding in a spherical dish moves exactly like a pendulum hanging from the dish's centre of
+# curvature, so that is how it is simulated. The score freezes when the ball passes the rim.
+DISH = os.environ.get("LIMB_DISH") == "1"
+DISH_R = float(os.environ.get("LIMB_DISH_R", "0.5"))        # radius of curvature, m
+DISH_RIM = float(os.environ.get("LIMB_DISH_RIM", "0.09"))   # rim radius, m (horizontal distance from centre)
+DISH_DAMPING = float(os.environ.get("LIMB_DISH_DAMPING", "0.002"))
+BALL_MASS = 0.10
 POLE_FALL = float(os.environ.get("LIMB_POLE_FALL", "0.38"))  # rad from world vertical
 
 
@@ -64,6 +72,13 @@ def build_xml():
         <joint name="pole" type="ball" stiffness="{POLE_STIFFNESS}" damping="{POLE_DAMPING}" armature="0" limited="false"/>
         <geom name="pole" type="capsule" fromto="0 0 0 0 0 {POLE_LEN}" size="0.015" mass="{POLE_MASS}"
               contype="0" conaffinity="0" rgba=".2 .5 .9 1"/>
+      </body>"""
+    if DISH:
+        pole = f"""
+      <body name="ball" pos="0 0 {0.05 + DISH_R}">
+        <joint name="ball" type="ball" damping="{DISH_DAMPING}" armature="0" limited="false"/>
+        <geom name="ball" type="sphere" pos="0 0 -{DISH_R}" size="0.02" mass="{BALL_MASS}"
+              contype="0" conaffinity="0" rgba=".9 .3 .2 1"/>
       </body>"""
     return f"""
 <mujoco>
@@ -127,6 +142,9 @@ def run(controllers=None, record=True):
     torso = model.body("torso").id
     pole_body = model.body("pole").id if POLE else None
     pole_dof = model.jnt_dofadr[model.joint("pole").id] if POLE else None
+    ball_body = model.body("ball").id if DISH else None
+    ball_dof = model.jnt_dofadr[model.joint("ball").id] if DISH else None
+    ball_geom = model.geom("ball").id if DISH else None
     pole_fall_t, pole_fall_x, pole_max = None, None, 0.0
     plog = []
 
@@ -173,6 +191,22 @@ def run(controllers=None, record=True):
                     "pole_lean_rate": lean_rate,  # rad/s, measured at the joint (relative to the torso)
                     "pole_fallen": pole_fall_t is not None,
                 }
+            if DISH:
+                Rt = data.xmat[torso].reshape(3, 3)
+                rel = Rt.T @ (data.geom_xpos[ball_geom] - data.xpos[ball_body])   # ball from the pivot, torso frame
+                bx, by = float(rel[0]), float(rel[1])
+                w = Rt.T @ (data.xmat[ball_body].reshape(3, 3) @ data.qvel[ball_dof:ball_dof + 3])
+                v = np.cross(w, rel)                                              # ball velocity in the dish, torso frame
+                rad = math.hypot(bx, by)
+                pole_max = max(pole_max, rad) if pole_fall_t is None else pole_max
+                if pole_fall_t is None and (rad > DISH_RIM or rel[2] > 0):
+                    pole_fall_t, pole_fall_x = t, float(pos[0])
+                plog.append((t, bx, by, rad))
+                pole_obs = {
+                    "ball_pos": [bx, by],                       # [forward, left] from the dish centre, m, torso frame
+                    "ball_vel": [float(v[0]), float(v[1])],     # m/s, torso frame
+                    "ball_lost": pole_fall_t is not None,
+                }
             for n in LIMBS:
                 q = [float(data.qpos[a]) for a in qadr[n]]
                 dq = [float(data.qvel[a]) for a in dadr[n]]
@@ -217,6 +251,8 @@ def run(controllers=None, record=True):
                     tip = data.xpos[pole_body] + POLE_LEN * data.xmat[pole_body].reshape(3, 3)[:, 2]
                     fr["pole"] = [[round(float(v), 3) for v in data.xpos[pole_body]], [round(float(v), 3) for v in tip],
                                   pole_fall_t is not None]
+                if DISH:
+                    fr["ball"] = [[round(float(v), 3) for v in data.geom_xpos[ball_geom]], pole_fall_t is not None]
                 frames.append(fr)
         mujoco.mj_step(model, data)
 
@@ -225,7 +261,7 @@ def run(controllers=None, record=True):
     walked = float(final[0])
     return {
         "distance": pole_fall_x if pole_fall_t is not None else walked,
-        "walked": walked, "pole": POLE, "pole_fall_t": pole_fall_t, "pole_max_tilt": pole_max, "plog": plog,
+        "walked": walked, "pole": POLE, "dish": DISH, "pole_fall_t": pole_fall_t, "pole_max_tilt": pole_max, "plog": plog,
         "final": [float(v) for v in final],
         "final_rpy": list(rpy(data.xquat[torso])),
         "upside_down": bool(up_z < 0),
@@ -236,7 +272,16 @@ def run(controllers=None, record=True):
 
 def report(it, res, history):
     out = [f"# Iteration {it} results", ""]
-    if res.get("pole"):
+    if res.get("dish"):
+        out.append(f"**SCORE (torso +x when the ball left the dish, or at {DURATION:.0f}s if it never did): {res['distance']:+.3f} m**")
+        out.append("")
+        if res["pole_fall_t"] is None:
+            out.append(f"- BALL: stayed in the dish for the whole run. Furthest from the centre {res['pole_max_tilt']:.3f} m "
+                       f"(the rim is at {DISH_RIM:.2f}).")
+        else:
+            out.append(f"- BALL: LEFT THE DISH at t = {res['pole_fall_t']:.2f} s (passed the rim at {DISH_RIM:.2f} m). The score froze "
+                       f"there. The creature itself went on to x = {res['walked']:+.3f} m by {DURATION:.0f}s, which does not count.")
+    elif res.get("pole"):
         out.append(f"**SCORE (torso +x when the pole fell, or at {DURATION:.0f}s if it never fell): {res['distance']:+.3f} m**")
         out.append("")
         if res["pole_fall_t"] is None:
@@ -254,7 +299,7 @@ def report(it, res, history):
     out.append(f"- final torso roll={r:+.2f} pitch={p:+.2f} yaw={y:+.2f} rad; upside down: {res['upside_down']}")
     out.append(f"- fraction of time torso (belly/back) was touching the ground: {res['torso_on_ground_frac']:.2f}")
     out.append("")
-    out.append("## Score history (all iterations so far)" + (" -- iterations 1-10 had no pole" if res.get("pole") else ""))
+    out.append("## Score history (all iterations so far)" + (" -- iterations 1-10 carried nothing, 11-13 a pole" if res.get("dish") else " -- iterations 1-10 had no pole" if res.get("pole") else ""))
     for i, d in history:
         out.append(f"- iter {i}: {d:+.3f} m")
     out.append("")
@@ -266,7 +311,16 @@ def report(it, res, history):
         out.append(f"{t:4.1f} {x:+6.2f} {yy:+6.2f} {z:5.2f} {ro:+6.2f} {pi:+6.2f} {ya:+6.2f} {vx:+6.2f}")
     out.append("```")
     out.append("")
-    if res.get("pole"):
+    if res.get("dish"):
+        out.append(f"## Ball position in the dish (every 0.2 s; metres from the centre, torso frame; rim at {DISH_RIM:.2f})")
+        out.append("```")
+        out.append("   t  forward     left  distance")
+        for t, a, b, c in res["plog"][::10]:
+            mark = "  <-- left the dish" if res["pole_fall_t"] is not None and abs(t - res["pole_fall_t"]) < 0.1 else ""
+            out.append(f"{t:4.1f}  {a:+7.3f}  {b:+7.3f}  {c:8.3f}{mark}")
+        out.append("```")
+        out.append("")
+    elif res.get("pole"):
         out.append("## Pole lean from vertical (every 0.1 s for the first 3 s, then every 0.5 s; rad; falls at "
                    f"{POLE_FALL:.2f} total)")
         out.append("```")
@@ -321,6 +375,7 @@ if __name__ == "__main__":
     (rd / f"iter_{it}.md").write_text(report(it, res, history))
     (rd / f"iter_{it}.json").write_text(json.dumps({
         "iter": it, "distance": res["distance"], "walked": res["walked"], "pole_fall_t": res["pole_fall_t"],
-        "pole_max_tilt": res["pole_max_tilt"] if res["pole"] else None, "frames": res["frames"]}))
+        "pole_max_tilt": res["pole_max_tilt"] if res["pole"] or res["dish"] else None,
+        "cargo": "dish" if res["dish"] else "pole" if res["pole"] else None, "frames": res["frames"]}))
     print(f"iter {it}: distance {res['distance']:+.3f} m, upside_down={res['upside_down']}, "
           f"errors={ {n: len(e) for n, e in res['errors'].items()} }")

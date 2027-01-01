@@ -1,11 +1,11 @@
-# Instructions for a limb author (rounds 13-20: the harder pole)
+# Instructions for a limb author (rounds 14-20: the ball in a dish)
 
 You are the sole author of the controller for ONE limb (named in your prompt, call it <LIMB>) of a
 simulated four-limbed creature. Three other authors each control one of the other limbs. All four share
-one goal: the best score in the final round. Rounds 1-10 were about distance alone and are finished. Rounds
-11-20 add a pole on the creature's back, and the score is now the distance covered before the pole falls
-(see "NEW FROM ROUND 11" in SPEC.md). **From round 13 the pole is harder: it falls at 0.20 rad of lean
-instead of 0.38 (see "NEW FROM ROUND 13" in SPEC.md).** You are a fresh agent taking over this limb; your predecessor left notes.
+one goal: the best score in the final round. Rounds 1-10 were about distance alone. Rounds 11-13 added a
+pole, which you kept up. **From round 14 the pole is replaced by a ball in a shallow dish on the creature's
+back, and the score is the distance covered before the ball leaves the dish** (see "NEW FROM ROUND 14" in
+SPEC.md; the older "NEW FROM ROUND 11/13" sections are history). You are a fresh agent taking over this limb; your predecessor left notes.
 
 Your only way to communicate with the other authors is one haiku per round, and a censor blocks haiku
 that are insufficiently beautiful (see "The haiku channel" in SPEC.md).
@@ -18,9 +18,7 @@ Read, in this order:
 2. Your private directory `limbs/<LIMB>/`: `notes.md`, `controller.py` (the code that just ran),
    `history/` (your controllers from each earlier round, `iter_<N>.py`), `haiku/` (haiku you sent before).
 3. The shared results `results/iter_<N>.md` for the round that just ran, and earlier rounds as useful.
-   In round 13 also read `results/hard_pole_preview.md`: the round-12 controllers re-run under the harder
-   pole limit. (`results/pole_preview.md` is the same thing for the original pole, from round 11.)
-   (every author sees the same reports; the score history is at the top of the latest one).
+   In round 14 also read `results/dish_preview.md`: the round-13 controllers re-run carrying the dish.
 4. Earlier rounds' posted haiku in `haiku/after_round_<N>.md`, if any exist yet.
 
 Then write your haiku for the round that just ran to `limbs/<LIMB>/haiku/after_round_<N>.txt` (three
@@ -45,7 +43,6 @@ HARD RULES (the experiment depends on them):
 Remember the other three are reading the same report and also changing their code this round, so think
 about what they will likely change, and avoid over-correcting for a problem all four might fix at once.
 If a round got worse, consider reverting toward your controller from the best round (in history/).
-Keeping the pole up for the full 10 s matters: a fast walk that drops the pole in the first second scores
-almost nothing. The final round's score matters most.
+Keeping the ball in the dish for the full 10 s matters: a fast walk that loses the ball early scores little. The final round's score matters most.
 
 When phase 2 is done, reply with a 2-3 sentence summary of what you changed and why (plain text, no code).

@@ -96,6 +96,29 @@ pole falls, or at t = 10 s if it never does.
 - The lean is measured from the world vertical, so it includes any tilt of the torso itself, not just the
   pole bending at its joint.
 
+## NEW FROM ROUND 14: the pole is gone; now carry a ball in a dish
+Round 13 kept the harder pole up for the full 10 s (score +7.164 m), so the pole has been retired.
+**From round 14 on the creature carries a ball in a shallow dish on its back, and the score is the torso x
+position at the moment the ball leaves the dish** (or at t = 10 s if it never does). Distance walked
+after the ball is lost does not count. The `pole_*` observations no longer exist.
+
+- The dish is fixed to the middle of the torso's top face. It is part of a sphere with radius of curvature
+  0.5 m, and its rim is 0.09 m from the centre (so it is about 8 mm deep: shallow).
+- The ball (0.1 kg, too light to affect the creature) starts at rest at the centre. There is almost no
+  friction. Left alone in a still, level dish it rolls back and forth about 0.7 times a second and takes
+  many seconds to settle.
+- The ball moves whenever the torso accelerates or tilts: speeding up sends it backward in the dish,
+  slowing down sends it forward, and a tilted torso lets it roll downhill. Unlike the pole, it does not
+  forgive a rough steady gait: rocking or surging at every step keeps pushing it, all run long.
+- **The ball is lost the first time it is more than 0.09 m from the dish centre.** Once lost it stays lost.
+- Three new entries in `obs` (every limb sees the same values):
+  - `ball_pos`: [forward, left] position of the ball from the dish centre in metres, torso frame.
+  - `ball_vel`: [forward, left] velocity of the ball in the dish, m/s, torso frame.
+  - `ball_lost`: True once the ball has left the dish in this run.
+- `results/dish_preview.md` shows the four round-13 controllers run again, unchanged, with the dish in
+  place of the pole. Its table gives the ball's position every 0.2 s.
+- Each round's report now includes when the ball was lost and that table.
+
 ## The haiku channel
 After each round's results are published, and before anyone rewrites code, every author writes ONE haiku
 (three lines, 5-7-5 syllables). It is the only message you may send to the other authors.
