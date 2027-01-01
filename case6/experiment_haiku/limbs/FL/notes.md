@@ -440,3 +440,21 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
   (keep offsets/phase formula; consider stride ~.12 so foot speed stays sane) and confirm in my round-27 haiku ("five wingbeats").
   A frequency mismatch between limbs wrecks the trot, so follow the haiku majority exactly.
 - If r27 stalled/fell: base = iter_25.py. Splay/strong levelling (r24): do not retry.
+
+## Round 27 results (+6.934 m, BEST HILL ROUND; config = history/iter_27.py)
+- Clean, upright, ~0.95-1.0 m/s, yaw within +-0.08, y drifts to -0.45, no stall. FL duty 0.38, FR stance patchy at 4.5-5.5 and 7.5-9 s.
+  Stride .145 + lift .11 + ramp 1.5 was a small gain over r25.
+- Haiku after round 27: FL posted "Highest ridge at dawn / now five wingbeats cross the pond, each a grain shorter".
+  BR "The promised dawn breaks / five wingbeats now where four fell, each stride two grains less" (2.5 Hz, stride -.02).
+  FR "Higher paws, new crest / four wingbeats still cross the pond; half a grain more stride" (wrote STAY at 2 Hz before seeing ours;
+  may or may not switch after reading the board). BL BLOCKED (unknown).
+
+## Round 28 change
+- iter_27.py with F 2.0 -> 2.5 Hz, STRIDE .145 -> .125 (BR's two grains; nominal speed .31 vs .29 m/s per... i.e. +8%). Lift .11, ramp 1.5, rest same.
+  Risk: FR (and maybe BL) still at 2 Hz -> mixed frequencies -> broken trot. A bad round costs nothing.
+
+## Next
+- If r28 fell/shuffled with irregular FR/BL contact periods (0.5 s vs our 0.4 s): frequencies were mixed. Then either insist once more by haiku
+  ("all four, five wingbeats") if FR/BL haiku lean that way, or return to iter_27.py (2 Hz) if they say four. Follow the haiku majority exactly.
+- If all at 2.5 Hz and clean/better: stride +.01 by haiku. If clean but slower: back to iter_27.py and try stride .15 / lift .12 instead.
+- Only rounds 29 and 30 remain after this; best so far is iter_27.py (6.934). Splay/strong levelling (r24): do not retry.

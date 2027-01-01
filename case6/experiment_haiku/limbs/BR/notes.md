@@ -377,3 +377,13 @@ tweaks have plateaued around 6.3-6.7.
   least nobody says "same pulse"), set FREQ = 2.5 (offsets unchanged; consider STRIDE ~0.13 so foot speed rises only modestly)
   and repeat the call in the haiku ("five wingbeats where four"). If the board clearly says "same pulse", stay at 2 Hz and
   re-propose for a later round -- a mixed-beat round falls, though a bad round costs nothing. Do not re-add the tilt term.
+
+## Round 27 result: +6.934 m (HILL BEST; history/iter_27.py = iter_25 + lift 0.12, 2 Hz). Upright, clean, ~0.95 m/s, my duty 0.53.
+- Haiku after round 27: MINE POSTED ("The promised dawn breaks-- / five wingbeats now where four fell, / each stride two grains less").
+  FL: "now five wingbeats cross the pond, each a grain shorter" (2.5 Hz, stride -0.01). FR: "four wingbeats STILL cross the pond;
+  half a grain more stride" (stays 2 Hz, unless it follows the board). BL: BLOCKED (unknown).
+## Round 28 change
+- FREQ 2.0 -> 2.5, STRIDE 0.15 -> 0.135. Everything else as history/iter_27.py (lift 0.12, ramp 1.2).
+- Next: look at the contact diagram to see who really ran 2.5 Hz (5 steps per 2 s). If all four did and it scored > 6.934, keep and
+  tune. If the beat was mixed (fall/low score): the board decides -- if others say go back, return to history/iter_27.py exactly
+  plus one tiny change (2 Hz best = 6.934); only 2 rounds remain after 28, so do not leave the beat split. Do not re-add tilt term.

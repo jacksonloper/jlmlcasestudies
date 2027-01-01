@@ -1,16 +1,16 @@
-"""BR (back-right) limb controller -- round 27 (seventh HILL round).
-Round 26 (stride 0.155, ramp 1.0): +6.662, slightly below round 25 (+6.745, history/iter_25.py).
-Board: FL "same stride, same pulse, lift one grain higher"; BL "one grain more reach, wake as two dawns past";
-mine "this dawn the old pulse, next dawn five wingbeats where four" (2.5 Hz proposed for ROUND 28, not now).
-So: round-25 controller (stride 0.15, ramp 1.2) with LIFT 0.11 -> 0.12. Beat stays 2 Hz this round.
+"""BR (back-right) limb controller -- round 28 (eighth HILL round).
+Round 27 (= iter_25 + lift 0.12, 2 Hz): +6.934 m, HILL BEST (history/iter_27.py).
+Board: FL "now five wingbeats cross the pond, each a grain shorter"; mine "five wingbeats now where four fell, each stride
+two grains less"; FR "four wingbeats still, half a grain more stride"; BL blocked. Two of three visible say 2.5 Hz, as I
+promised after round 26 -> FREQ 2.0 -> 2.5, STRIDE 0.15 -> 0.135 (between FL's one grain and my two). Rest as round 27.
 
 Trot keyed off the shared clock t: phase = (t * FREQ + OFFSET) mod 1, OFFSET 0.0 for FL and BR, 0.5 for FR and BL.
   phase in [0, 0.5) -> SWING; [0.5, 1) -> STANCE. Foot trajectory in the hip frame, converted with IK.
 """
 import math
 
-FREQ = 2.0        # gait cycles per second
-STRIDE = 0.15     # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
+FREQ = 2.5        # gait cycles per second
+STRIDE = 0.135    # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.12       # m, foot clearance in swing (0.06 through round 19)
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base

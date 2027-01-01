@@ -360,3 +360,14 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
   catastrophic, so switch only if the others clearly confirm; if switching, keep phase convention (FL+BR swing first half) and consider stride ~0.15-0.16
   (same or slightly higher speed). Say clearly in my haiku whether I switch.
 - If r27 > 6.745: keep lift 0.135, stride 0.1875. If worse: history/iter_25.py is the best gait. Do NOT retry contact-reach; ramp cuts do nothing.
+
+## Round 27 result (iter 27): +6.934 m, BEST HILL round. Clean, upright, vx 0.8-1.1, y -0.45, FR duty 0.47 (best yet). Stride 0.1875 + lift 0.135 helped.
+- Haiku after round 27: mine posted ("four wingbeats still cross the pond; half a grain more stride" = keep 0.5 s). But FL "now five wingbeats cross the
+  pond, each a grain shorter" and BR "five wingbeats now where four fell, each stride two grains less" -> both switch to PERIOD 0.4 s in r28. BL blocked.
+  Majority is 0.4 s, and a period mismatch is catastrophic, so I follow them (BL, my diagonal partner, is the unknown).
+## Round 28 controller
+- As iter_27 (lift 0.135, ramps 1.6/1.25) with PERIOD 0.5 -> 0.4 and STRIDE 0.1875 -> 0.165 (between FL's -1 grain and BR's -2; ~10% more speed than r27).
+  Phase convention unchanged: FL+BR swing in the first half of each period.
+## Next
+- If r28 > 6.934: keep 0.4 s, say so, maybe +half grain. If r28 is a mess (limbs on different periods, or swing too quick to track): return to
+  history/iter_27.py exactly (period 0.5, best gait) and SAY "four wingbeats" plainly; check haiku for what the others do, period agreement matters most.
