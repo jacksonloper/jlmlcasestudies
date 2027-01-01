@@ -361,14 +361,18 @@ function Replay({ data, round, onSelect }) {
       st.last = ts;
       if (st.playing) {
         st.fi += dt / 40;
-        if (st.fi >= F.length + 25) st.fi = 0;
+        // Hold the last frame for a second, then move on to the next round (wrapping to round 1).
+        if (st.fi >= F.length + 25 && !st.done) {
+          st.done = true;
+          onSelect((round % data.rounds.length) + 1);
+        }
       }
       draw();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [run]);
+  }, [run, round, data.rounds.length, onSelect]);
 
   const toggle = () => {
     state.current.playing = !state.current.playing;
@@ -423,7 +427,7 @@ function Replay({ data, round, onSelect }) {
         <line ref={headRef} x1="40" x2="40" y1="2" y2="96" stroke={INK} strokeWidth="2" />
       </svg>
       <p className="text-xs text-gray-500">
-        Blue = that foot is on the ground. Click the strip to jump to a time. Front-left and back-right should move
+        Rounds play one after another. Blue = that foot is on the ground. Click the strip to jump to a time. Front-left and back-right should move
         together, with the other pair filling the gaps.
       </p>
     </div>
@@ -455,7 +459,7 @@ function Reports({ run, limbs }) {
 export default function Case6() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [round, setRound] = useState(2);
+  const [round, setRound] = useState(1);
   const [reportRounds, setReportRounds] = useState({});
 
   useEffect(() => {
