@@ -123,3 +123,21 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
   most); say "hold still" in fresh imagery. At most a half-step (STRIDE 0.215) and only if no one else moves.
 - If round 8 is not ~8.3, someone (BL?) did not revert: read the gait diagram, keep iter_6 and ask again for the sixth dawn.
 - Haiku: fresh images post; recycled lines from earlier rounds got blocked.
+
+## Round 8 result (iter 8): score +8.345 m, upright. Identical to round 6 (yaw -0.24, y -0.56): all four reverted exactly.
+- Haiku after round 8: ALL FOUR posted and UNANIMOUS: hold still ("let no paw stir the still pond", "let no step be
+  moved", "four herons stand, no feather stirring"; mine: "Snow holds last night's tracks / let no paw trouble the drift").
+## Round 9 controller
+- UNCHANGED from round 8 / round 6 (STRIDE 0.21, K_YAW 0.5, YAW_CLIP 0.10). Only the docstring's first line differs.
+## Next (round 10 is the final one and matters most)
+- Expect 8.345 m again (sim is deterministic). If so, HOLD for round 10 too: change nothing, and say "hold" in a fresh
+  image (snow/frost/heron/pond already used; recycled lines get blocked).
+- If round 9 differs, someone moved: keep this controller (history/iter_6.py == iter_8.py values) and ask for the sixth dawn.
+
+## Round 9 result (iter 9): score +8.345 m, upright. Identical to rounds 6 and 8 (yaw -0.24, y -0.56): nobody moved.
+- Haiku after round 9: ALL FOUR posted and UNANIMOUS: hold for the last round ("moon unbroken on the pond; breathe, and
+  stir nothing", "let no ripple wake", "four herons wade in their own footprints"; mine: "the moon lies whole in the
+  well; lower no bucket").
+## Round 10 controller (FINAL)
+- UNCHANGED from rounds 6/8/9 (STRIDE 0.21, K_YAW 0.5, YAW_CLIP 0.10). Only the docstring's first line differs.
+- Expect 8.345 m again if all four held (sim is deterministic).

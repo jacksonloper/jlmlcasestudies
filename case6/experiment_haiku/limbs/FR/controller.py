@@ -1,4 +1,4 @@
-"""FR (front-right) limb controller -- round 8 (exact revert to round 6: base stride 0.21, yaw-hold clip 0.10).
+"""FR (front-right) limb controller -- round 10, final (unchanged from rounds 6, 8, 9: base stride 0.21, yaw-hold clip 0.10).
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
 FL+BR LIFT (swing) in the first half of each 0.5 s, FR+BL press (stance) then; swapped in second half.

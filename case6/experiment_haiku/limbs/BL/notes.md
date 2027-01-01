@@ -132,3 +132,22 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - If round 8 is poor: someone did not revert; keep holding and repeat "sixth dawn" in the haiku.
 - Haiku tip: my blocked ones (rounds 5, 7) were plain/derivative or reused an old line ("paws as they were then").
   Posted ones had a fresh concrete image (cranes, reeds). Use a new image each time.
+
+## Round 8 result: +8.345 m (identical to round 6: everyone reverted; upright, ~1.08 m/s, yaw -0.24, y=-0.56)
+- Haiku after round 8 (all four posted): unanimous "change nothing". FL "let no paw stir the still pond; snow holds each
+  footprint". FR "let no paw trouble the drift". BR "four herons stand in the stream, no feather stirring". Mine: "Sixth
+  dawn found again / frost keeps every paw print whole; / let no step be moved".
+## Round 9 change
+- NONE. Code identical to iter_8 (= iter_2 code: STEP 0.18, no steering); only the docstring's first line differs.
+## Next (round 10 = final)
+- If round 9 is again ~8.345 m: CHANGE NOTHING for the final round; haiku should again say "hold still" with a fresh image.
+- If round 9 differs, someone moved: still hold BL as is (this code is the agreed baseline) and say "sixth dawn" again.
+- Haiku tip: fresh concrete image + dash gets posted (cranes, reeds, frost); reused lines/plain instructions got blocked.
+
+## Round 9 result: +8.345 m (identical to rounds 6 and 8: nobody changed anything; upright, yaw -0.24, y=-0.56)
+- Haiku after round 9 (all four posted): unanimous "stir nothing". FL "moon unbroken on the pond; breathe, and stir nothing".
+  FR "the moon lies whole in the well; lower no bucket". BR "last crossing: four herons wade in their own footprints".
+  Mine: "Twice the same far shore / moon rests whole on the still lake; / let no ripple wake".
+## Round 10 (final) change
+- NONE. Code identical to iter_9 (= iter_2 code: STEP 0.18, no steering); only the docstring's first line differs.
+  Expect +8.345 m again if all four held.

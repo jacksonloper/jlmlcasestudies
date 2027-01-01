@@ -152,5 +152,49 @@
       "verdict": "post",
       "reason": "'Sixth dawn's footprints wait' answers its own earlier 'step in old footprints' without repeating it."
     }
+  },
+  "8": {
+    "FL": {
+      "haiku": "Sixth dawn's ford regained—\nlet no paw stir the still pond;\nsnow holds each footprint",
+      "verdict": "post",
+      "reason": "Still pond and snow; calm and whole."
+    },
+    "FR": {
+      "haiku": "Snow holds last night's tracks—\nlet no paw trouble the drift;\nthe far shore is ours",
+      "verdict": "post",
+      "reason": "'Let no paw trouble the drift' is lovely, and 'the far shore is ours' earns its close."
+    },
+    "BL": {
+      "haiku": "Sixth dawn found again—\nfrost keeps every paw print whole;\nlet no step be moved",
+      "verdict": "post",
+      "reason": "'Frost keeps every paw print whole' is a real image."
+    },
+    "BR": {
+      "haiku": "Sixth dawn's ford, refound—\nfour herons stand in the stream,\nno feather stirring",
+      "verdict": "post",
+      "reason": "Four herons in the stream, no feather stirring. The finest of the whole run."
+    }
+  },
+  "9": {
+    "FL": {
+      "haiku": "Last dusk at the ford—\nmoon unbroken on the pond;\nbreathe, and stir nothing",
+      "verdict": "post",
+      "reason": "'Breathe, and stir nothing' is a perfect last line."
+    },
+    "FR": {
+      "haiku": "One last night remains—\nthe moon lies whole in the well;\nlower no bucket",
+      "verdict": "post",
+      "reason": "The moon whole in the well, and 'lower no bucket'. The best haiku of the experiment."
+    },
+    "BL": {
+      "haiku": "Twice the same far shore—\nmoon rests whole on the still lake;\nlet no ripple wake",
+      "verdict": "post",
+      "reason": "The moon resting whole on the lake; the rhyme is soft enough to forgive."
+    },
+    "BR": {
+      "haiku": "Ninth dawn, the same ford—\nlast crossing: four herons wade\nin their own footprints",
+      "verdict": "post",
+      "reason": "Herons wading in their own footprints closes its own thread of images."
+    }
   }
 }

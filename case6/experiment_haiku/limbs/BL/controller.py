@@ -1,4 +1,4 @@
-"""BL (back-left) limb controller -- round 8 = unchanged from rounds 2, 4, 5, 6, 7 (board: all return to round-6 controllers).
+"""BL (back-left) limb controller -- round 10 (final) = unchanged from rounds 2, 4-9 (board unanimous: nobody changes anything).
 
 
 Clock-keyed trot.  Convention (guessing what strangers would pick):

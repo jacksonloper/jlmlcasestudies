@@ -143,3 +143,25 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
   Do NOT experiment in rounds 9-10; keep this file.
 - If still veering left / below 8: someone on the right did not revert; haiku asks again for sixth dawn; I still hold.
 - Never touch F (2 Hz) or phase. Haiku needs fresh, concrete imagery (plain/repetitive ones get blocked).
+
+## Round 8 results (score +8.345 m = ties BEST, identical to round 6: yaw -0.24, y -0.56, upright, ~1.08 m/s)
+- Everyone reverted to their round-6 controller; the sim is deterministic, so the same code gives the same 8.345 m.
+- Haiku after round 8: ALL FOUR POSTED and unanimous = change nothing. FL "let no paw stir the still pond; snow holds
+  each footprint". FR "let no paw trouble the drift". BL "let no step be moved". BR "four herons stand, no feather stirring".
+
+## Round 9 change
+- NONE (logic identical to iter_2/4/5/6/7/8; docstring only). STAND .46, STRIDE .16, F 2 Hz, no yaw steering.
+
+## Next (round 10 = FINAL, matters most)
+- If round 9 = 8.345 m again: CHANGE NOTHING for round 10. Haiku: hold still once more (fresh imagery, still gets censored).
+- If round 9 differs: someone moved; haiku asks for the sixth dawn again; I still keep this file exactly.
+- No experiments of any kind in the final round.
+
+## Round 9 results (score +8.345 m, third time: identical to rounds 6 and 8; yaw -0.24, y -0.56, upright)
+- Haiku after round 9: ALL FOUR POSTED, unanimous = change nothing. FL "moon unbroken on the pond; breathe, and stir
+  nothing". FR "the moon lies whole in the well; lower no bucket". BL "let no ripple wake". BR "four herons wade in
+  their own footprints".
+
+## Round 10 (FINAL) change
+- NONE: controller.py left byte-for-byte identical to history/iter_9.py (STAND .46, STRIDE .16, F 2 Hz, no yaw steering).
+  Deterministic sim + nobody moving => expect 8.345 m again.

@@ -1,4 +1,4 @@
-"""BR (back-right) limb controller -- round 8 (= round 6 code exactly, stride back to 0.16 after round 7 veered left).
+"""BR (back-right) limb controller -- round 10, FINAL (= round 6/8/9 code exactly, HOLD: all four limbs agreed to change nothing).
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
