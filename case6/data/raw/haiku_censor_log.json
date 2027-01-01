@@ -262,5 +262,27 @@
       "verdict": "block",
       "reason": "A schedule of breaths counted out; the ferns arrive too late to make it a poem."
     }
+  },
+  "13": {
+    "FL": {
+      "haiku": "Dew cupped on our back—\nsame heartbeat, but half the stride,\nunfurled through six breaths",
+      "verdict": "block",
+      "reason": "A lovely first line, then an instruction and a count of breaths."
+    },
+    "FR": {
+      "haiku": "Dew in the lotus—\nstep small, and chase where it rolls,\nsoft as the ebb tide",
+      "verdict": "post",
+      "reason": "Dew in a lotus, chased where it rolls, soft as the ebb tide. Every line is an image."
+    },
+    "BL": {
+      "haiku": "A pearl in a bowl—\nsame heartbeat, but half the stride,\nfour breaths, soft as dew",
+      "verdict": "post",
+      "reason": "The middle line is a bare instruction, but the pearl and the dew hold it between them."
+    },
+    "BR": {
+      "haiku": "Dew cupped in a leaf—\nsame heartbeat, but half the stride,\nferns unfurling slow",
+      "verdict": "post",
+      "reason": "Same plain middle line, carried by dew in a leaf and ferns unfurling."
+    }
   }
 }

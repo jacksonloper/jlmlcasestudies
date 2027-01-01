@@ -185,3 +185,24 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
   * Pole fell during the ramp (1-4 s): lengthen RAMP to 5-6 s; maybe cut STRIDE early. Consider pole-lean feedback only if agreed.
   * Pole survived: HOLD; shorten the ramp by at most 0.5 s only if peak lean < ~0.14. A fall costs ~7 m, 0.5 s of ramp ~0.27 m.
   Haiku style that passes: pure imagery, ONE number at most, no "then N more" arithmetic, end on an image.
+
+## Round 13 result: +7.164 m, pole up all 10 s (peak lean 0.16, limit 0.20). Slow ramp cost ~1 m. End of the pole phase.
+
+# ROUNDS 14-20: BALL IN A DISH (score = x when the ball is > 0.09 m from the dish centre, or x at 10 s). No pole_* obs;
+# new obs ball_pos [fwd,left] m, ball_vel, ball_lost. Ball rolls at ~0.7 Hz, nearly undamped.
+## Dish preview (round-13 code): ball LOST at 4.08 s, score +1.586 m (creature walked 7.14 m).
+- Lost sideways (left -0.090) just as the ramp reached full stride while yaw swung to -0.34. Even in the steady trot the ball
+  kept swinging 0.07-0.10 m, mostly fore-aft at its own ~1.4 s period (vx wobbles 0.91-1.16). So the steady gait itself is too
+  rough, not only the start: the whole run needs gentling.
+- Haiku after round 13: MINE POSTED ("Dew cupped in a leaf-- / same heartbeat, but half the stride, / ferns unfurling slow").
+  BL: "same heartbeat, but half the stride, four breaths, soft as dew" (identical plan, ramp 4 s). FR: "step small, and chase
+  where it rolls, soft as the ebb tide" (smaller steps + some ball feedback). FL: BLOCKED (unknown).
+## Round 14 change
+- ONE change: STRIDE 0.16 -> 0.08. Beat/phase, RAMP 4.0, SINK 2.0, LIFT 0.06, yaw term unchanged. No ball feedback.
+  Expected: ~0.5 m/s steady, ~3.5-4 m if the ball stays in.
+- Next: read the ball table in results/iter_14.md.
+  * Ball stayed in, peak distance < ~0.05: lengthen stride a little (0.10), say so in the haiku; all four must move together.
+  * Stayed in but peak 0.06-0.09: HOLD.
+  * Lost during the ramp (< 4 s): longer ramp (6 s). Lost later: smaller stride (0.06) and/or lower LIFT (0.04) to cut the bob;
+    if the loss is sideways with yaw swinging, consider dropping my yaw term. Ball feedback only if the haiku agree on it.
+  Haiku style that passes: pure imagery (dew/pearl = ball, leaf/bowl = dish, breaths = seconds, heartbeat = 2 Hz), end on an image.

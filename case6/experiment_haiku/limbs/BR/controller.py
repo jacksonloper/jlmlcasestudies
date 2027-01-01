@@ -1,6 +1,6 @@
-"""BR (back-right) limb controller -- round 13 (harder pole, falls at 0.20 rad). = round 12 code with TWO changes:
-RAMP 2.5 -> 4.0 s (stride and lift fade in linearly), and the crouch 0.50 -> 0.46 is eased in over SINK = 2.0 s
-(cosine) instead of jumping at t=0 (that drop leaned the pole 0.18 at 0.6 s).
+"""BR (back-right) limb controller -- round 14 (ball in a dish; pole gone). = round 13 code with ONE change:
+STRIDE 0.16 -> 0.08 (half), agreed in the haiku with BL (and FR "step small"). Beat, phase, RAMP 4.0 s and
+SINK 2.0 s unchanged. No ball feedback.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -11,7 +11,7 @@ Foot trajectory is specified in the hip frame and converted with inverse kinemat
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.16     # m, foot travel during stance
+STRIDE = 0.08     # m, foot travel during stance (0.16 lost the ball at 4.08 s in the dish preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.06       # m, foot clearance in swing
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base

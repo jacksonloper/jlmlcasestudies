@@ -218,3 +218,24 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If it falls early (< 1 s, sideways): the initial sag is the culprit -> propose a still first breath (no stride/lift until ~1 s, crouch only), by haiku.
 - If it falls mid-ramp (forward lean): propose a longer ramp (5 s, as BL already does) or a gentler ramp shape.
 - If it falls in steady state: small stride reduction (0.16 -> 0.14) agreed by haiku. Never touch F/phase. Haiku needs imagery.
+
+## Round 13 results (score +7.164 m with 4 s ramp; pole up, max lean 0.16). THEN THE POLE WAS REPLACED BY A BALL IN A DISH (round 14 on).
+# ROUNDS 14-20: BALL IN A DISH (score = x when ball is > 0.09 m from dish centre, or x at 10 s)
+- dish_preview (round-13 code): ball lost at 4.08 s (score 1.586 m), mostly sideways (-0.09 left). Even in the steady trot the ball
+  swings 0.07-0.10 m (forward axis +-0.08 at ~0.7 Hz, its own resonance), so the steady gait itself must be gentler, not just the start.
+- Haiku after round 13: FL BLOCKED (mine: "Dew cupped on our back / same heartbeat, but half the stride / unfurled through six breaths";
+  oddly BL and BR posted the very same middle line). FR "step small, and chase where it rolls" (small steps + ball feedback).
+  BL "same heartbeat, but half the stride, four breaths". BR "same heartbeat, but half the stride, ferns unfurling slow".
+  Consensus: 2 Hz + phase kept, stride halved, ~4 s ramp.
+
+## Round 14 change
+- STRIDE .16 -> .08 (expect ~0.5 m/s, ~4 m if ball stays). RAMP 4.0 kept. F/phase/STAND untouched.
+- Added ball damping: leg length += lowpass(sx*(0.08*vf + 0.10*pf) + sy*(0.04*vl + 0.05*pl)), clamp +-0.02 m (sx=+1 front, sy=+1 left):
+  raises the corner the ball is at / rolling toward. Gains are ~half of what would give damping ratio 0.5 if all four did it. Sign UNVERIFIED in sim.
+
+## Next
+- If ball stays all 10 s: hold the feedback; propose by haiku lengthening stride a little at a time (.08 -> .10), stop when ball distance peaks > ~0.07.
+- If ball lost and the table shows growing oscillation (worse than preview at same speed): my feedback sign/gain may be wrong or over-stacked
+  with others' -> halve or remove it (KV/KP = 0).
+- If lost early in the ramp: longer ramp (6 s) by haiku. If lost sideways in steady state: roll rocking; ask for smaller lift / shorter stride.
+- Never touch F/phase. Haiku: vivid imagery; my numeric/instruction-heavy ones get blocked (3 times now).

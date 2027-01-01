@@ -196,3 +196,21 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - If ramps look mismatched (yaw/roll wobble during start-up), ask in the haiku for one number explicitly ("four breaths, all paws").
 - From about round 17 on, stop tuning: hold the best surviving setup for round 20.
 - Haiku tip: "The reed ..." opening + dash + fresh nature image has been posted four rounds running.
+
+## Round 13 result: +7.164 m (pole up, max lean 0.16). THEN RULES CHANGED AGAIN: pole gone; from round 14 a BALL IN A DISH
+## (rim 0.09 m, natural freq ~0.7 Hz, almost no friction); score = x when the ball leaves. obs: ball_pos, ball_vel, ball_lost.
+- dish_preview.md (round-13 code + dish): ball LEFT at 4.08 s, score +1.586. Not only the start: in the steady trot the ball keeps
+  swinging 0.07-0.10 m (mostly fore-aft, ~1.4 s period; vx wobbles 0.91-1.16 and yaw -0.22..-0.36 on the same slow beat, near the
+  ball's resonance). So the steady gait itself must get gentler.
+- Haiku after round 13: BR "same heartbeat, but half the stride, ferns unfurling slow". Mine (posted, "A pearl in a bowl—" opening):
+  "same heartbeat, but half the stride, four breaths". FR "step small, and chase where it rolls" (= small steps + probably ball
+  feedback on FR). FL BLOCKED.
+- Reading: consensus = same 0.5 s clock, HALF stride, slow ramp. FR may add feedback; I add none (round 3 lesson).
+## Round 14 change
+- STEP 0.18 -> 0.09. Everything else identical to iter_13 (RAMP 4.0, CROUCH_T 3.0, LIFT 0.06, no feedback).
+## Next
+- Expect ~3.5-4 m if the ball stays all 10 s. If it stays with peak distance < ~0.06: propose a slightly longer stride all together
+  (e.g. "two thirds of the old stride" = 0.12). If it still leaves: look at when/direction. Fore-aft slow swing in steady state =
+  the vx/yaw beat (front/back or left/right stride mismatch?) -> ask all to match exactly / go smaller still; during the ramp ->
+  longer ramp. If the result looks over-corrected/erratic, someone's feedback is fighting: ask to "chase nothing".
+- From about round 17 on, stop tuning: hold the best ball-keeping setup for round 20.

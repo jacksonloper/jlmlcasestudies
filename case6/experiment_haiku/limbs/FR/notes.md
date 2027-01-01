@@ -187,3 +187,19 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - If it fell: see when/direction. Early sideways (<1.5 s): crouch rates may be mismatched between limbs (diagonal pairs at different heights
   tilt the torso) -> propose one crouch time in the haiku (e.g. "three breaths to kneel"). Backward at the end of the ramp: lengthen to 5 s (BL's).
 - Untried: pole feedback (shorten stride when pole_lean forward is very negative). Only if ramps are not enough.
+
+## Round 13 result (iter 13): +7.164 m, pole up all run (max lean 0.16 of 0.20). RULES CHANGED: pole gone, from round 14 a BALL IN A DISH.
+- Score = x when the ball is > 0.09 m from dish centre. obs: ball_pos [fwd, left], ball_vel, ball_lost. Ball rolls at ~0.7 Hz (period ~1.4 s), almost undamped.
+- dish_preview.md (round-13 code + dish): ball LOST at 4.08 s (sideways, -0.09 left), score +1.586. Even in steady trot the ball swings
+  +-0.08 fore/aft with ~1.4 s period (its natural frequency; vx wobbles 0.91-1.16) and +-0.05 sideways: the STEADY gait is too rough, not just the start.
+- Haiku after round 13: mine posted ("step small, and chase where it rolls"). BL and BR both: "same heartbeat, but half the stride" (BL: "four breaths").
+  FL blocked. Read: period 0.5 unchanged, STRIDE 0.21 -> 0.105, 4 s ramp.
+## Round 14 controller
+- STRIDE 0.21 -> 0.105 (half, as agreed), LIFT 0.10 -> 0.07, ramps unchanged (stride 4 s, crouch 2.5 s), yaw hold unchanged.
+- NEW mild ball damping: stride *= 1 + clip(K_BALL*ball_pos_fwd, +-0.15), K_BALL = 2.0 (ball forward -> stride longer; since speed ~ ball pos,
+  acceleration ~ ball vel, which damps the fore/aft roll). Only FR may be doing this; it is small on purpose.
+## Next
+- Expect ~3.5-4 m if the ball stays. If it stays with margin (max distance < 0.06): raise stride in small agreed steps (0.105 -> 0.13), say so in haiku.
+- If lost SIDEWAYS: the cause is roll/yaw wobble, not speed: consider less abd splay change, softer yaw gain (K_YAW 0.5 -> 0.25; the yaw loop may
+  feed the 1.4 s speed wobble), lower LIFT. If lost FORE/AFT: raise K_BALL (4) or lengthen ramp; if the ball term made it worse (fwd swing grew), set K_BALL 0.
+- Best no-load gait remains history/iter_6.py (8.345 m); best pole gaits iter_12 / iter_13.

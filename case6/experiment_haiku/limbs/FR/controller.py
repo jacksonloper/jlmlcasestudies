@@ -1,4 +1,5 @@
-"""FR (front-right) limb controller -- round 13 (harder pole, falls at 0.20 rad): round-6/10 gait, gentler start: stride ramp 4 s, crouch ramp 2.5 s.
+"""FR (front-right) limb controller -- round 14 (ball in a dish): round-13 gait at HALF stride (0.105), same 0.5 s beat,
+4 s stride ramp, plus a mild ball-damping term (stride grows when the ball sits forward in the dish).
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
 FL+BR LIFT (swing) in the first half of each 0.5 s, FR+BL press (stance) then; swapped in second half.
@@ -12,14 +13,16 @@ L = 0.25
 PERIOD = 0.5          # s, full gait cycle
 OFFSET = {"FL": 0.5, "BR": 0.5, "FR": 0.0, "BL": 0.0}
 STANCE_DOWN = 0.46    # hip-to-foot vertical distance in stance (crouched from 0.50)
-STRIDE = 0.21         # m, foot travel during stance
-LIFT = 0.10           # m, swing clearance
+STRIDE = 0.105        # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
+LIFT = 0.07           # m, swing clearance
 X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)
 K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)
 YAW_CLIP = 0.10       # max fractional stride change, either way
 RAMP_STRIDE = 4.0     # s, smoothstep blend of stride (r11: 3.0, r12: 2.5 max lean 0.21; r13 limit 0.20 -> 4.0, "four slow breaths")
 RAMP_CROUCH = 2.5     # s, smoothstep blend of the crouch from standing height (was 1.0; FL "sink like dusk", BL "kneel through three breaths")
+K_BALL = 2.0          # fractional stride change per metre of ball forward offset (speed ~ ball pos => accel ~ ball vel => damping)
+BALL_CLIP = 0.15      # max fractional stride change from the ball term
 LIFT_MIN = 0.2        # fraction of LIFT used while the stride is still ~0
 
 
@@ -46,7 +49,9 @@ def control(t, obs, memory):
 
     # Gentle heading hold: veering right (yaw < 0) -> right leg strides slightly longer.
     yaw = obs["torso_rpy"][2]
-    stride = STRIDE * (1.0 + max(-YAW_CLIP, min(YAW_CLIP, -K_YAW * yaw)))
+    ball = obs.get("ball_pos", [0.0, 0.0])
+    bterm = 0.0 if obs.get("ball_lost", False) else max(-BALL_CLIP, min(BALL_CLIP, K_BALL * ball[0]))
+    stride = STRIDE * (1.0 + max(-YAW_CLIP, min(YAW_CLIP, -K_YAW * yaw)) + bterm)
 
     if ph < 0.5:                      # stance: sweep front -> back
         s = ph / 0.5
