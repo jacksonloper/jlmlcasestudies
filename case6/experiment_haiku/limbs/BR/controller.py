@@ -1,8 +1,7 @@
-"""BR (back-right) limb controller -- round 25 (fifth HILL round).
-Round 24: +5.133 m, flipped over near x~5.5 (7.5-9.5 s) after the round-24 experiments (mine: wider abd, tilt levelling).
-Board: all three others say "walk again as two dawns past" = round 22 (+6.334, hill best); FL adds "waking soon".
-This is history/iter_22.py (stride 0.15, lift 0.11, no tilt term, ABD -0.08) with one change: RAMP 1.5 -> 1.2
-(the 1.2 s ramp was clean in rounds 23 and 24).
+"""BR (back-right) limb controller -- round 26 (sixth HILL round).
+Round 25: +6.745 m (hill best), upright and clean. Board: FL/FR "same stride, same pulse, wake one breath sooner"
+(shorter ramp); mine "same pulse, half a grain more stride". So: round-25 controller with STRIDE 0.15 -> 0.155
+and RAMP 1.2 -> 1.0.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -13,11 +12,11 @@ Foot trajectory is specified in the hip frame and converted with inverse kinemat
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.15     # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
+STRIDE = 0.155    # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.11       # m, foot clearance in swing (0.06 through round 19)
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
-RAMP = 1.2        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
+RAMP = 1.0        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
 SINK = 1.0        # s, ease from straight leg (0.50) down to HEIGHT
 STAND = 0.50      # m, leg length at t=0
 OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}

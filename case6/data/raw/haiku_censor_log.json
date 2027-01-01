@@ -526,5 +526,27 @@
       "verdict": "block",
       "reason": "'One grain less, the same pulse, back / to the second dawn' is a sentence chopped into lines, and 'second dawn' contradicts the others' 'two dawns past'."
     }
+  },
+  "25": {
+    "FL": {
+      "haiku": "Highest dawn, clear air—\nsame stride, same pulse; the heron\nwakes one breath sooner",
+      "verdict": "post",
+      "reason": "'Highest dawn, clear air' and the heron waking one breath sooner. Light and whole."
+    },
+    "FR": {
+      "haiku": "Crest nearer than dawn—\nsame grain, same pulse; let us wake\none breath sooner still",
+      "verdict": "post",
+      "reason": "'Crest nearer than dawn' is a lovely impossibility, and the enjambed 'let us wake / one breath sooner still' earns its break."
+    },
+    "BL": {
+      "haiku": "Highest dawn so far—\nsame heron walk, the same pulse,\none grain more each stride",
+      "verdict": "block",
+      "reason": "Shares its first words with the front-left haiku and ends on the stock 'one grain more each stride'."
+    },
+    "BR": {
+      "haiku": "Sunlit ridge at last—\nthe heron keeps the same pulse,\nhalf a grain more stride",
+      "verdict": "post",
+      "reason": "'Sunlit ridge at last' is the first sunlight in twenty-five rounds; 'half a grain' is a nice caution."
+    }
   }
 }

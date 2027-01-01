@@ -408,3 +408,17 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If ~6.3-6.5 and clean: propose ONE lever by haiku for all four (ramp 1.0, or stride .15 only). The r23 late stall at x~6.2
   (FR foot hanging in air) may be a crag at that spot: r22 got past 6.3 only at the very end, so more speed will meet it again;
   maybe lift .12 there. If BR (blocked) did not revert and it fails, repeat the call to return to round 22.
+
+## Round 25 results (+6.745 m, BEST HILL ROUND; config = history/iter_25.py)
+- Clean: upright, no stall, ~0.9-1.0 m/s from 1.5 s, yaw within +-0.08, y -0.1..-0.27. FR stance patchy from 5 s (short touches) but no fall.
+  First ~1.2 s still lost to the ramp (x=0.16 at 1 s).
+- Haiku after round 25: FL posted "Highest dawn, clear air / same stride, same pulse; the heron / wakes one breath sooner".
+  FR "same grain, same pulse; let us wake one breath sooner still". BL BLOCKED. BR "the heron keeps the same pulse, half a grain more stride".
+  Consensus: stride .14 and 2 Hz kept, shorter ramp (FL, FR); BR probably goes to stride ~.145 itself.
+
+## Round 26 change
+- Only RAMP 1.5 -> 1.0. Everything else = iter_25.py (stride .14, lift .10, levelling gain 1.0 clip .05, no splay).
+
+## Next
+- If better and clean: ramp 0.7, or half a grain of stride (.145) by haiku (r23's full .15 stalled at x~6.2; r24 splay/strong levelling fell: do not retry).
+- If the faster start stumbled: back to iter_25.py (ramp 1.5) and try stride .145 or lift .12 instead.

@@ -337,3 +337,13 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - Known barrier: a crag at x ~6.2-6.3 (r23 stalled and slid back there at 9 s with stride 0.195; r22 wobbled at 9.5 s). Reaching it sooner is only
   useful if we get over it. If r25 ~ r22: ideas = higher LIFT (0.14) for front paws, X_BIAS a little back on the slope, STANCE_DOWN 0.44. Do NOT retry contact-reach.
 - Step sizes: one "grain" = 0.015 m stride. Period stays 0.5 s.
+
+## Round 25 result (iter 25): +6.745 m, BEST HILL round. Clean: upright, no stall, vx ~0.9-1.0, yaw ~0, y -0.1; passed x 6.33 at 9.5 s without trouble
+  (so the "crag at 6.25" is passable with the r22 gait). Start: x 0.16 at 1 s, 0.86 at 2 s. FR duty 0.45, a few missed beats 6.8-8.3 s. No saturation.
+- Haiku after round 25: mine posted ("same grain, same pulse; let us wake one breath sooner still"). FL "same stride, same pulse; the heron wakes one
+  breath sooner". BR "same pulse, half a grain more stride" (BR likely ~0.1875). BL blocked. Consensus: hold stride/period, quicker ramps.
+## Round 26 controller
+- As iter_25 (stride 0.18, lift 0.12) with RAMP_STRIDE 1.8 -> 1.6, RAMP_CROUCH 1.4 -> 1.25. Nothing else.
+## Next
+- Best hill gait: history/iter_25.py (+6.745). If r26 better: another small ramp cut (1.45 / 1.15) and/or half a grain of stride (0.1875) if others say so.
+  r23 (stride 0.195, ramps 1.5/1.2) stalled at 9 s, so beware going to both at once. If r26 worse: return to iter_25 exactly + try LIFT 0.13 or half-grain stride only.

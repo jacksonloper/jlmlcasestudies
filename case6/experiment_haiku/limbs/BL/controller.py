@@ -1,4 +1,5 @@
-"""BL (back-left) limb controller -- round 25 (hill): round-22 gait (history/iter_22.py, 6.334 m) with RAMP 2.0 -> 1.5 only.
+"""BL (back-left) limb controller -- round 26 (hill): round-25 gait (history/iter_25.py, 6.745 m) with STEP 0.21 -> 0.22, RAMP 1.5 -> 1.2.
+Round 25 was the round-22 gait (history/iter_22.py, 6.334 m) with RAMP 2.0 -> 1.5 only.
 Round 22 vs round 21 (history/iter_21.py): STEP 0.17 -> 0.21, LIFT 0.09 -> 0.10, RAMP 3.0 -> 2.0; rest identical.
 
 Clock trot, period 0.5 s, BL stance in phase [0,0.5), smoothstep ramp, 3.0 s crouch.
@@ -10,9 +11,9 @@ import math
 
 PERIOD = 0.5        # s  (2 Hz)
 STANCE_DOWN = 0.445 # m, hip-to-foot vertical distance in stance (start is 0.50)
-STEP = 0.21         # m, foot travel during stance
+STEP = 0.22         # m, foot travel during stance
 LIFT = 0.10         # m, swing foot clearance
-RAMP = 1.5          # s, amplitude ramp-in (smoothstep)
+RAMP = 1.2          # s, amplitude ramp-in (smoothstep)
 CROUCH_T = 3.0      # s, crouch ease-in
 X_BIAS = -0.02      # m, back feet slightly behind the hip
 ABD_OUT = 0.06      # rad, splay left foot outward (+y) for a wider base
