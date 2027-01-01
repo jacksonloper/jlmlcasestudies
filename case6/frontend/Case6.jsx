@@ -254,7 +254,7 @@ function runsOf(samples) {
 }
 
 function Replay({ data, round, onSelect }) {
-  const run = data.rounds[round - 1];
+  const run = data.rounds.find((r) => r.round === round);
   const canvasRef = useRef(null);
   const headRef = useRef(null);
   const labelRef = useRef(null);
@@ -289,7 +289,8 @@ function Replay({ data, round, onSelect }) {
         // Hold the last frame for a second, then move on to the next round (wrapping to round 1).
         if (st.fi >= F.length + 25 && !st.done) {
           st.done = true;
-          onSelect((round % data.rounds.length) + 1);
+          const i = data.rounds.findIndex((r) => r.round === round);
+          onSelect(data.rounds[(i + 1) % data.rounds.length].round);
         }
       }
       draw();
@@ -297,7 +298,7 @@ function Replay({ data, round, onSelect }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [run, round, data.rounds.length, onSelect]);
+  }, [run, round, data.rounds, onSelect]);
 
   const toggle = () => {
     state.current.playing = !state.current.playing;
@@ -329,7 +330,10 @@ function Replay({ data, round, onSelect }) {
         </button>
         <span ref={labelRef} className="tabular-nums" />
         <span className="ml-auto">
-          Round {round}: {signed(run.distance)} m{run.flip_t ? `, flipped at ${run.flip_t.toFixed(1)} s` : ', stayed upright'}
+          Round {round}: {signed(run.distance)} m
+          {run.flip_t ? `, flipped at ${run.flip_t.toFixed(1)} s` : ', stayed upright'}
+          {run.cargo === 'pole' && (run.lost_t === null ? ', pole stayed up' : `, pole fell at ${run.lost_t.toFixed(1)} s`)}
+          {run.cargo === 'dish' && (run.lost_t === null ? ', ball stayed in' : `, ball lost at ${run.lost_t.toFixed(1)} s`)}
         </span>
       </div>
       <svg viewBox="0 0 860 118" className="w-full mt-3 cursor-pointer" onClick={seek} role="img" aria-label="Foot contact over time">
@@ -352,7 +356,7 @@ function Replay({ data, round, onSelect }) {
         <line ref={headRef} x1="40" x2="40" y1="2" y2="96" stroke={INK} strokeWidth="2" />
       </svg>
       <p className="text-xs text-gray-500">
-        Rounds play one after another. Blue = that foot is on the ground. Click the strip to jump to a time. Front-left and back-right should move
+        Rounds play one after another. Blue = that foot is on the ground. A pole or ball, when carried, is orange and turns grey once lost. Click the strip to jump to a time. Front-left and back-right should move
         together, with the other pair filling the gaps.
       </p>
     </div>
@@ -490,6 +494,84 @@ function HaikuBoard({ run, limbs }) {
   );
 }
 
+// Rounds 10-20 of the haiku run: the same authors, now carrying something. One bar per round, with the
+// changes of instructions marked where they were announced.
+function CarryChart({ rounds, selected, onSelect }) {
+  const W = 860;
+  const H = 330;
+  const left = 44;
+  const top = 64;
+  const bottom = 40;
+  const max = 9;
+  const plotH = H - top - bottom;
+  const y = (v) => top + ((max - v) / max) * plotH;
+  const slot = (W - left - 8) / rounds.length;
+  const bw = 34;
+  const phases = [
+    [10, 'No cargo'],
+    [11, 'Pole, falls at 22°'],
+    [13, 'Pole, 11°'],
+    [14, 'Ball in a dish'],
+    [19, 'Best round counts'],
+  ];
+  const xOf = (n) => left + (n - rounds[0].round) * slot;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Score by round, rounds 10 to 20 of the haiku run">
+      {[0, 2, 4, 6, 8].map((v) => (
+        <g key={v}>
+          <line x1={left} x2={W - 8} y1={y(v)} y2={y(v)} stroke={v === 0 ? '#9ca3af' : GRID} strokeWidth="1" />
+          <text x={left - 6} y={y(v) + 4} textAnchor="end" fontSize="12" fill={MUTED}>
+            {v} m
+          </text>
+        </g>
+      ))}
+      {phases.map(([n, label], i) => (
+        <g key={n}>
+          {i > 0 && <line x1={xOf(n)} x2={xOf(n)} y1={top - 34} y2={H - bottom + 4} stroke="#9ca3af" strokeWidth="1" strokeDasharray="4 4" />}
+          <text x={xOf(n) + 6} y={top - 22 - (i === 2 ? 16 : 0)} fontSize="12" fill={INK}>
+            {label}
+          </text>
+        </g>
+      ))}
+      {rounds.map((r) => {
+        const cx = xOf(r.round) + slot / 2;
+        const on = selected === r.round;
+        const lost = r.lost_t !== null;
+        const what = r.cargo === 'pole' ? (lost ? 'pole fell' : 'pole stayed up') : r.cargo === 'dish' ? (lost ? 'ball lost' : 'ball stayed in') : 'no cargo';
+        return (
+          <g key={r.round} onClick={() => r.round > 10 && onSelect(r.round)} style={{ cursor: r.round > 10 ? 'pointer' : 'default' }}>
+            <title>{`Round ${r.round}: ${signed(r.distance)} m, ${what}`}</title>
+            <rect x={cx - slot / 2 + 2} y={top} width={slot - 4} height={plotH + bottom - 4} fill={on ? '#f3f4f6' : 'transparent'} rx="4" />
+            <rect x={cx - bw / 2} y={Math.min(y(0) - 2, y(r.distance))} width={bw} height={Math.max(2, y(0) - y(r.distance))} rx="3" fill={ORANGE} />
+            <text x={cx} y={y(r.distance) - 6} textAnchor="middle" fontSize="12" fill={INK}>
+              {r.distance.toFixed(2)}
+            </text>
+            <text x={cx} y={H - 14} textAnchor="middle" fontSize="13" fontWeight={on ? 600 : 400} fill={INK}>
+              {r.round}
+            </text>
+          </g>
+        );
+      })}
+      <text x={left - 6} y={H - 14} textAnchor="end" fontSize="12" fill={MUTED}>
+        Round
+      </text>
+    </svg>
+  );
+}
+
+const CARRY_STORY = {
+  11: 'Told about the pole, all four added a 3-second gentle start to the round-10 gait. The pole swayed to 14° and stayed up.',
+  12: 'The haiku agreed the start could be shorter. All four shortened it and got back most of the lost distance.',
+  13: 'The allowed lean was halved and the authors were shown their round-12 gait failing under it at 2.3 s. All four slowed the start to 4 seconds and the pole held.',
+  14: 'The ball in a dish. The front-right author proposed reacting to the ball (“chase where it rolls”), and it and the front-left author added untested ball-chasing code. The ball left at 1.8 s.',
+  15: 'The haiku named the fault (“Chased, the dewdrop fled”). Both front legs switched the ball-chasing off, and with everyone at about half the old stride the ball stayed in, 1.5 cm from the rim at worst.',
+  16: 'Three haiku said hold, one asked for a slightly longer stride. Nobody changed anything.',
+  17: 'The same split. The censor blocked the one haiku asking to go faster, so the others never read it. Nobody changed anything.',
+  18: 'All four haiku said hold. Every author’s notes now planned to hold to the end, because the instructions said the final round mattered most.',
+  19: 'The instructions changed: no final round, only the best round counts, a worse round costs nothing. All four immediately wrote haiku asking for a longer stride, and all four lengthened it.',
+  20: 'All four lengthened again and lifted their feet less. A new best with the ball, which came within 0.4 cm of the rim.',
+};
+
 const HAIKU_STORY = [
   [1, 'Written blind, before any haiku. Three legs chose one timing and the front-right leg chose the opposite one, so the creature shuffled in place.'],
   [2, 'The first haiku named which legs lift together. The front-right author switched to match, and the creature walked 7.85 m.'],
@@ -510,6 +592,7 @@ export default function Case6() {
   const [reportRounds, setReportRounds] = useState({});
   const [haiku, setHaiku] = useState(null);
   const [hround, setHround] = useState(1);
+  const [cround, setCround] = useState(11);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}case6/data/walk.json`)
@@ -529,6 +612,9 @@ export default function Case6() {
   }, []);
 
   const best = useMemo(() => data && data.rounds.reduce((a, b) => (b.distance > a.distance ? b : a)), [data]);
+  // The haiku run's file holds 20 rounds: 1-10 are the comparison with the first run, 11-20 carry cargo.
+  const haiku10 = useMemo(() => haiku && { ...haiku, rounds: haiku.rounds.slice(0, 10) }, [haiku]);
+  const carry = useMemo(() => haiku && { ...haiku, rounds: haiku.rounds.slice(10) }, [haiku]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -542,7 +628,8 @@ export default function Case6() {
           separate AI agent. The agents cannot talk to each other. After every attempt they all see the same results
           and all rewrite their code at the same time. Ten rounds. Then the whole experiment is run again with one
           change: after each round every agent may send the others a haiku, and a censor blocks the ones that are
-          not beautiful enough.{' '}
+          not beautiful enough. That second group then carried on for ten more rounds with a pole, and then a ball
+          in a dish, on the creature&apos;s back.{' '}
           <Link to="/case6/tv" className="text-blue-600 hover:text-blue-800">
             Watch the haiku run full screen →
           </Link>
@@ -669,14 +756,14 @@ export default function Case6() {
                   The creature finished at {haiku.rounds[9].distance.toFixed(2)} m, against a best of{' '}
                   {best.distance.toFixed(2)} m and a finish of {data.rounds[9].distance.toFixed(2)} m in the first run.
                   It fell over once in ten rounds instead of six times. The censor blocked{' '}
-                  {haiku.rounds.reduce((n, r) => n + (r.haiku ? haiku.limbs.filter((l) => !r.haiku[l].posted).length : 0), 0)} of
-                  the 36 haiku.
+                  {haiku.rounds.slice(0, 9).reduce((n, r) => n + haiku.limbs.filter((l) => !r.haiku[l].posted).length, 0)} of
+                  the 36 haiku written between those rounds.
                 </p>
                 <h3 className="text-sm font-medium text-gray-900">Forward distance after 10 seconds, by round, in both runs</h3>
-                <CompareChart first={data.rounds} second={haiku.rounds} selected={hround} onSelect={setHround} />
+                <CompareChart first={data.rounds} second={haiku10.rounds} selected={hround} onSelect={setHround} />
                 <p className="text-xs text-gray-500 mb-6">Click a round to replay it from the haiku run below.</p>
 
-                <Replay key={`h${hround}`} data={haiku} round={hround} onSelect={setHround} />
+                <Replay key={`h${hround}`} data={haiku10} round={hround} onSelect={setHround} />
 
                 <h3 className="text-lg font-medium text-gray-900 mt-6 mb-1">
                   Round {hround}: {signed(haiku.rounds[hround - 1].distance)} m
@@ -695,6 +782,51 @@ export default function Case6() {
                   Blocked haiku are shown here in full; the other authors saw only a marker that one had been blocked.
                   The censor&apos;s reasons were recorded but never shown to the authors.
                 </p>
+              </section>
+            )}
+
+            {carry && (
+              <section className="mb-12">
+                <h2 className="text-2xl font-medium text-gray-900 mb-2">The run continues: a pole, then a ball in a dish</h2>
+                <p className="text-gray-700 mb-3">
+                  The haiku run was then extended with the same four legs, each author inheriting its predecessor&apos;s notes, and the same censor.
+                  The task was changed four times, each time by a new section added to their written rules. First the
+                  creature had to carry a springy pole, and the score became the distance covered before the pole
+                  leaned too far. Then the allowed lean was halved. Then the pole was swapped for a ball in a shallow
+                  dish, with the score counted up to the moment the ball left the dish. Finally the goal itself was
+                  changed from &quot;the final round matters most&quot; to &quot;only the best round counts&quot;.
+                </p>
+                <p className="text-gray-700 mb-4">
+                  The pole cost little. The ball halved the distance, and after one failure the authors found a gait
+                  that kept it in, then held that gait unchanged for four rounds. They started improving again in the
+                  round after a failed attempt stopped costing anything.
+                </p>
+                <h3 className="text-sm font-medium text-gray-900">Score by round (metres), rounds 10–20 of the haiku run</h3>
+                <CarryChart rounds={haiku.rounds.slice(9)} selected={cround} onSelect={setCround} />
+                <p className="text-xs text-gray-500 mb-6">
+                  Dashed lines mark a change to the authors&apos; instructions. Click a round from 11 on to replay it below.
+                </p>
+
+                <Replay key={`c${cround}`} data={carry} round={cround} onSelect={setCround} />
+
+                <h3 className="text-lg font-medium text-gray-900 mt-6 mb-1">
+                  Round {cround}: {signed(haiku.rounds[cround - 1].distance)} m
+                </h3>
+                {haiku.rounds[cround - 1].notice && (
+                  <blockquote className="border-l-4 border-gray-300 pl-4 my-3 text-gray-700">
+                    <span className="block text-xs uppercase tracking-wide text-gray-500 mb-1">New instructions before this round</span>
+                    <strong>{haiku.rounds[cround - 1].notice.title.replace(/^./, (c) => c.toUpperCase())}.</strong>{' '}
+                    &ldquo;{haiku.rounds[cround - 1].notice.body.replace(/^./, (c) => c.toUpperCase())}&rdquo;
+                  </blockquote>
+                )}
+                <p className="text-gray-700 mb-1">{CARRY_STORY[cround]}</p>
+                <p className="text-sm text-gray-500 mb-3">
+                  {haiku.rounds[cround - 1].changed.length === 0
+                    ? 'No leg changed its code for this round.'
+                    : `Legs whose code changed for this round: ${haiku.rounds[cround - 1].changed.map((l) => LIMB_NAMES[l].toLowerCase()).join(', ')}.`}
+                  {haiku.rounds[cround - 1].haiku && ' Haiku written after watching it:'}
+                </p>
+                <HaikuBoard run={haiku.rounds[cround - 1]} limbs={haiku.limbs} />
               </section>
             )}
 
@@ -734,12 +866,27 @@ export default function Case6() {
                   nothing&quot;, none were blocked, and three of the four authors separately wrote about a moon
                   unbroken on still water.
                 </li>
+                <li>
+                  <strong>The authors did not get restless.</strong> Carrying the ball, they held a safe gait for four
+                  rounds with a 1.5 cm margin. Each round&apos;s author is a fresh agent that inherits only notes, and
+                  the notes said &quot;hold&quot;. Changing one sentence of the goal, so that a failed attempt cost
+                  nothing, moved all four in the next round.
+                </li>
+                <li>
+                  <strong>A beauty filter can silence a minority view.</strong> One author twice argued for going
+                  faster. Its second haiku reused a line and was blocked, so the argument never reached the others.
+                </li>
               </ul>
             </section>
 
             <section className="mb-6">
               <h2 className="text-2xl font-medium text-gray-900 mb-4">Caveats</h2>
               <ul className="list-disc pl-5 space-y-2 text-gray-700">
+                <li>
+                  Rounds 11–20 were not planned in advance: the pole, the harder pole, the dish and the change of
+                  goal were each decided after watching the rounds before. The cargo is also simple physics: the pole
+                  is spring-mounted, and the ball is modelled as a pendulum hanging from the dish&apos;s centre of curvature.
+                </li>
                 <li>
                   Each condition was run once. The gap between the two runs is suggestive, not a measured effect: the
                   second run&apos;s authors also happened to start from a faster basic gait.
@@ -772,7 +919,7 @@ export default function Case6() {
               </details>
               {haiku && (
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-blue-600 hover:text-blue-800">Haiku run: rules and per-round instructions</summary>
+                  <summary className="cursor-pointer text-blue-600 hover:text-blue-800">Haiku run: rules and per-round instructions, as they stood at round 20</summary>
                   <pre className="mt-2 text-xs bg-gray-50 border border-gray-200 rounded p-3 overflow-auto whitespace-pre-wrap">{`${haiku.spec}
 
 ${haiku.instructions}`}</pre>

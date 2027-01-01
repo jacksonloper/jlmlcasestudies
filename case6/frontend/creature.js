@@ -1,5 +1,6 @@
 // Shared canvas drawing for the four-legged creature, used by the case page and the TV view.
-// A frame is [torso position, 3x3 rotation (row-major), legs], legs = [hip, knee, foot, touching] per limb.
+// A frame is [torso position, 3x3 rotation (row-major), legs, cargo?], legs = [hip, knee, foot, touching] per limb.
+// cargo, when present, is ['pole', base, tip, fallen] or ['ball', position, lost] in world coordinates.
 
 export const LIGHT = {
   grid: '#e5e7eb',
@@ -12,6 +13,8 @@ export const LIGHT = {
   bodyFill: '#ffffff',
   bodyStroke: '#191919',
   nose: '#257de0',
+  cargo: '#f47230',
+  cargoLost: '#9ca3af',
 };
 
 export const DARK = {
@@ -25,12 +28,14 @@ export const DARK = {
   bodyFill: '#191919',
   bodyStroke: '#efefef',
   nose: '#338ced',
+  cargo: '#f58a4f',
+  cargoLost: '#5c5c58',
 };
 
 // Draws frame k of F. S is pixels per metre; `horizon` is where the ground under the torso sits
 // (fraction of canvas height); `reach` is how many metres of floor grid to draw around the torso.
 export function drawCreature(g, cv, F, k, { theme = LIGHT, S = 230, horizon = 0.66, reach = [5, 4], labels = true } = {}) {
-  const [p, R, legs] = F[k];
+  const [p, R, legs, cargo] = F[k];
   const cam = [p[0], p[1]];
   const u = S / 230; // line widths were tuned at 230 px per metre
   const P = (q) => {
@@ -110,4 +115,31 @@ export function drawCreature(g, cv, F, k, { theme = LIGHT, S = 230, horizon = 0.
   (rightFirst ? [1, 3] : [0, 2]).forEach(drawLeg);
   body();
   (rightFirst ? [0, 2] : [1, 3]).forEach(drawLeg);
+  if (cargo && cargo[0] === 'pole') {
+    const col = cargo[3] ? theme.cargoLost : theme.cargo;
+    line(cargo[1], cargo[2], 7, col);
+    const q = P(cargo[2]);
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(q[0], q[1], 9 * u, 0, 7);
+    g.fill();
+  }
+  if (cargo && cargo[0] === 'ball') {
+    // the dish rim: a circle of radius 0.09 m on the torso's top face
+    g.strokeStyle = theme.bodyStroke;
+    g.lineWidth = 3 * u;
+    g.beginPath();
+    for (let i = 0; i <= 32; i++) {
+      const a = (i / 32) * 2 * Math.PI;
+      const q = P(Wd(0.09 * Math.cos(a), 0.09 * Math.sin(a), 0.05));
+      if (i) g.lineTo(...q);
+      else g.moveTo(...q);
+    }
+    g.stroke();
+    const q = P(cargo[1]);
+    g.fillStyle = cargo[2] ? theme.cargoLost : theme.cargo;
+    g.beginPath();
+    g.arc(q[0], q[1], 0.022 * S, 0, 7);
+    g.fill();
+  }
 }

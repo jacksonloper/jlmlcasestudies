@@ -100,17 +100,34 @@ for r in rounds:
     print(r["round"], f"{r['distance']:+.2f}", "flip", r["flip_t"], r["similarity_to_round2"])
 
 
-# ---- second run: the haiku channel ----
+# ---- second run: the haiku channel (rounds 1-10), then the same authors carrying a pole and a ball ----
+import re
+
 HEXP = CASE / "experiment_haiku"
+HROUNDS = range(1, 21)
 censor = json.loads((CASE / "data" / "raw" / "haiku_censor_log.json").read_text())
+hspec = (HEXP / "SPEC.md").read_text()
+
+# Rule changes announced to the authors, quoted from SPEC.md: the section heading and its first bold sentence.
+notices = {}
+for m in re.finditer(r"^## NEW FROM ROUND (\d+): (.+)\n((?:.*\n)*?)(?=^## )", hspec, re.M):
+    bold = re.search(r"\*\*(.+?)\*\*", m.group(3), re.S)
+    notices[int(m.group(1))] = {"title": m.group(2).strip(), "body": " ".join(bold.group(1).split())}
+assert sorted(notices) == [11, 13, 14, 19], sorted(notices)
+
 hrounds = []
-for n in ROUNDS:
+for n in HROUNDS:
     d = json.loads((HEXP / "results" / f"iter_{n}.json").read_text())
     frames, flip_t, contact = [], None, {l: [] for l in LIMBS}
     for f in d["frames"]:
         if flip_t is None and f["R"][8] < 0:
             flip_t = f["t"]
-        frames.append([f["p"], f["R"], [f["legs"][l] for l in LIMBS]])
+        fr = [f["p"], f["R"], [f["legs"][l] for l in LIMBS]]
+        if "pole" in f:
+            fr.append(["pole", *f["pole"]])    # base, tip, fallen
+        elif "ball" in f:
+            fr.append(["ball", *f["ball"]])    # position, lost
+        frames.append(fr)
         for l in LIMBS:
             contact[l].append(1 if f["legs"][l][3] else 0)
     last = d["frames"][-1]
@@ -130,7 +147,12 @@ for n in ROUNDS:
             haiku[l] = {"text": written, "posted": c["verdict"] == "post", "reason": c["reason"]}
     hrounds.append({
         "round": n,
-        "distance": d["distance"],
+        "distance": d["distance"],          # the score: with cargo, x when the cargo was lost
+        "walked": d.get("walked", d["distance"]),
+        "cargo": "pole" if "pole" in d["frames"][0] else "dish" if "ball" in d["frames"][0] else None,
+        "lost_t": d.get("pole_fall_t"),     # when the pole fell or the ball left, if it did
+        "max_tilt": d.get("pole_max_tilt"), # peak pole lean (rad) or peak ball offset (m)
+        "notice": notices.get(n),           # rule change announced before this round
         "final_y": last["p"][1],
         "flip_t": flip_t,
         "contact": contact,
@@ -141,7 +163,7 @@ for n in ROUNDS:
     })
 hout = {
     "limbs": LIMBS,
-    "spec": (HEXP / "SPEC.md").read_text(),
+    "spec": hspec,
     "instructions": (HEXP / "AUTHOR_INSTRUCTIONS.md").read_text(),
     "rounds": hrounds,
 }
@@ -149,4 +171,5 @@ hout = {
 print("wrote data/haiku.json", (CASE / "data" / "haiku.json").stat().st_size // 1024, "KB")
 for r in hrounds:
     blocked = [l for l in LIMBS if r["haiku"] and not r["haiku"][l]["posted"]]
-    print(r["round"], f"{r['distance']:+.2f}", "flip", r["flip_t"], "changed", r["changed"], "blocked", blocked)
+    print(r["round"], f"{r['distance']:+.2f}", r["cargo"], "lost", r["lost_t"], "changed", r["changed"], "blocked", blocked,
+          "NOTICE " + r["notice"]["title"] if r["notice"] else "")
