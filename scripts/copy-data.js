@@ -131,3 +131,20 @@ if (existsSync(case5Dir)) {
 
   console.log('Case5-specific files copied successfully!');
 }
+
+// Copy case6-specific files (trained racing policies and training history)
+const case6Dir = join(rootDir, 'case6', 'data');
+const targetCase6Dir = join(rootDir, 'public', 'case6', 'data');
+mkdirSync(targetCase6Dir, { recursive: true });
+if (existsSync(case6Dir)) {
+  const case6Files = readdirSync(case6Dir).filter(file => file.endsWith('.json'));
+
+  console.log(`\nCopying ${case6Files.length} case6-specific files to public/case6/data`);
+
+  case6Files.forEach(file => {
+    copyFileSync(join(case6Dir, file), join(targetCase6Dir, file));
+    console.log(`  ✓ Copied ${file}`);
+  });
+
+  console.log('Case6-specific files copied successfully!');
+}

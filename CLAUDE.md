@@ -40,3 +40,17 @@ Available arguments:
 ### Case Study 2: Distribution Sampling Training
 
 Similar pattern - see `case2/scripts/modal_train_reference.py` for details.
+
+### Case Study 6: Bots Learning to Race
+
+```bash
+modal run case6/scripts/modal_train.py
+```
+
+Trains the racing bots (about 30 seconds on a T4) and writes `case6/data/racers.json`, which the page replays in the browser. The deployed site never calls Modal, so Netlify needs no Modal credentials.
+
+The simulator exists twice and the two must match: `case6/scripts/racer_es.py` (JAX, for training) and `case6/frontend/sim.js` (for the page). All shared constants live in `CONFIG` in `racer_es.py` and reach the page through `racers.json`. If you change the simulator, change both and retrain.
+
+### Modal behind an HTTPS proxy
+
+If `modal` reports "Could not connect to the Modal server" in a sandbox that routes traffic through an HTTPS proxy, install `modal[api-proxy-support]` and set `MODAL_EXTRA_CA_CERT_FILE` to the proxy's CA bundle.

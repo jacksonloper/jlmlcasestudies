@@ -27,6 +27,11 @@ export default function Landing() {
       title: 'Case Study 5: Riddles That Beat Opus',
       description: 'Which models can write riddles whose hidden story beats a strong solver, judged blind?',
     },
+    {
+      id: 'case6',
+      title: 'Case Study 6: Bots Learning to Race',
+      description: 'Watch 200 generations of tiny neural networks go from crashing at the first bend to clean laps on tracks they have never seen (made for a TV)',
+    },
   ];
 
   return (
