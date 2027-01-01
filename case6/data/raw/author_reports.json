@@ -1,0 +1,63 @@
+{
+  "_comment": "Verbatim excerpts from the end-of-round report each limb author sent back to the orchestrator. Keys are round numbers.",
+  "1": {
+    "FL": "A clock-driven trot at 2 Hz keyed off `t`, with FL assumed in phase with BR and half a cycle off FR/BL; FL is in stance at t=0 and first lifts at t≈0.275 s.",
+    "FR": "An open-loop trot keyed off the shared clock `t` with a 0.5 s period, assuming diagonal pairs (FL+BR at phase 0 lift first; FR+BL at phase 0.5 start in stance).",
+    "BL": "I wrote an open-loop trot keyed only off the shared clock `t`, with a 0.5 s period and BL half a cycle behind FL (assuming the diagonal pairs are FL+BR in stance first and FR+BL second, so BL swings first).",
+    "BR": "An open-loop trot keyed off the shared clock `t` at 2 Hz, assuming the others also pair the diagonals (FL+BR in phase, FR+BL half a cycle later)."
+  },
+  "2": {
+    "FL": "I kept the 2 Hz trot timing and phase unchanged, because the round-1 gait diagram shows all four limbs already agree on it (FR/BL anti-phase to FL). The changes are feedback terms, so they fade if the other limbs fix the lean themselves.",
+    "FR": "I added moderate, clamped balance feedback: abduction responds to roll and roll rate, stance leg length to roll and pitch, stride length to yaw. The gains are deliberately modest in case the other three add similar corrections.",
+    "BL": "I kept the trot timing unchanged (T = 0.5 s, BL in phase with FR), because the round-1 contact diagram shows all four limbs already agree on it. The changes target stability rather than speed.",
+    "BR": "Stance duty raised from 0.5 to 0.62 for support overlap, a wider abduction stance, a \"reach for the ground\" extension when my foot should be down but isn't, and roll/pitch levelling feedback on leg length. All gains are modest in case the other three add similar feedback this round."
+  },
+  "3": {
+    "FL": "Iteration 2 stayed upright and reached 4.195 m, but yaw oscillated with growing amplitude and forward progress stalled at each yaw peak, so I focused on yaw. I strengthened the stride steering and added a small abd sweep during stance that pushes the front sideways against the yaw error.",
+    "FR": "The yaw-to-stride gain is now stronger (0.9 with a wider clamp, so my stride can go slightly negative when badly turned), and I added a lateral abd sweep during stance that pushes the front of the body back to the right when yaw is positive.",
+    "BL": "Yaw steering now includes a yaw-rate term and a wider clip (±0.5). Stance foot speed is nudged from 0.72 to 0.76 m/s.",
+    "BR": "I kept the same 2 Hz trot clock/height and strengthened yaw correction (stride gain 0.8→1.1 with a yaw-rate term and wider clamp, plus a new lateral abd sweep during stance that pushes the rear sideways to counter yaw)."
+  },
+  "4": {
+    "FL": "Iteration 3 walked diagonally (yaw jumped to about +1.1 rad by 2 s and stayed there, ending at y = +5.75 m), so stride-based steering clearly was not correcting heading. The lateral abd sweep during stance is doubled (clip 0.20 rad) to act as the direct yaw actuator.",
+    "FR": "Yaw sat near +1.1 rad, which is exactly where my stride scaling had already hit zero, so my steering was saturated. The new controller raises the yaw gain on stride (0.9 to 1.3, allowing a slightly reversed stride), adds a slow clamped yaw integral to cancel the steady left-turn bias, and widens the lateral abd sweep in stance.",
+    "BL": "I added a second yaw-steering channel: during stance my foot sweeps laterally (abduction, proportional to yaw and yaw rate, capped at ±0.15 rad) to shove the rear end sideways and turn the nose back toward +x.",
+    "BR": "My stride-steer had been pinned at its floor without correcting it, so I gave BR more yaw authority: the stride can now go negative to pivot when heading error is large (gain 1.1→1.4, floor 0.35→-0.5), with a slow yaw integral, more yaw-rate damping and a slightly larger stance abd sweep."
+  },
+  "5": {
+    "FL": "Iteration 4 was the fastest run so far (x = 2.8 m at 4 s) but rolled over to the left at about 4–4.5 s, so I changed only stability-related behaviour and kept the stride and timing as they were.",
+    "FR": "Iteration 4 was fast (~1 m/s, 3.74 m in 5 s) but showed a growing ~1 s roll rocking and then rolled over to the left, so I kept the gait timing, stride and yaw steering gains (yaw did improve) and calmed the roll handling.",
+    "BL": "Iteration 4 was the fastest run so far until the creature rolled over its left side at about t=4–4.5 s, so I made the BL controller calmer rather than faster.",
+    "BR": "Round 4 ran straighter and faster than before but flipped at about 4.5–5.5 s, most likely because all four limbs boosted steering at once, so I calmed mine: lower yaw gain, no reverse stride, no yaw integral, and a smaller abd sweep."
+  },
+  "6": {
+    "FL": "Iteration 5 flipped over to the right at about 1.5 s (1.78 m, the worst since round 1), so I reverted `controller.py` to my round-2 controller, the one from the only run that stayed upright and passed 4 m.",
+    "FR": "I reverted `controller.py` to my round-2 controller (the best round, 4.20 m and upright), because rounds 3–5 got steadily worse (3.99 → 3.75 → 1.78 m, with falls in rounds 4 and 5). The one change from round 2 is slightly stronger yaw-to-stride steering.",
+    "BL": "I read that as the left-side legs, mine included, overreacting to roll, so I moved my controller back toward the round-2 gains (the best upright run, 4.195 m).",
+    "BR": "I reverted `limbs/BR/controller.py` to my round-2 controller (the best score at +4.195 m and the only clean upright run), because round 5 flipped at about 1.5–2.5 s and scores have fallen every round since round 2 as all four limbs added speed and steering."
+  },
+  "7": {
+    "FL": "My reading of iteration 6 (1.40 m, flipped right by ~3 s) and the earlier reports is that the body leans onto the FL corner during FL swing, so the FL foot lands early on a stiff, forward-reaching leg and the body vaults over it. This is an inference from the reports, not something I could test.",
+    "FR": "Iterations 5 and 6 both toppled forward-right over a continuously planted FR foot while the body moved at about 1 m/s, so my stride now follows the measured forward body speed (0.16–0.28 m) instead of staying short and acting as a brake.",
+    "BL": "I replaced `limbs/BL/controller.py` with an exact copy of my round-2 controller (`history/iter_2.py`), the code from the only high-scoring, fully upright run (+4.195 m). Round 2 is the obvious point for all four authors to converge back to.",
+    "BR": "Iteration 6 flipped at ~2.5–3 s (+1.40 m) even though I had reverted to my round-2 controller, so I kept that base and changed only stability items: wider stance, lower swing lift, levelling may extend the leg up to 0.07 m, and a new roll \"catch\" that steps the foot further outward when the body tips toward the right side."
+  },
+  "8": {
+    "FL": "Iteration 7 stayed upright but the body sagged onto the FL corner (roll -0.3 to -0.7, FL duty 0.48) and spun right (yaw to -2.5), ending at -0.658 m. My round-7 early-touchdown latch had made FL too soft, so I kept the latch but moved to a midpoint between the stiff iter-6 and soft iter-7 settings.",
+    "FR": "I strengthened and symmetrised my yaw steering, because iteration 7 stayed upright for the full 10 s but scored -0.66 m by spiralling to the right (yaw reached about -2.8).",
+    "BL": "Since round 7 (my exact revert to the round-2 code) scored -0.658 m because yaw ran away to -2.5 rad and the creature marched backwards, I kept the round-2 base but replaced the saturated stride-length steer with a world-frame stride.",
+    "BR": "Round 7 stayed upright but lost its heading to the right after a near-fall at 2 s and then walked backward to -0.66 m, with my foot on the ground only 16% of the time. So I made my stride heading-aware: the forward part fades with cos(yaw) when the body faces sideways or backward."
+  },
+  "9": {
+    "FL": "Iteration 8 stayed upright but still sagged onto the FL corner and its yaw ran away negative, so it walked backwards (-1.08 m) despite my stride steering being saturated. I made FL firmer in stance and re-added an abd stance sweep as the yaw actuator, since differential stride has never held yaw in 8 rounds.",
+    "FR": "Iteration 8 (-1.08 m, upright) looked like a nose-dive rather than a steering failure. The front leg now stands taller (0.455 instead of 0.43), extends more strongly when the nose is low, and places its foot further forward in proportion to nose-low pitch.",
+    "BL": "The steady posture (roll ≈ -0.3, pitch ≈ +0.2) left the back-right corner about 10 cm high with BR foot duty 0.14, so the left side out-pushed the right, and raising my corner only lifts BR further off the ground.",
+    "BR": "Iteration 8 showed BR touching the ground only 14% of the time because the body sits chronically left-low and nose-down while my foot was pointing outward-right, i.e. up and away from the floor. The leg now stays aligned with world-vertical instead of body-vertical."
+  },
+  "10": {
+    "FL": "I replaced `controller.py` with an exact revert to my round-2 controller. Round 2 is the only fast run that stayed upright for 10 s (4.2 m) and is the obvious common fallback if the other three authors also revert; my earlier near-revert in round 6 still flipped, so this only pays off if they do.",
+    "FR": "I undid round 9's taller front leg and pitch-dependent foot shift, because iteration 9 rolled left-low immediately and then fell at about t=2.5 (score -0.04 m). The controller is now essentially my iter_8 code, which stayed upright in rounds 7–8, with three mild tweaks.",
+    "BL": "I reverted controller.py to my round-2 controller (the one from the 4.195 m, fully upright run). If the other three also revert, the round-2 run should replay until its late yaw stall.",
+    "BR": "I reverted `limbs/BR/controller.py` to my round-8 controller, dropping round 9's gravity-aligned leg. Round 9 flipped over the right (my) side at about 2.5 s, and that change probably contributed."
+  }
+}

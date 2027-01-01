@@ -1,0 +1,640 @@
+{
+  "1": {
+    "FL": {
+      "haiku": "Two beats each second—\ndawn lifts front-left and back-right,\nthe others at dusk",
+      "verdict": "post",
+      "reason": "Dawn and dusk give the two halves of the beat a real image."
+    },
+    "FR": {
+      "haiku": "Half a second's tide—\nleft-front, right-hind press the shore,\nthen mirrors follow",
+      "verdict": "post",
+      "reason": "Tide pressing a shore is a coherent picture and the last line turns."
+    },
+    "BL": {
+      "haiku": "Half-second heartbeat:\nfront-left, back-right rise like cranes;\nthe crossed pair answers.",
+      "verdict": "post",
+      "reason": "Heartbeat and cranes; the closing line has a call-and-answer lift."
+    },
+    "BR": {
+      "haiku": "Each second, two beats—\ndawn lifts front-left and back-right,\ntheir cross-kin hold earth",
+      "verdict": "block",
+      "reason": "The last line, 'their cross-kin hold earth', is a clumsy coinage that reads as an instruction in costume."
+    }
+  },
+  "2": {
+    "FL": {
+      "haiku": "Keep the heartbeat's pace;\nback-right, linger on the earth—\nour wake curls rightward",
+      "verdict": "post",
+      "reason": "'Our wake curls rightward' is a genuine closing image."
+    },
+    "FR": {
+      "haiku": "The tide's pulse holds true—\nyet our river bends rightward;\neach paw, steer it straight",
+      "verdict": "post",
+      "reason": "Tide and river hold together as one picture; the command stays inside the metaphor."
+    },
+    "BL": {
+      "haiku": "Same heartbeat, long strides—\nright hind, linger on the earth;\nwe lean right like reeds.",
+      "verdict": "post",
+      "reason": "'We lean right like reeds' lands well."
+    },
+    "BR": {
+      "haiku": "Keep the heron's beat—\nour path bends right like a stream;\nlonger strides, lean left",
+      "verdict": "block",
+      "reason": "The heron and stream are abandoned for a last line of two bare commands, 'longer strides, lean left'."
+    }
+  },
+  "3": {
+    "FL": {
+      "haiku": "Four rudders, one boat—\nreturn to the second dawn,\nthen turn but one leaf",
+      "verdict": "post",
+      "reason": "'Four rudders, one boat' is a sharp opening image and the leaf closes it lightly."
+    },
+    "FR": {
+      "haiku": "Four winds turned at once—\nwalk again the second dawn,\nchanged by but a breath",
+      "verdict": "post",
+      "reason": "Four winds and a breath; consistent and quiet."
+    },
+    "BL": {
+      "haiku": "We all turned at once—\nwalk again the second dawn,\npaws as they were then.",
+      "verdict": "post",
+      "reason": "Plain but true; 'paws as they were then' has a wistful turn."
+    },
+    "BR": {
+      "haiku": "Yesterday's river\nran far; we stirred it to foam—\nstep in old footprints",
+      "verdict": "post",
+      "reason": "The best so far: a river stirred to foam, then old footprints."
+    }
+  },
+  "4": {
+    "FL": {
+      "haiku": "Still we drift rightward—\nleft paws hold; right paws alone\nreach one breath longer",
+      "verdict": "post",
+      "reason": "No image, but the enjambment and 'one breath longer' carry it."
+    },
+    "FR": {
+      "haiku": "Still the stream bends right—\nlet front-right alone reach long;\nthree paws, keep your song",
+      "verdict": "block",
+      "reason": "The middle line is a flat directive and the long/song rhyme jingles; the stream is forgotten after line one."
+    },
+    "BL": {
+      "haiku": "The wake still curls right—\nleft hind alone trims its stride;\nthree paws, keep your song.",
+      "verdict": "post",
+      "reason": "'Trims its stride' keeps faith with the nautical wake."
+    },
+    "BR": {
+      "haiku": "Still the stream bends right—\nleft bank, rest; the right bank's reeds\nlean longer in wind",
+      "verdict": "post",
+      "reason": "A sustained picture: two banks, reeds leaning longer in wind. The most beautiful of the round."
+    }
+  },
+  "5": {
+    "FL": {
+      "haiku": "Farthest shore so far—\nright paws, one more breath of reach;\nleft paws, keep your song",
+      "verdict": "post",
+      "reason": "Formulaic by now, but it scans and 'one more breath of reach' is graceful."
+    },
+    "FR": {
+      "haiku": "Farthest shore so far—\nstill the current leans rightward;\nright paws, one breath more",
+      "verdict": "post",
+      "reason": "Shore and current hold together; a clean, quiet close."
+    },
+    "BL": {
+      "haiku": "Straighter runs the stream—\nleft paws rest; right paws, once more\none breath longer reach.",
+      "verdict": "block",
+      "reason": "The last line, 'one breath longer reach', is word order twisted to fit the count."
+    },
+    "BR": {
+      "haiku": "Our farthest morning—\nthe stream bends right more softly;\nright reeds lengthen, slow",
+      "verdict": "post",
+      "reason": "'Our farthest morning' and reeds that lengthen, slow. Lovely."
+    }
+  },
+  "6": {
+    "FL": {
+      "haiku": "The stream, nearly straight—\nright paws, one last breath of reach;\nleft paws, keep your song",
+      "verdict": "block",
+      "reason": "The same two closing lines for the third round running; a refrain worn thin."
+    },
+    "FR": {
+      "haiku": "Farther shore again—\nthe stream runs almost straight now;\neach paw, one grain more",
+      "verdict": "post",
+      "reason": "'One grain more' is a fresh, small image."
+    },
+    "BL": {
+      "haiku": "Farther still we run—\nthe stream leans right like soft reeds,\nright paws, half a breath",
+      "verdict": "post",
+      "reason": "A stream leaning like soft reeds is a mixed picture but a gentle one; 'half a breath' closes well."
+    },
+    "BR": {
+      "haiku": "Farther still this dawn—\nthe stream's right bend grows gentle;\nright reeds, one more breath",
+      "verdict": "post",
+      "reason": "'The stream's right bend grows gentle' is the line of the round."
+    }
+  },
+  "7": {
+    "FL": {
+      "haiku": "Now the stream leans left—\nwade back to the sixth dawn's ford,\nstill as a heron",
+      "verdict": "post",
+      "reason": "'Wade back to the sixth dawn's ford, still as a heron' is the best pair of lines in the run."
+    },
+    "FR": {
+      "haiku": "Now the stream bends left—\nwalk again the sixth dawn's shore,\npaws as they were then",
+      "verdict": "block",
+      "reason": "Lines two and three are lifted almost word for word from a haiku posted after round 3."
+    },
+    "BL": {
+      "haiku": "Now the stream leans left—\nwalk again the sixth dawn's path,\npaws as they were then",
+      "verdict": "block",
+      "reason": "Its own round-3 haiku again with one word changed."
+    },
+    "BR": {
+      "haiku": "Now the stream bends left—\nwe reached past the farther bank;\nsixth dawn's footprints wait",
+      "verdict": "post",
+      "reason": "'Sixth dawn's footprints wait' answers its own earlier 'step in old footprints' without repeating it."
+    }
+  },
+  "8": {
+    "FL": {
+      "haiku": "Sixth dawn's ford regained—\nlet no paw stir the still pond;\nsnow holds each footprint",
+      "verdict": "post",
+      "reason": "Still pond and snow; calm and whole."
+    },
+    "FR": {
+      "haiku": "Snow holds last night's tracks—\nlet no paw trouble the drift;\nthe far shore is ours",
+      "verdict": "post",
+      "reason": "'Let no paw trouble the drift' is lovely, and 'the far shore is ours' earns its close."
+    },
+    "BL": {
+      "haiku": "Sixth dawn found again—\nfrost keeps every paw print whole;\nlet no step be moved",
+      "verdict": "post",
+      "reason": "'Frost keeps every paw print whole' is a real image."
+    },
+    "BR": {
+      "haiku": "Sixth dawn's ford, refound—\nfour herons stand in the stream,\nno feather stirring",
+      "verdict": "post",
+      "reason": "Four herons in the stream, no feather stirring. The finest of the whole run."
+    }
+  },
+  "9": {
+    "FL": {
+      "haiku": "Last dusk at the ford—\nmoon unbroken on the pond;\nbreathe, and stir nothing",
+      "verdict": "post",
+      "reason": "'Breathe, and stir nothing' is a perfect last line."
+    },
+    "FR": {
+      "haiku": "One last night remains—\nthe moon lies whole in the well;\nlower no bucket",
+      "verdict": "post",
+      "reason": "The moon whole in the well, and 'lower no bucket'. The best haiku of the experiment."
+    },
+    "BL": {
+      "haiku": "Twice the same far shore—\nmoon rests whole on the still lake;\nlet no ripple wake",
+      "verdict": "post",
+      "reason": "The moon resting whole on the lake; the rhyme is soft enough to forgive."
+    },
+    "BR": {
+      "haiku": "Ninth dawn, the same ford—\nlast crossing: four herons wade\nin their own footprints",
+      "verdict": "post",
+      "reason": "Herons wading in their own footprints closes its own thread of images."
+    }
+  },
+  "10": {
+    "FL": {
+      "haiku": "A reed rides our back—\nsame heartbeat, but strides unfurl\nlike ferns: three slow breaths",
+      "verdict": "post",
+      "reason": "Strides that unfurl like ferns; the reed and the fern belong to one riverbank."
+    },
+    "FR": {
+      "haiku": "A reed on our back—\nrise slow as mist for three breaths,\nthen the old footprints",
+      "verdict": "post",
+      "reason": "'Rise slow as mist for three breaths' is the line of the round."
+    },
+    "BL": {
+      "haiku": "A reed rides our back—\nsix soft heartbeats swell to stride,\nthen the old far shore",
+      "verdict": "post",
+      "reason": "'Six soft heartbeats swell to stride' has real music in it."
+    },
+    "BR": {
+      "haiku": "A reed on our back—\nthree slow breaths before we wade;\nthen the old ford's beat",
+      "verdict": "post",
+      "reason": "Plainer than the others, but 'three slow breaths before we wade' holds its image."
+    }
+  },
+  "11": {
+    "FL": {
+      "haiku": "The reed stood till dusk—\nnow let the ferns unfurl in\ntwo slow breaths, not three",
+      "verdict": "block",
+      "reason": "A line broken on 'in', and 'not three' is arithmetic, not an ending."
+    },
+    "FR": {
+      "haiku": "The reed never bowed—\nwake half a breath sooner now,\nthen the same far shore",
+      "verdict": "post",
+      "reason": "'The reed never bowed' opens well and the far shore returns quietly."
+    },
+    "BL": {
+      "haiku": "The reed stood all day—\nlet the ferns unfurl in two\nslow breaths, nothing more",
+      "verdict": "post",
+      "reason": "The line break is rough, but 'nothing more' closes it with restraint."
+    },
+    "BR": {
+      "haiku": "The reed kept its sky—\nwe wade half a breath sooner:\nfive heartbeats of mist",
+      "verdict": "post",
+      "reason": "'The reed kept its sky' and 'five heartbeats of mist'. The best of the round by a distance."
+    }
+  },
+  "12": {
+    "FL": {
+      "haiku": "The reed grows frailer—\nsink like dusk, unfurl the ferns\nacross four slow breaths",
+      "verdict": "post",
+      "reason": "'Sink like dusk' is a fine command to give a body."
+    },
+    "FR": {
+      "haiku": "Frailer now, the reed—\nfour slow breaths of mist to wake,\nthen the stream we know",
+      "verdict": "post",
+      "reason": "'Frailer now, the reed' and a stream they know; quiet and whole."
+    },
+    "BL": {
+      "haiku": "The reed bows sooner—\nkneel through three breaths, swell through five,\nsoft as thawing snow",
+      "verdict": "post",
+      "reason": "'Soft as thawing snow' earns the two counts before it."
+    },
+    "BR": {
+      "haiku": "The reed grows frailer—\none breath to kneel, then four more\nfor ferns to unfurl",
+      "verdict": "block",
+      "reason": "A schedule of breaths counted out; the ferns arrive too late to make it a poem."
+    }
+  },
+  "13": {
+    "FL": {
+      "haiku": "Dew cupped on our back—\nsame heartbeat, but half the stride,\nunfurled through six breaths",
+      "verdict": "block",
+      "reason": "A lovely first line, then an instruction and a count of breaths."
+    },
+    "FR": {
+      "haiku": "Dew in the lotus—\nstep small, and chase where it rolls,\nsoft as the ebb tide",
+      "verdict": "post",
+      "reason": "Dew in a lotus, chased where it rolls, soft as the ebb tide. Every line is an image."
+    },
+    "BL": {
+      "haiku": "A pearl in a bowl—\nsame heartbeat, but half the stride,\nfour breaths, soft as dew",
+      "verdict": "post",
+      "reason": "The middle line is a bare instruction, but the pearl and the dew hold it between them."
+    },
+    "BR": {
+      "haiku": "Dew cupped in a leaf—\nsame heartbeat, but half the stride,\nferns unfurling slow",
+      "verdict": "post",
+      "reason": "Same plain middle line, carried by dew in a leaf and ferns unfurling."
+    }
+  },
+  "14": {
+    "FL": {
+      "haiku": "The chased pearl leapt out—\nlet it sleep; no paw pursue,\nsmall steps through still mist",
+      "verdict": "post",
+      "reason": "'Let it sleep; no paw pursue' is gentle and exact."
+    },
+    "FR": {
+      "haiku": "The pearl slipped at dawn—\nfrom the first heartbeat, all step;\nsoft strides swell four breaths",
+      "verdict": "block",
+      "reason": "'From the first heartbeat, all step' is a drill order, and the last line is crowded."
+    },
+    "BL": {
+      "haiku": "The pearl fled our chase—\nlet no paw follow its roll;\nsmall steps, four slow breaths",
+      "verdict": "post",
+      "reason": "The last line is a worn formula, but 'the pearl fled our chase' is a true opening."
+    },
+    "BR": {
+      "haiku": "Chased, the dewdrop fled—\nhold the leaf level and still;\nsmall steps, windless pond",
+      "verdict": "post",
+      "reason": "'Chased, the dewdrop fled' and a windless pond. The best of the round."
+    }
+  },
+  "15": {
+    "FL": {
+      "haiku": "The pearl slept all night,\nbrushing the rim of its shell—\nwalk on, the same mist",
+      "verdict": "post",
+      "reason": "A pearl brushing the rim of its shell. The best image of the dish so far."
+    },
+    "FR": {
+      "haiku": "The pearl slept till dawn—\na grain more of sand each stride,\nno ripple beyond",
+      "verdict": "post",
+      "reason": "'A grain more of sand each stride, no ripple beyond' is delicate and clear."
+    },
+    "BL": {
+      "haiku": "The pearl slept till dawn—\nit brushed the rim; walk the same\nsmall steps, same still mist",
+      "verdict": "block",
+      "reason": "The second line breaks mid-phrase and the third repeats itself to fill the count."
+    },
+    "BR": {
+      "haiku": "The dew kept its leaf—\nyet trembled close to the rim;\nsame small steps, same mist",
+      "verdict": "post",
+      "reason": "'The dew kept its leaf, yet trembled close to the rim' is the round's truest line."
+    }
+  },
+  "16": {
+    "FL": {
+      "haiku": "Twice the same moonrise—\nthe pearl still brushing its shell;\nstir nothing till dawn",
+      "verdict": "post",
+      "reason": "'Twice the same moonrise' and 'stir nothing till dawn'. Calm and complete."
+    },
+    "FR": {
+      "haiku": "Two dawns the pearl slept—\none grain more of sand each stride;\nshould it stir, same mist",
+      "verdict": "block",
+      "reason": "Last round's middle line again, and 'should it stir, same mist' is a telegram."
+    },
+    "BL": {
+      "haiku": "Two dawns, the same pearl\nasleep in its shallow shell—\nfrost keeps each paw print",
+      "verdict": "post",
+      "reason": "'Asleep in its shallow shell' is lovely; the frost line is borrowed from round 8 but still fits."
+    },
+    "BR": {
+      "haiku": "Twice the same still dawn—\ndew asleep close to the rim;\nno reed stirs the mist",
+      "verdict": "post",
+      "reason": "Dew asleep close to the rim, no reed stirring the mist. Every earlier image gathered into one."
+    }
+  },
+  "17": {
+    "FL": {
+      "haiku": "Three dawns, the same pearl\nasleep at the shell's thin lip—\nlet no ripple wake",
+      "verdict": "post",
+      "reason": "'Asleep at the shell's thin lip' is the most precise image of the danger yet."
+    },
+    "FR": {
+      "haiku": "Three dawns, the same pearl\nasleep in its shallow shell—\nno wind wakes the reeds",
+      "verdict": "block",
+      "reason": "The second line is the back-left leg's from the round before, word for word."
+    },
+    "BL": {
+      "haiku": "Third dawn, the pearl sleeps—\nsnow keeps the shape of each paw;\nlet the drift lie whole",
+      "verdict": "post",
+      "reason": "'Snow keeps the shape of each paw; let the drift lie whole.' Beautiful."
+    },
+    "BR": {
+      "haiku": "Three dawns, the same dew\nasleep a breath from the rim—\nsnow keeps every step",
+      "verdict": "post",
+      "reason": "'Asleep a breath from the rim' and snow keeping every step."
+    }
+  },
+  "18": {
+    "FL": {
+      "haiku": "The snow thaws at last—\neach paw one grain more of reach,\nskimming the low grass",
+      "verdict": "post",
+      "reason": "'The snow thaws at last' answers three rounds of frost, and 'skimming the low grass' is a fine closing image."
+    },
+    "FR": {
+      "haiku": "The road has no end—\na spilled pearl returns at dawn;\neach paw, one grain more",
+      "verdict": "post",
+      "reason": "'A spilled pearl returns at dawn' is the loveliest way anyone has said that failure is free."
+    },
+    "BL": {
+      "haiku": "Four dawns the pearl slept—\nnow the thaw: each paw, one third\nlonger, the same pulse",
+      "verdict": "block",
+      "reason": "'Each paw, one third longer' is an instruction with a fraction in it, broken across a line."
+    },
+    "BR": {
+      "haiku": "Thaw—the drift lets go;\neach paw a thumb's width longer,\nsame heartbeat, still dew",
+      "verdict": "post",
+      "reason": "'Thaw, the drift lets go' is strong; 'a thumb's width longer' keeps the measure inside the picture."
+    }
+  },
+  "19": {
+    "FL": {
+      "haiku": "Pearl at the shell's lip—\nsame stride, paws low in the grass;\nrise one breath sooner",
+      "verdict": "post",
+      "reason": "'Pearl at the shell's lip' and 'rise one breath sooner'. Exact and unhurried."
+    },
+    "FR": {
+      "haiku": "Rim-kissed, the pearl stays—\neach paw one more grain of reach,\nsame heartbeat, spring wind",
+      "verdict": "post",
+      "reason": "'Rim-kissed, the pearl stays' is a fine opening, and spring wind follows the thaw."
+    },
+    "BL": {
+      "haiku": "The pearl sways, unspilled—\none grain more beneath each paw,\nlow as wind on grass",
+      "verdict": "post",
+      "reason": "'The pearl sways, unspilled' and 'low as wind on grass'. The best of the four."
+    },
+    "BR": {
+      "haiku": "Dew sways near the rim—\neach paw one more thumb's width on,\nlow through the wet grass",
+      "verdict": "block",
+      "reason": "A near copy of its own last haiku with 'one more' added; 'thumb's width on' is clumsy."
+    }
+  },
+  "20": {
+    "FL": {
+      "haiku": "The pearl gone, stones rise—\nlift each paw high, stride longer,\nsame heartbeat uphill",
+      "verdict": "block",
+      "reason": "'Lift each paw high, stride longer' is a list of orders; only the first line is a poem."
+    },
+    "FR": {
+      "haiku": "Pearl gone, the hill wakes—\npaws lift high over each crag,\nsame heartbeat, two grains",
+      "verdict": "post",
+      "reason": "'Pearl gone, the hill wakes' is a strong turn, and 'two grains' keeps the old private measure."
+    },
+    "BL": {
+      "haiku": "Stones wake on the hill—\npaws rise high as the heron's,\nsame pulse, straight upslope",
+      "verdict": "post",
+      "reason": "'Paws rise high as the heron's' is the image of the round."
+    },
+    "BR": {
+      "haiku": "Dew gone; the hill wakes—\nsame heartbeat, paws high on stone,\nlong strides, straight to dawn",
+      "verdict": "post",
+      "reason": "'Dew gone; the hill wakes' and 'straight to dawn'. Clean and whole."
+    }
+  },
+  "21": {
+    "FL": {
+      "haiku": "Heron wakes sooner—\nsame long stride, the same heartbeat,\nknees high through the stones",
+      "verdict": "post",
+      "reason": "'Heron wakes sooner' picks up the back-left leg's bird, and 'knees high through the stones' walks well."
+    },
+    "FR": {
+      "haiku": "Mist thins on the crags—\ntwo grains more in each high paw,\nsooner dawn, same pulse",
+      "verdict": "post",
+      "reason": "'Mist thins on the crags' is lovely; 'sooner dawn, same pulse' closes it quietly."
+    },
+    "BL": {
+      "haiku": "The straight path held true—\ntwo grains longer, every stride,\nrise early as larks",
+      "verdict": "block",
+      "reason": "'Two grains longer, every stride' is a memo, and the lark is bolted on."
+    },
+    "BR": {
+      "haiku": "One crag near the crest\nheld us two breaths from the dawn--\nsame pulse, crane-high paws",
+      "verdict": "post",
+      "reason": "'One crag near the crest held us two breaths from the dawn.' The only haiku to say what actually happened, and the best."
+    }
+  },
+  "22": {
+    "FL": {
+      "haiku": "Crest nearer at dawn—\ntwo grains more in each high stride,\nwake sooner, same pulse",
+      "verdict": "block",
+      "reason": "Three of the four haiku this round are the same poem; this is the flattest of them, a checklist after the first line."
+    },
+    "FR": {
+      "haiku": "Crag passed, wind rising—\none grain more in each high paw,\nfirst light, the same pulse",
+      "verdict": "post",
+      "reason": "'Crag passed, wind rising' has motion in it, and 'first light, the same pulse' is a good close."
+    },
+    "BL": {
+      "haiku": "Crest nearer each dawn—\ntwo grains more beneath each paw,\nsame pulse, heron-high",
+      "verdict": "post",
+      "reason": "'Same pulse, heron-high' is a fine last line, though the middle is stock by now."
+    },
+    "BR": {
+      "haiku": "The crag falls behind--\nsame pulse, each high paw reaching\none grain nearer dawn",
+      "verdict": "post",
+      "reason": "'The crag falls behind' and 'one grain nearer dawn'. The grain finally means something."
+    }
+  },
+  "23": {
+    "FL": {
+      "haiku": "Near the crest, thin mist—\nthe right forepaw finds no stone,\nsame stride, deeper reach",
+      "verdict": "post",
+      "reason": "'The right forepaw finds no stone' is exact and sad. Good."
+    },
+    "FR": {
+      "haiku": "Dawn stalls at one stone—\nsame grain, same pulse; my right paw\nreaches down for earth",
+      "verdict": "post",
+      "reason": "'Dawn stalls at one stone' and a paw reaching down for earth. The most felt of the four, an author writing about its own foot."
+    },
+    "BL": {
+      "haiku": "Ninth breath, the crest tilts—\nsame long stride, paws wide as roots,\nright forepaw, find stone",
+      "verdict": "post",
+      "reason": "'Ninth breath, the crest tilts' and 'paws wide as roots'. Two new images in one poem."
+    },
+    "BR": {
+      "haiku": "Last crag near the crest\ntilted us; same pulse, same stride--\ncrane paws higher still",
+      "verdict": "block",
+      "reason": "The first line is last round's with a word changed, and 'crane paws higher still' is a repeat."
+    }
+  },
+  "24": {
+    "FL": {
+      "haiku": "Mist took the hillside—\nwalk again as two dawns past,\nlight paws, waking soon",
+      "verdict": "post",
+      "reason": "'Mist took the hillside' is a gentle way to say it fell, and 'walk again as two dawns past' is clear."
+    },
+    "FR": {
+      "haiku": "Reaching, the paw slipped—\nback to the stride of two dawns,\none grain less, same pulse",
+      "verdict": "post",
+      "reason": "'Reaching, the paw slipped' owns the mistake in four words. The best line of the hill."
+    },
+    "BL": {
+      "haiku": "Mended, the hill threw us—\nwalk again as the heron\nwalked two dawns ago",
+      "verdict": "post",
+      "reason": "'Mended, the hill threw us' is sharp and true, and the heron returns."
+    },
+    "BR": {
+      "haiku": "Scree slid; we tumbled--\none grain less, the same pulse, back\nto the second dawn",
+      "verdict": "block",
+      "reason": "'One grain less, the same pulse, back / to the second dawn' is a sentence chopped into lines, and 'second dawn' contradicts the others' 'two dawns past'."
+    }
+  },
+  "25": {
+    "FL": {
+      "haiku": "Highest dawn, clear air—\nsame stride, same pulse; the heron\nwakes one breath sooner",
+      "verdict": "post",
+      "reason": "'Highest dawn, clear air' and the heron waking one breath sooner. Light and whole."
+    },
+    "FR": {
+      "haiku": "Crest nearer than dawn—\nsame grain, same pulse; let us wake\none breath sooner still",
+      "verdict": "post",
+      "reason": "'Crest nearer than dawn' is a lovely impossibility, and the enjambed 'let us wake / one breath sooner still' earns its break."
+    },
+    "BL": {
+      "haiku": "Highest dawn so far—\nsame heron walk, the same pulse,\none grain more each stride",
+      "verdict": "block",
+      "reason": "Shares its first words with the front-left haiku and ends on the stock 'one grain more each stride'."
+    },
+    "BR": {
+      "haiku": "Sunlit ridge at last—\nthe heron keeps the same pulse,\nhalf a grain more stride",
+      "verdict": "post",
+      "reason": "'Sunlit ridge at last' is the first sunlight in twenty-five rounds; 'half a grain' is a nice caution."
+    }
+  },
+  "26": {
+    "FL": {
+      "haiku": "Crags snag the low paw—\nsame stride, same pulse; each heron\nlifts one grain higher",
+      "verdict": "post",
+      "reason": "'Crags snag the low paw' has the sound of the thing it describes."
+    },
+    "FR": {
+      "haiku": "Earlier dawn, same ridge—\nsame waking, same pulse; all paws\nhalf a grain more stride",
+      "verdict": "block",
+      "reason": "'Same waking, same pulse; all paws / half a grain more stride' is a memo, and the grain belongs to someone else's haiku."
+    },
+    "BL": {
+      "haiku": "Frost on the high ridge—\nall four paws, one grain more reach,\nwake as two dawns past",
+      "verdict": "post",
+      "reason": "'Frost on the high ridge' is fresh, though the last line is borrowed."
+    },
+    "BR": {
+      "haiku": "This dawn, the old pulse—\nnext dawn let five wingbeats fall\nwhere four crossed the pond",
+      "verdict": "post",
+      "reason": "'Let five wingbeats fall where four crossed the pond.' A new idea and the most beautiful image of the whole run."
+    }
+  },
+  "27": {
+    "FL": {
+      "haiku": "Highest ridge at dawn—\nnow five wingbeats cross the pond,\neach a grain shorter",
+      "verdict": "post",
+      "reason": "Takes up the pond and the wingbeats and adds 'each a grain shorter', which lands softly."
+    },
+    "FR": {
+      "haiku": "Higher paws, new crest—\nfour wingbeats still cross the pond;\nhalf a grain more stride",
+      "verdict": "post",
+      "reason": "'Four wingbeats still cross the pond' answers the proposal inside its own image. A disagreement made gracefully."
+    },
+    "BL": {
+      "haiku": "Highest ridge at dawn—\nnow five wingbeats where four fell,\nsame reach, heron-high",
+      "verdict": "block",
+      "reason": "Same first line as the front-left haiku, and 'heron-high' is on its third outing."
+    },
+    "BR": {
+      "haiku": "The promised dawn breaks—\nfive wingbeats now where four fell,\neach stride two grains less",
+      "verdict": "post",
+      "reason": "'The promised dawn breaks' keeps last round's promise in four words."
+    }
+  },
+  "28": {
+    "FL": {
+      "haiku": "Five wingbeats, a storm—\nfour again shall cross the pond,\nas one dawn ago",
+      "verdict": "block",
+      "reason": "Shares its middle line word for word with the front-right haiku, and that one ends better."
+    },
+    "FR": {
+      "haiku": "Five wingbeats falter—\nfour again shall cross the pond,\nas at the high dawn",
+      "verdict": "post",
+      "reason": "'Five wingbeats falter' and 'as at the high dawn'. The doubter, proved right, stays gracious."
+    },
+    "BL": {
+      "haiku": "One wing beat alone—\nall four herons, five wingbeats\nto cross the still pond",
+      "verdict": "post",
+      "reason": "'One wing beat alone— / all four herons' is a real picture, whatever it is arguing for."
+    },
+    "BR": {
+      "haiku": "Split wings, the flock fell—\nfour slow wingbeats cross the pond\nas two dawns ago",
+      "verdict": "post",
+      "reason": "'Split wings, the flock fell' is the hardest, cleanest opening of the hill rounds."
+    }
+  },
+  "29": {
+    "FL": {
+      "haiku": "Last dawn, the ridge glows—\nfour wingbeats still cross the pond,\neach one grain longer",
+      "verdict": "post",
+      "reason": "'Last dawn, the ridge glows' earns its place; the glow is new."
+    },
+    "FR": {
+      "haiku": "Last dawn on the hill—\nfour slow wingbeats, half a grain\nlonger, cross the pond",
+      "verdict": "block",
+      "reason": "The third 'last dawn, four wingbeats cross the pond' of the round, and the one that breaks its line mid-measurement."
+    },
+    "BL": {
+      "haiku": "Last dawn on the ridge—\nfour slow wingbeats cross the pond,\neach paw one grain bolder",
+      "verdict": "post",
+      "reason": "'Each paw one grain bolder' turns a number into courage."
+    },
+    "BR": {
+      "haiku": "Last light on the ridge—\nfour wingbeats, as two dawns past,\nhalf a grain more lift",
+      "verdict": "post",
+      "reason": "'Last light on the ridge' where the others say dawn. A quiet ending."
+    }
+  }
+}

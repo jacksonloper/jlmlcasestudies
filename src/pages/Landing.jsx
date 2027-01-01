@@ -27,6 +27,11 @@ export default function Landing() {
       title: 'Case Study 5: Riddles That Beat Opus',
       description: 'Which models can write riddles whose hidden story beats a strong solver, judged blind?',
     },
+    {
+      id: 'case6',
+      title: 'Case Study 6: Four Limbs, Four Authors',
+      description: 'Four agents that cannot talk each write the code for one leg of a walking creature, over ten rounds',
+    },
   ];
 
   return (

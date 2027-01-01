@@ -1,0 +1,43 @@
+"""BR (back-right) limb controller -- round 1.
+
+Trot keyed off the shared clock t:
+  phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
+  phase in [0, 0.5)  -> SWING  (foot lifted, moves forward)
+  phase in [0.5, 1)  -> STANCE (foot on floor, pushes backward)
+Foot trajectory is specified in the hip frame and converted with inverse kinematics.
+"""
+import math
+
+FREQ = 2.0        # gait cycles per second
+STRIDE = 0.12     # m, foot travel during stance
+HEIGHT = 0.45     # m, hip-to-foot distance in stance (0.50 = straight leg)
+LIFT = 0.06       # m, foot clearance in swing
+ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
+RAMP = 0.6        # s, fade stride in from standing
+OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
+L = 0.25
+
+
+def _ik(x, down):
+    """Foot at (x forward, down below hip) -> (hip, knee), knee bending forward (knee > 0)."""
+    d = math.sqrt(x * x + down * down)
+    d = min(max(d, 0.05), 2 * L - 1e-4)
+    knee = 2.0 * math.acos(d / (2 * L))
+    hip = -math.asin(max(-1.0, min(1.0, x / d))) - knee / 2.0
+    return hip, knee
+
+
+def control(t, obs, memory):
+    limb = obs.get("limb", "BR")
+    phase = (t * FREQ + OFFSETS.get(limb, 0.0)) % 1.0
+    amp = min(1.0, t / RAMP)
+    if phase < 0.5:                       # swing: back -> front, lifted
+        s = phase / 0.5
+        x = STRIDE * (-0.5 + 0.5 * (1 - math.cos(math.pi * s)))
+        down = HEIGHT - amp * LIFT * math.sin(math.pi * s)
+    else:                                 # stance: front -> back at constant speed
+        s = (phase - 0.5) / 0.5
+        x = STRIDE * (0.5 - s)
+        down = HEIGHT
+    hip, knee = _ik(amp * x, down)
+    return [ABD, hip, knee]
