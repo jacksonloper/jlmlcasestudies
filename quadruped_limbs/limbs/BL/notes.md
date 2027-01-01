@@ -123,3 +123,42 @@ Strategy: open-loop **trot** keyed purely off the shared clock `t`.
 ## Next: if r7 ~4.2 and upright -> others reverted too; make at most ONE tiny change (e.g. steer clip
   0.35->0.4 since r2 stalled from yaw +1.8 late) or none. If r7 still flips, others did not revert:
   stay on iter_2 code anyway but lower V_STANCE to 0.64 and LIFT to 0.045 (calmer), nothing else.
+
+## Round 7 RESULT: -0.658 m, upright all 10 s but yaw ran away to the RIGHT (-1.0 by t=2, -2.5 by t=7)
+- Others clearly did NOT revert to r2 (different early trajectory). x reached +1.46 at t=5, then the
+  creature, facing backwards, marched back past the origin. roll -0.2..-0.7 (left low), BR duty 0.16.
+- My stride steer was saturated (-0.35) and useless once |yaw|>1: the gait keeps walking "body-forward".
+
+## Round 8 changes (iter_2 base kept: same timing/levelling/abd-roll gains)
+- Replaced stride-steer with WORLD-FRAME stride: desired hip velocity in torso frame =
+  R(-yaw)*(V,0) + w_des x r_hip, w_des = clip(-2*yaw - 0.3*wz, +-1.5); stance foot moves opposite
+  (x stride = vxb*DUTY*T, lateral stride via abd offset = vyb*DUTY*T/down; low-passed, vx clip +-0.95,
+  vy clip +-0.45). Small yaw ~ old steer (+30% stride at yaw 0.5); big yaw -> my leg side/back-steps
+  toward world +x instead of marching off-course. V_STANCE 0.72->0.68.
+## Next: if yaw stayed small and upright -> keep, maybe V 0.72. If the lateral abd sweep seems to
+  destabilise roll (abd swinging, roll flips), cut vy clip to 0.25. If yaw oscillates +-, halve w_des gain.
+  For the FINAL round prefer minimal changes to whatever was best among r8/r9.
+
+## Round 8 RESULT: -1.076 m, upright, but yaw ran away RIGHT again (-0.8 @2.5, -1.7 @4, kept spinning)
+- Fast start (x=1.44 @2.5, vx 1.4 @1.5), nose dive pitch +0.5 @2-2.5, then spin; walked backwards after.
+- Steady posture: roll ~-0.3, pitch ~+0.2 => corner heights FL -10 cm, FR -2, BL +2, BR +10 cm.
+  BR duty 0.14 (0.16 in r7) -> right-rear gives no push -> left side out-pushes -> RIGHT yaw. My
+  world-frame steer had the right signs (leg back-stepped when facing backwards) but BL duty 0.26 lost.
+- Planar argument: BR corner height = FR + BL - FL, so RAISING my corner lifts BR off the ground.
+
+## Round 9 changes (r8 code +3 small things, all aimed at lowering the rear / BR traction / less nose-dive)
+- HEIGHT 0.44->0.425; levelling roll term halved (was extending my leg ~3 cm at roll -0.3);
+  pitch-comp foot placement back (x += 0.5*down*sin(pitch), clip -0.03..+0.07; r3 had it, pitch improved).
+- World-frame steering, timing, abd unchanged.
+## Next (FINAL round): if r9 better & BR duty up -> keep as is (maybe nothing). If worse/flipped,
+  go back to history/iter_8.py or iter_2.py; minimal changes only.
+
+## Round 9 RESULT: -0.040 m, flipped over its right side at t~2.5-3 (roll -0.46 @1.0, then +0.99 @2.5, yaw -1.5)
+- Lower rear (HEIGHT 0.425) made the early left dip WORSE (-0.28 @0.5 vs -0.13 in r2). All duties 0.06-0.10.
+
+## Round 10 (FINAL) change
+- controller.py = bit-exact history/iter_2.py behaviour (V 0.72, HEIGHT 0.44, stride steer) as long as
+  |yaw| has never exceeded 1.0 (unit-tested: zero output difference vs iter_2 on random obs). If the others
+  also revert to their r2 code the sim should replay the 4.195 m run up to t~8.5 (where r2 stalled at yaw>1).
+- Once |yaw| > 1.0 (latched in memory["lost"]), the r8 world-frame stride takes over (leg side/back-steps
+  toward world +x) -- only matters when the run is already going off-course.

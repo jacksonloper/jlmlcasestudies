@@ -1,13 +1,11 @@
-"""FL (front-left) leg controller -- round 7.
-Base = round-2/6 clock trot (phase = (2.0*t) mod 1, stance = phase in [0, DUTY)); timing unchanged.
-Round-7 diagnosis: in every run the body leans onto the FL corner during FL swing, the FL foot lands
-EARLY (before the clock says stance) while reaching forward on a stiff leg, and the body vaults over it:
-brake on the front-left => yaw +, left side thrown up => roll snaps + at t~1.5 (flips right in iters 5, 6).
-Changes (all feedback, inactive when the foot lands on time):
-  * early touchdown in late swing -> latch: stop reaching forward/extending, start sweeping back at once
-  * stance starts from wherever the foot was commanded (no jump), leveling extension eased in
-  * softer push when the FL corner is low (extension clip .055 -> .04, abd gain 1.3 -> 1.0)
-  * more swing clearance when the corner is low (+.04 -> +.06); yaw>0 no longer lengthens the forward reach
+"""FL (front-left) leg controller -- round 10 = EXACT revert to round 2 (best-ever, 4.2 m, upright 10 s).
+
+Clock trot, unchanged timing (all four limbs matched it in round 1):
+  phase = (2.0 * t) mod 1 for FL; stance = phase in [0, DUTY), swing otherwise.
+Round-2 changes (all FEEDBACK, so they fade out if the others fix the same problem):
+  * stronger corner leveling in stance, extra foot lift in swing when the FL corner is low
+  * abd catches roll (foot goes outward when the body falls to the left)
+  * stride scaled by yaw / y-drift to steer back to +x
 """
 import math
 
@@ -48,52 +46,25 @@ def control(t, obs, memory):
     wx = obs["torso_angvel"][0]
     y = obs["torso_pos"][1]
 
-    wz = obs["torso_angvel"][2]
-    wzf = memory.get("wzf", 0.0)
-    wzf += 0.12 * (wz - wzf)          # ~0.15 s low-pass
-    memory["wzf"] = wzf
-
     # Steering: yaw>0 (turned left) or y>0 (drifted left) -> left side strides longer.
-    steer = _clip(0.5 * yaw + 0.15 * wzf + 0.2 * _clip(y, -1.0, 1.0), -0.3, 0.3)
+    steer = _clip(0.5 * yaw + 0.3 * y, -0.3, 0.3)
+    stride = STRIDE * (1.0 + steer)
 
     # How far (m) the FL corner sits below level: pitch>0 = nose down, roll<0 = left down.
-    low = K_PITCH * HIP_X * math.sin(pitch) - K_ROLL * HIP_Y * (math.sin(roll) + _clip(0.08 * wx, -0.2, 0.2))
-
-    # yaw>0 lengthens only the rearward (pushing) end; forward reach never grows (it only brakes).
-    x_front = X_OFF + 0.5 * STRIDE * (1.0 + min(steer, 0.0))
-    x_rear = X_OFF - 0.5 * STRIDE * (1.0 + steer)
-    v_sweep = STRIDE * FREQ / DUTY            # m/s, stance foot speed relative to the hip
-    contact = bool(obs.get("foot_contact", False))
+    low = K_PITCH * HIP_X * math.sin(pitch) - K_ROLL * HIP_Y * math.sin(roll)
 
     if phase < DUTY:
         s = phase / DUTY
-        if not memory.get("in_stance", False):
-            memory["in_stance"] = True
-            memory["x0"] = memory.get("px", x_front)
-            memory["d0"] = memory.get("pd", HEIGHT)
-        memory["td"] = False
-        x0 = _clip(memory.get("x0", x_front), x_rear, x_front)
-        x = x0 + (x_rear - x0) * s
-        d_goal = HEIGHT + _clip(low, -0.07, 0.04)
-        w = min(1.0, s / 0.3)
-        d = memory.get("d0", HEIGHT) * (1.0 - w) + d_goal * w
+        x = X_OFF + stride * (0.5 - s)
+        d = HEIGHT + _clip(low, -0.04, 0.055)
     else:
         s = (phase - DUTY) / (1.0 - DUTY)
-        memory["in_stance"] = False
-        if (not memory.get("td", False)) and contact and s > 0.5 and t > 0.6:
-            memory["td"] = True               # landed early: stop reaching, give way
-        if memory.get("td", False):
-            x = max(memory.get("px", x_front) - v_sweep * 0.02, x_rear)
-            d = min(memory.get("pd", HEIGHT), HEIGHT)
-        else:
-            x = 0.5 * (x_front + x_rear) - 0.5 * (x_front - x_rear) * math.cos(math.pi * s)
-            # corner low -> ground is closer -> lift more so the swing foot does not drag
-            d = HEIGHT - (LIFT + _clip(low, 0.0, 0.06)) * math.sin(math.pi * s)
-    memory["px"] = x
-    memory["pd"] = d
+        x = X_OFF - 0.5 * stride * math.cos(math.pi * s)
+        # corner low -> ground is closer -> lift more so the swing foot does not drag
+        d = HEIGHT - (LIFT + _clip(low, 0.0, 0.04)) * math.sin(math.pi * s)
 
     # Roll catch: keep the leg at least world-vertical, splay further when falling left.
-    gain = 1.0 if roll < 0 else 0.6
+    gain = 1.3 if roll < 0 else 0.6
     abd = ABD_OUT + _clip(-gain * roll - 0.06 * wx, -0.15, 0.45)
 
     if abs(roll) > 1.2 or abs(pitch) > 1.0:   # hopeless: hold a crouch

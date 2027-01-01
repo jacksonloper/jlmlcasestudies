@@ -1,4 +1,9 @@
-"""FR limb controller, round 7: round-2/6 controller, but the stride now tracks
+"""FR limb controller, round 10 (= iter_8 which stayed upright, with DOWN 0.44, pitch gain 0.25,
+fixed +0.01 foot-forward shift; round 9 tall-front-leg changes undone: it rolled left at once).
+Round 9 text: FR limb controller, round 9 (iter_8 + anti-nose-dive: taller front leg DOWN 0.455,
+pitch->leg-extension gain 0.35, foot centre shifted forward with nose-low pitch).
+Round 8 text: FR limb controller, round 8 (iter_7 + stronger symmetric yaw steering, tilt
+stride-cut only above 0.5 rad, stride cap 0.32). Round 7 text: round-2/6 controller, but the stride now tracks
 the measured forward body speed (stride ~ v * stance time, 0.16..0.28 m) so my
 foot no longer stalls/brakes under a body moving ~1 m/s (iters 5 and 6 both
 toppled forward-right over a continuously planted FR foot). Yaw steering is
@@ -14,7 +19,7 @@ import math
 T = 0.5
 SWING = 0.4
 STRIDE = 0.16
-DOWN = 0.43        # hip-to-foot vertical distance (0.50 = straight)
+DOWN = 0.44        # hip-to-foot vertical distance (0.50 = straight)
 LIFT = 0.06
 ABD_OUT = -0.14    # FR: negative abd = foot outward (-y)
 RAMP = 0.4
@@ -66,11 +71,13 @@ def control(t, obs, memory):
     vfilt += 0.15 * (vf - vfilt)
     memory["vf"] = vfilt
     base = _clamp(vfilt * T * (1.0 - SWING), STRIDE, 0.28)
-    stride = base * (1.0 - _clamp(0.6 * yaw + 0.08 * wz, -0.25, 0.35))
-    # If the body is tilting a lot, calm down the stride.
+    stride = base * (1.0 - _clamp(0.8 * yaw + 0.08 * wz, -0.5, 0.45))
+    # Only calm the stride when tilting a LOT (round 7: cutting stride at
+    # |roll|>0.25 shortened the right side and fed a right-turn spiral).
     tilt = max(abs(roll), abs(pitch))
-    if tilt > 0.25:
-        stride *= _clamp(1.0 - 2.0 * (tilt - 0.25), 0.3, 1.0)
+    if tilt > 0.5:
+        stride *= _clamp(1.0 - 1.5 * (tilt - 0.5), 0.6, 1.0)
+    stride = min(stride, 0.32)
 
     if phase < SWING:
         s = phase / SWING
@@ -83,12 +90,15 @@ def control(t, obs, memory):
         lift = 0.0
         stance = True
 
+    # nose-low -> place/keep my front foot further forward to catch the body
+    x += 0.01
     x *= amp
     lift *= amp
     down = 0.50 - (0.50 - DOWN) * amp - lift
     if stance:
         # right side low / nose low -> extend my (front-right) leg; else shorten
-        down += _clamp(0.15 * roll + 0.20 * pitch, -0.04, 0.06) * amp
+        down += _clamp(0.15 * roll + 0.25 * pitch, -0.04, 0.05) * amp
+    down = min(down, 0.495)
 
     # Lateral balance: falling right (roll>0) -> foot further out; falling
     # left -> pull foot in under the body (pushes body back to the right).

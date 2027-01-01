@@ -1,4 +1,5 @@
-"""BL (back-left) limb controller -- round 2.
+"""BL (back-left) limb controller -- round 10 (FINAL): bit-exact round-2 behaviour (the 4.195 m run) while |yaw| has
+never exceeded 1.0; after that (latched) the round-8 world-frame heading-aware stride takes over.
 
 Open-loop trot keyed off the shared clock t (unchanged timing: T = 0.5 s, BL in phase with FR,
 anti-phase with FL/BR -- round-1 contact diagram confirmed all four agree on this), plus:
@@ -56,9 +57,32 @@ def control(t, obs, memory):
     tilt = max(abs(roll), abs(pitch))
     amp *= _clip(1.0 - (tilt - 0.15) / 0.35, 0.25, 1.0)
 
-    # heading hold: yawed left (yaw > 0) -> left leg strides longer -> steer right
-    steer = _clip(1.0 * yaw, -0.35, 0.35)
-    step = V_STANCE * DUTY * T * amp * (1.0 + steer)
+    # World-frame goal: my hip should move at V along world +x while the torso yaws back to 0.
+    # Desired hip velocity in the torso frame = R(-yaw)*(V,0) + w_des x r_hip; the stance foot moves
+    # opposite to it (x via hip/knee, y via abd). For small yaw this is ~ the old stride-length steer;
+    # for big yaw the leg side-steps / back-steps toward world +x instead of marching off-course.
+    if abs(yaw) > 1.0:
+        memory["lost"] = True
+    if not memory.get("lost", False):
+        # exact round-2 heading hold: yawed left (yaw > 0) -> left leg strides longer -> steer right
+        steer = _clip(1.0 * yaw, -0.35, 0.35)
+        step = V_STANCE * DUTY * T * amp * (1.0 + steer)
+        step_y = 0.0
+    else:
+        try:
+            wz = float(obs["torso_angvel"][2])
+            if not math.isfinite(wz):
+                wz = 0.0
+        except Exception:
+            wz = 0.0
+        w_des = _clip(-2.0 * yaw - 0.3 * wz, -1.5, 1.5)
+        vxb = _clip(V_STANCE * math.cos(yaw) - HIP_Y * w_des, -0.95, 0.95)
+        vyb = _clip(-V_STANCE * math.sin(yaw) + HIP_X * w_des, -0.45, 0.45)
+        a = 0.25
+        vxb = memory["vx"] = memory.get("vx", V_STANCE) + a * (vxb - memory.get("vx", V_STANCE))
+        vyb = memory["vy"] = memory.get("vy", 0.0) + a * (vyb - memory.get("vy", 0.0))
+        step = vxb * DUTY * T * amp
+        step_y = vyb * DUTY * T * amp
 
     # levelling: how far my hip is above where it would be on a level torso
     # (roll > 0 lifts the left side; pitch > 0 is nose-down, i.e. back up)
@@ -72,10 +96,12 @@ def control(t, obs, memory):
     if phase < DUTY:
         s = phase / DUTY
         x = X_OFF + step * (0.5 - s)
+        yo = step_y * (0.5 - s)
         down = height
     else:
         s = (phase - DUTY) / (1.0 - DUTY)
         x = X_OFF - 0.5 * step * math.cos(math.pi * s)
+        yo = -0.5 * step_y * math.cos(math.pi * s)
         lift = LIFT * (0.4 + 0.6 * _clip(t / RAMP, 0.0, 1.0)) * c
         down = height - lift * math.sin(math.pi * s)
 
@@ -83,4 +109,6 @@ def control(t, obs, memory):
 
     # falling toward my (left) side (roll < 0) -> plant foot further out
     abd = _clip(ABD - 0.6 * roll - 0.05 * wx, -0.05, 0.45)
+    if step_y != 0.0:
+        abd = _clip(abd + yo / max(down, 0.3), -0.30, 0.55)
     return [abd, hip, knee]

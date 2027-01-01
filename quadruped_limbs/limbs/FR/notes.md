@@ -109,3 +109,36 @@ If |roll| or |pitch| > 1 rad, I just stand still.
 - Next: if upright -> keep, maybe raise max stride / yaw gain slightly. If fell forward-right again -> also shift foot
   centre forward with speed (x offset +0.03..0.05) and lower DOWN to 0.41. If it got too fast/unstable because of longer
   strides -> cap base stride at 0.20. Still do NOT re-add abd sweep / yaw integral.
+
+## Round 7 RESULT: -0.66 m, but UPRIGHT all 10 s (first time since iter 3). Lost to YAW: turned RIGHT this time
+- vx ~1.0 till t=1.5, then roll -0.70 (left low) stumble at t=2 and yaw 0.17 -> -1.0, later spiralled to -2.8
+  (walked a clockwise circle, y=-3.1). Roll persistently left-low (-0.2..-0.5), pitch nose-low +0.1..0.3.
+- My fault in part: yaw<0 only lengthened my stride 25%, AND my tilt rule (|roll|>0.25 -> stride down to 30%)
+  shortened the right side exactly when left-low -> fed the right turn. Speed-tracked stride seems OK (no fall).
+
+## Round 8 changes (yaw only)
+- yaw->stride: 1 - clamp(0.8*yaw + 0.08*wz, -0.5, 0.45) (up to 150% when turned right, 55% when turned left).
+- Tilt stride-cut now only above 0.5 rad, floor 60%. Final stride capped at 0.32 m.
+- Next: if upright and yaw stays within +-0.5 -> keep as is for the final rounds (maybe max base stride 0.28->0.30).
+  If yaw now oscillates/flips left (others also fixed) -> gain 0.8 -> 0.6, clamp -0.35..0.4. If it fell -> back to
+  history/iter_7.py with only the tilt-rule change. Still no abd sweep / yaw integral.
+
+## Round 8 RESULT: -1.08 m, upright, but yaw spun RIGHT again (-0.8 at t=2.5, -1.7 by 4, then full circle backward)
+- Stronger yaw->stride did not prevent it. Real cause looks like a NOSE-DIVE: t=1.3-2.6 both BACK feet were in the air
+  the whole time, pitch +0.5 nose-low, roll -0.3; my FR foot planted continuously t=1.9-2.6 and the body pivoted
+  clockwise about it. vx peaked 1.4 m/s at 1.5. BR knee mean 0.85 (longer leg) vs my 1.14 -> rear rides higher than front.
+
+## Round 9 changes (pitch only; yaw/stride logic = iter_8)
+- DOWN 0.43 -> 0.455 (taller front), stance pitch gain 0.20 -> 0.35 (clamp -0.04..+0.04, down capped 0.495).
+- Foot centre x shifted forward: +0.015 + clamp(0.12*pitch, -0.015, 0.05) (nose-low -> foot further ahead).
+- Next (FINAL round): if upright and pitch smaller/back feet touching -> keep as is. If nose-up/rear dragging or it fell
+  backward -> DOWN back to 0.44 and x shift 0. If anything got worse with no clear cause -> history/iter_2.py is the
+  best-scoring code (4.20 m) though the others have changed since. Still no abd sweep / yaw integral.
+
+## Round 9 RESULT: -0.04 m, FELL at t~2.5 (rolled over RIGHT after yaw -1.5)
+- Roll went left-low immediately (-0.28 at 0.5 s, -0.46 at 1.0) - new; my taller front-right leg (DOWN 0.455 + pitch
+  extension) probably tipped the body toward the short BL leg (BL knee mean 1.25). Pitch was small though. Duties 0.06-0.10.
+
+## Round 10 (FINAL) changes
+- Back to iter_8 (upright in rounds 7-8) with mild leftovers: DOWN 0.44, pitch gain 0.25 (clamp -0.04..+0.05),
+  fixed foot-forward shift +0.01 (no pitch-dependent shift). Yaw/stride logic unchanged from iter_8.

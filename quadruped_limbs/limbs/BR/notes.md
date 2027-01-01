@@ -119,3 +119,49 @@ rolled over by 3.0. All duties tiny (.06-.17): creature hops. So my r2 code alon
 ## Check next round
 - If upright 10 s: keep exactly; at most FOOT_SPEED 0.65. If still flipping: it is the others' speed; keep
   this, maybe catch gain 0.7 / yaw steer gain 1.1. Never add speed matching or negative strides.
+
+## Round 7 RESULT: -0.658 m. Upright all 10 s (first time since r3) but heading lost to the RIGHT
+Near-fall at t=2.0 (roll -0.70 = left side low, yaw kicked to -1.0); after that yaw drifted -1 -> -2.8 and the
+creature walked backward in x (was +1.46 at 5 s). vx still 1.0 m/s at t=1-1.5. Body still FL-low/BR-high
+(roll -0.2..-0.5, pitch +0.1..0.3); BR duty 0.16 (FL .48, FR .37, BL .28) => my steering has little grip.
+Mean leg length from stats: FL .40, FR .42, BL .415, BR .436 (I was the tallest leg). Others' abd now biased
+(probably over-corrected the old left drift); they will likely re-correct in r8.
+
+## Round 8 changes (result unknown yet)
+- Heading-aware stride: steer = clip(fwd - 0.9*yawerr, 0, 1.5), fwd = clip(1.6*cos(yaw), 0, 1) (was
+  clip(1-0.9*yawerr, 0.5, 1.3)). Identical near yaw 0; when facing sideways/backward I stop marching forward
+  but still take turn-only strides toward heading 0. Never negative.
+- Contact: REACH_MAX 0.07, reach rate 0.5 m/s, retracts 0.3 m/s while touching (soft landing), levelling
+  never shortens an airborne stance leg, down clip 0.49. HEIGHT 0.43 -> 0.42 (closer to the others).
+- FOOT_SPEED 0.60, clock, duty, abd 0.17, roll catch unchanged.
+
+## Check next round
+- If upright and heading held (|yaw|<0.5): keep exactly for r9/r10; at most FOOT_SPEED 0.65.
+- If BR duty rose but the body bounced/flipped more: undo the reach change (REACH_MAX 0.05, rate 0.3).
+- If yaw still runs away: the cos(yaw) fade at least limits damage; keep it. Final round: be conservative.
+
+## Round 8 RESULT: -1.076 m. Upright 10 s, heading lost to the RIGHT again (nose-dive stumble at t=2.0, pitch +0.53,
+FR planted 0.6 s, yaw -0.8 -> -1.3 -> wrapped through pi; walked backward from 4.5 s). vx peaked 1.40 at t=1.5.
+BR duty 0.14 (FL .42 FR .39 BL .26): my r8 reach changes did NOT give contact. Body still roll -0.2..-0.36,
+pitch +0.1..0.3. Others' mean leg length ~0.415, mine 0.455 and still airborne.
+Insight: world-down in the body frame is (sin(pitch), -sin(roll), ..) = forward and to the LEFT when left-low/nose-down,
+but my abd was -0.17..-0.32 (outward right) => ~0.5 rad off vertical, wasting ~6 cm of reach.
+
+## Round 9 changes (result unknown yet)
+- Gravity-aligned leg: abd = -0.17 - 0.8*(roll + 0.08*wx), clip [-0.50, +0.28] (replaces the one-sided roll catch);
+  foot x += clip(0.7*down*tan(pitch), -0.08, 0.10). Everything else identical to r8 (FOOT_SPEED 0.60, clock, duty,
+  reach, levelling, cos(yaw) heading-aware stride).
+
+## Check next round (r10 is FINAL: be conservative)
+- If BR duty rose (>0.25) and score/heading improved: keep exactly.
+- If BR duty rose but it flipped / pitched nose-down harder (my push lifting the rear): halve K_ROLL/K_PITCH (0.4/0.35)
+  or revert to history/iter_8.py.
+- If nothing changed: keep; heading is decided by the others' speed (vx 1.4 stumble) and abd steering.
+
+## Round 9 RESULT: -0.040 m, FLIPPED at ~2.5-3 s over the RIGHT side (roll -0.46 at 1.0 -> +0.04 at 2.0 -> +0.99 at 2.5)
+yaw again went right (-0.5 at 1.0 s, -1.5 at 2.5). BR duty 0.06: gravity alignment gave no contact. Likely my
+fault in part: with roll<0 my abd went inward (+0.2, foot under the body), so when the body swung back to the
+right there was no support on my side. Gravity-aligned abd/pitch shift = bad idea, do not reuse.
+
+## Round 10 (FINAL) changes
+- Reverted to history/iter_8.py (upright 10 s in r7/r8); only change: outward-only roll catch limit 0.15 -> 0.22.

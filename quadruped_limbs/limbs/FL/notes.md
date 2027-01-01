@@ -114,3 +114,50 @@ What the report showed:
 2. If it now falls LEFT/forward onto FL (roll<0, pitch>0 growing): the latch makes FL too soft -> floor the latched d at
    HEIGHT-0.04 and restore extension clip 0.055.
 3. If upright 10 s: change nothing structural; STRIDE 0.18 -> 0.20 at most. Final rounds: prefer stability.
+
+## Round 7 result -> -0.658 m, upright all 10 s but SAGGED onto FL corner and spun RIGHT
+- Vault/right-flip is gone (roll at 1.5 = -0.32, not +), but overcorrected: roll -0.3..-0.7, pitch +0.2..0.3 throughout,
+  FL duty 0.48 (BR 0.16), yaw -0.25@1.5 -> -1.0@2.0 -> -2.5 by 7 s, so it walked backwards in world x. x=1.14 at t=2 (fast start).
+- Cause on my side: latched leg stayed SHORT (d=min(pd,HEIGHT) kept the swing lift) + softer push => FL too soft;
+  FL loaded and sweeping back while BR is in the air = yaw negative.
+- So iter 6 (stiff) flips right / yaw +, iter 7 (soft) sags left / yaw -. Truth is in between.
+
+## Round 8 changes (midpoint between iter 6 and 7)
+- Latch kept, but latched d re-extends to HEIGHT at 0.4 m/s (+0.008/tick). Stance ease-in 30% -> 20%.
+- Extension clip +0.04 -> +0.05; abd roll gain 1.0 -> 1.15.
+- Steer clip [-0.3,0.3] -> [-0.6,0.3]: for yaw<0 FL stride shrinks up to 60% (gain unchanged 0.5).
+
+## What to check next round
+1. Upright + yaw small: change NOTHING for the final rounds (maybe STRIDE 0.20).
+2. Still sagging left / yaw negative: extension clip 0.055, abd gain 1.3, latched d target HEIGHT+0.02.
+3. Flips right / yaw + again (as iter 5/6): go back toward iter 7 softness (clip 0.04, abd 1.0) but keep the re-extend.
+
+## Round 8 result -> -1.076 m, upright 10 s, but yaw ran away NEGATIVE again (-0.8@2.5, -1.7@4, wrapped through pi) 
+- Path speed is fine (0.8-1.4 m/s until t=2: x=1.22; later ~0.9 m/s BACKWARDS in world x). Heading is the whole score.
+- Still sagging on FL: roll -0.2..-0.36, pitch +0.1..+0.5 (nose dive at t=2.0-2.5, FR stuck down 1.9-2.5), FL duty .42, BR .14.
+- FL knee tracking err 0.24 rad, saturated 9%: the servo sags under load => leg ~2-3 cm shorter than commanded.
+- Stride steering saturated (-0.6) and still did not hold yaw. Differential stride has NEVER held yaw in 8 rounds.
+
+## Round 9 changes
+- Firmer (notes option 2): extension clip .05 -> .055, abd roll gain 1.15 -> 1.3 (latch + re-extend kept).
+- Stance knee load compensation: knee target -= lowpass(clip(0.5*(knee_actual - prev_target), 0, 0.12)) while in contact.
+- Re-added abd stance sweep as yaw actuator, now CENTRED (abd += amp*(2s-1) in stance, returns in swing), so the mean
+  splay/support width is unchanged (iter 4's version narrowed support). amp = clip(0.4*yaw + 0.2*wzf, +-0.14) rad.
+  Sign: yaw>0 -> foot sweeps toward +y in stance. (iter 4 with this sign had the best yaw before falling for roll reasons.)
+- Stride steer unchanged (0.5*yaw + 0.15*wzf + 0.2*y, clip [-0.6, 0.3]).
+
+## What to check next (final) round
+1. Yaw held (|yaw|<0.5) and upright: CHANGE NOTHING for round 10.
+2. Yaw oscillating with growing amplitude (everyone added yaw gain): halve sweep (0.2*yaw, clip 0.08), keep the rest.
+3. Flipped right early (roll + snap at ~1.5 s, like iters 5/6): FL too stiff -> remove knee compensation, clip .05, abd 1.15
+   (= iter 8 + sweep). 
+4. Yaw still runs away the same sign as before and faster: sweep sign wrong -> set amp 0 (history/iter_8.py).
+5. Best-ever run is history/iter_2.py (4.2 m) but the others have changed since; reverting alone (iter 6) did not restore it.
+
+## Round 9 result -> -0.040 m, FLIPPED RIGHT at ~2.5 s (roll -0.46@1.0 -> +0.04@2.0 -> +0.99@2.5), yaw -0.5 by t=1, slow start (x=.19@1s)
+- Firmer FL + knee compensation + centred abd sweep did not help. Seven rounds of added feedback (by all four) only hurt:
+  4.2, 4.0, 3.7, 1.8, 1.4, -0.7, -1.1, -0.04.
+
+## Round 10 (final): controller.py = history/iter_2.py byte-for-byte logic (only the docstring line differs)
+- Rationale: iter 2 is the only fast, 10 s-upright run and the obvious common fallback for all four authors in the last round.
+  No extras (iter 6 = iter 2 + extras flipped).
