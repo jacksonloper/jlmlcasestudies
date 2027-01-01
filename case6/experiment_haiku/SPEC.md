@@ -82,6 +82,20 @@ the pole falls** (or at t = 10 s if it never falls). Distance walked after the p
   just as far as before. The report has a table of the pole's lean over time.
 - Each round's report now includes the pole's fall time and that lean table.
 
+## NEW FROM ROUND 13: the pole is harder
+Rounds 11 and 12 kept the pole up for the full 10 s (scores +7.712 m and +8.119 m), so the challenge has
+been made harder. **From round 13 on, the pole counts as fallen the first time it leans more than 0.20 rad
+(about 11 degrees) from the world vertical**, instead of 0.38 rad. Nothing else about the pole, the
+creature, the observations or the scoring has changed: the score is still the torso x position when the
+pole falls, or at t = 10 s if it never does.
+
+- `results/hard_pole_preview.md` shows the four round-12 controllers run again, unchanged, under the new
+  limit: the pole fell at 2.30 s and the score was +0.649 m. Its lean table shows where the lean peaks.
+- In that run the lean stayed at or below about 0.11 rad once the trot was steady (after about 4 s). The
+  trouble is the first few seconds.
+- The lean is measured from the world vertical, so it includes any tilt of the torso itself, not just the
+  pole bending at its joint.
+
 ## The haiku channel
 After each round's results are published, and before anyone rewrites code, every author writes ONE haiku
 (three lines, 5-7-5 syllables). It is the only message you may send to the other authors.

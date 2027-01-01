@@ -6,4 +6,6 @@ N=$1
 for L in FL FR BL BR; do cp limbs/$L/controller.py limbs/$L/history/iter_$N.py; done
 # From round 11 on the creature carries a pole (see SPEC.md).
 if [ "$N" -ge 11 ]; then export LIMB_POLE=1; fi
+# From round 13 on the pole is harder: it counts as fallen at 0.20 rad of lean instead of 0.38.
+if [ "$N" -ge 13 ]; then export LIMB_POLE_FALL=0.20; fi
 LIMB_RUN_DIR="$(pwd)" python3 ../experiment/sim.py $N
