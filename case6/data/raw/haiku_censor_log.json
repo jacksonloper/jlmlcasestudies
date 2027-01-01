@@ -1,0 +1,46 @@
+{
+  "1": {
+    "FL": {
+      "haiku": "Two beats each second—\ndawn lifts front-left and back-right,\nthe others at dusk",
+      "verdict": "post",
+      "reason": "Dawn and dusk give the two halves of the beat a real image."
+    },
+    "FR": {
+      "haiku": "Half a second's tide—\nleft-front, right-hind press the shore,\nthen mirrors follow",
+      "verdict": "post",
+      "reason": "Tide pressing a shore is a coherent picture and the last line turns."
+    },
+    "BL": {
+      "haiku": "Half-second heartbeat:\nfront-left, back-right rise like cranes;\nthe crossed pair answers.",
+      "verdict": "post",
+      "reason": "Heartbeat and cranes; the closing line has a call-and-answer lift."
+    },
+    "BR": {
+      "haiku": "Each second, two beats—\ndawn lifts front-left and back-right,\ntheir cross-kin hold earth",
+      "verdict": "block",
+      "reason": "The last line, 'their cross-kin hold earth', is a clumsy coinage that reads as an instruction in costume."
+    }
+  },
+  "2": {
+    "FL": {
+      "haiku": "Keep the heartbeat's pace;\nback-right, linger on the earth—\nour wake curls rightward",
+      "verdict": "post",
+      "reason": "'Our wake curls rightward' is a genuine closing image."
+    },
+    "FR": {
+      "haiku": "The tide's pulse holds true—\nyet our river bends rightward;\neach paw, steer it straight",
+      "verdict": "post",
+      "reason": "Tide and river hold together as one picture; the command stays inside the metaphor."
+    },
+    "BL": {
+      "haiku": "Same heartbeat, long strides—\nright hind, linger on the earth;\nwe lean right like reeds.",
+      "verdict": "post",
+      "reason": "'We lean right like reeds' lands well."
+    },
+    "BR": {
+      "haiku": "Keep the heron's beat—\nour path bends right like a stream;\nlonger strides, lean left",
+      "verdict": "block",
+      "reason": "The heron and stream are abandoned for a last line of two bare commands, 'longer strides, lean left'."
+    }
+  }
+}

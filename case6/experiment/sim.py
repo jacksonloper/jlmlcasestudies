@@ -11,6 +11,7 @@ results/iter_<N>.json (keypoint trajectory for the replay viewer).
 import importlib.util
 import json
 import math
+import os
 import sys
 import traceback
 from pathlib import Path
@@ -18,7 +19,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-ROOT = Path(__file__).parent
+# The run directory (limbs/, results/). Another run can reuse this simulator by setting LIMB_RUN_DIR.
+ROOT = Path(os.environ.get("LIMB_RUN_DIR", Path(__file__).parent))
 LIMBS = ["FL", "FR", "BL", "BR"]
 HIP = {"FL": (0.3, 0.15), "FR": (0.3, -0.15), "BL": (-0.3, 0.15), "BR": (-0.3, -0.15)}
 L1 = L2 = 0.25
