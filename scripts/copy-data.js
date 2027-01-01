@@ -131,3 +131,20 @@ if (existsSync(case5Dir)) {
 
   console.log('Case5-specific files copied successfully!');
 }
+
+// Copy the case6 arena definition (engine, example bots, agent instructions) so it is served at /case6/
+const case6Dir = join(rootDir, 'case6', 'arena');
+const targetCase6Dir = join(__dirname, '..', 'public', 'case6');
+if (existsSync(case6Dir)) {
+  mkdirSync(targetCase6Dir, { recursive: true });
+  const case6Files = readdirSync(case6Dir);
+
+  console.log(`\nCopying ${case6Files.length} case6 arena files to public/case6`);
+
+  case6Files.forEach(file => {
+    copyFileSync(join(case6Dir, file), join(targetCase6Dir, file));
+    console.log(`  ✓ Copied ${file}`);
+  });
+
+  console.log('Case6 arena files copied successfully!');
+}

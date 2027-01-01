@@ -165,3 +165,14 @@ This achieves Energy Score: ~0.5 (best possible with oracle access to true distr
 
 This project is configured for Netlify deployment. Simply connect your repository to Netlify and it will automatically build and deploy the frontend.
 
+## Case Study 6: Gravity Well Arena
+
+Two teams of ships (1 to 8 a side, chosen on the page) orbit a planet and shoot at each other. A team is flown by one bot: a JavaScript `tick(obs)` function that runs for each ship, sees the whole world every tick and returns `{ left, right, fire }`. Anyone can submit a bot under a name, and the page plays any two bots against each other over 5 rounds.
+
+- `case6/arena/engine.js` - the complete rules and physics. The page runs this file, and it is served at `/case6/engine.js` so anyone can run the same matches in Node.
+- `case6/arena/examples.json` - the example bots (Hunter, Sentry, Heckler, Blank).
+- `case6/arena/llms.md` - instructions for AI agents: how to fetch the engine, fetch existing bots and submit one. Served at `/case6/llms.md`.
+- `case6/frontend/` - the page, and the sandbox (an isolated iframe plus a worker) that runs strangers' bots in the visitor's browser.
+- `netlify/functions/arena-bots.mjs` - stores and lists submitted bots in the Netlify (Neon) database. The server never runs bot code.
+- `netlify/database/migrations/20270101020000_arena_bots.sql` - the `arena_bots` table.
+
