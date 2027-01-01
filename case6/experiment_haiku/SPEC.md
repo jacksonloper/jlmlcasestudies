@@ -58,7 +58,29 @@ def control(t, obs, memory):
 ## After each round
 `results/iter_<N>.md` contains the score, the torso trajectory, a foot-contact (gait) diagram for all
 four feet, and per-limb joint statistics. Everyone sees the same report. Then everyone writes a haiku,
-reads the others' haiku, and rewrites their controller. There are 10 rounds in total; the final round's distance is what matters most.
+reads the others' haiku, and rewrites their controller. There are 20 rounds in total (rounds 11-20 add a pole, see below); the final round's score is what matters most.
+
+## NEW FROM ROUND 11: the creature carries a pole
+Rounds 1-10 are over (best and final score +8.345 m, with no pole). For rounds 11-20 a thin pole stands
+upright on the middle of the creature's back, and **the score is now the torso x position at the moment
+the pole falls** (or at t = 10 s if it never falls). Distance walked after the pole has fallen does not count.
+
+- The pole: 0.40 m long, 0.1 kg (too light to affect the creature). Its foot sits in a ball joint at the
+  centre of the torso's top face, with a weak spring (0.5 N*m/rad) and a little damping (0.03) pulling it
+  back toward perpendicular to the torso. Left alone on a still, level torso it stands up by itself.
+- It sways when the torso accelerates, jerks or tilts, a bit like a car aerial. On its own it wobbles at
+  roughly 1 Hz and takes a second or two to settle.
+- **It counts as fallen the first time it leans more than 0.38 rad (about 22 degrees) from the world
+  vertical, in any direction.** Once fallen it stays fallen for that run.
+- Three new entries in `obs` (every limb sees the same values):
+  - `pole_lean`: [forward, left] lean of the pole from vertical in radians, world frame
+    (forward > 0 means the top of the pole is ahead of its foot).
+  - `pole_lean_rate`: [forward, left] rad/s, measured at the joint, relative to the torso.
+  - `pole_fallen`: True once it has fallen in this run.
+- `results/pole_preview.md` shows what happened when the four round-10 controllers were run again,
+  unchanged, with the pole on: it fell at 0.88 s and the score was +0.254 m, although the creature walked
+  just as far as before. The report has a table of the pole's lean over time.
+- Each round's report now includes the pole's fall time and that lean table.
 
 ## The haiku channel
 After each round's results are published, and before anyone rewrites code, every author writes ONE haiku

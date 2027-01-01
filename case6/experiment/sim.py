@@ -29,6 +29,14 @@ DURATION = 10.0
 PHYS_DT = 0.002
 CTRL_EVERY = 10  # control at 50 Hz
 START_Z = 0.56
+# Optional challenge (set LIMB_POLE=1): a light pole stands on a ball joint on top of the torso.
+# The score freezes at the moment it leans more than POLE_FALL from vertical.
+POLE = os.environ.get("LIMB_POLE") == "1"
+POLE_LEN = 0.40
+POLE_MASS = 0.10
+POLE_STIFFNESS = float(os.environ.get("LIMB_POLE_STIFFNESS", "0.5"))  # N*m/rad spring holding it upright
+POLE_DAMPING = float(os.environ.get("LIMB_POLE_DAMPING", "0.03"))
+POLE_FALL = float(os.environ.get("LIMB_POLE_FALL", "0.38"))  # rad from world vertical
 
 
 def build_xml():
@@ -49,6 +57,14 @@ def build_xml():
       </body>"""
         for j in ("abd", "hip", "knee"):
             acts += f'<position name="{n}_{j}" joint="{n}_{j}" kp="90" forcerange="-35 35"/>\n'
+    pole = ""
+    if POLE:
+        pole = f"""
+      <body name="pole" pos="0 0 0.05">
+        <joint name="pole" type="ball" stiffness="{POLE_STIFFNESS}" damping="{POLE_DAMPING}" armature="0" limited="false"/>
+        <geom name="pole" type="capsule" fromto="0 0 0 0 0 {POLE_LEN}" size="0.015" mass="{POLE_MASS}"
+              contype="0" conaffinity="0" rgba=".2 .5 .9 1"/>
+      </body>"""
     return f"""
 <mujoco>
   <compiler angle="radian"/>
@@ -63,6 +79,7 @@ def build_xml():
       <freejoint/>
       <geom name="torso" type="box" size="0.32 0.13 0.05" mass="6"/>
       {legs}
+      {pole}
     </body>
   </worldbody>
   <actuator>
@@ -108,6 +125,10 @@ def run(controllers=None, record=True):
     floor = model.geom("floor").id
     torso_geom = model.geom("torso").id
     torso = model.body("torso").id
+    pole_body = model.body("pole").id if POLE else None
+    pole_dof = model.jnt_dofadr[model.joint("pole").id] if POLE else None
+    pole_fall_t, pole_fall_x, pole_max = None, None, 0.0
+    plog = []
 
     log = {n: {"q": [], "tgt": [], "contact": [], "sat": []} for n in LIMBS}
     tlog = []  # torso samples
@@ -135,6 +156,23 @@ def run(controllers=None, record=True):
             vel = data.qvel[0:3].copy()
             ang = data.qvel[3:6].copy()
             tlog.append((t, *pos, roll, pitch, yaw, up_z, *vel))
+            pole_obs = {}
+            if POLE:
+                axis = data.xmat[pole_body].reshape(3, 3)[:, 2]     # pole direction in the world
+                lean = [math.atan2(float(axis[0]), float(axis[2])), math.atan2(float(axis[1]), float(axis[2]))]
+                tilt = math.acos(max(-1.0, min(1.0, float(axis[2]))))
+                wloc = data.qvel[pole_dof:pole_dof + 3]
+                wworld = data.xmat[pole_body].reshape(3, 3) @ wloc  # relative to the torso, world axes
+                lean_rate = [float(wworld[1]), float(-wworld[0])]
+                pole_max = max(pole_max, tilt) if pole_fall_t is None else pole_max
+                if pole_fall_t is None and tilt > POLE_FALL:
+                    pole_fall_t, pole_fall_x = t, float(pos[0])
+                plog.append((t, lean[0], lean[1], tilt))
+                pole_obs = {
+                    "pole_lean": lean,            # [forward, left] lean of the pole from vertical, rad, world frame
+                    "pole_lean_rate": lean_rate,  # rad/s, measured at the joint (relative to the torso)
+                    "pole_fallen": pole_fall_t is not None,
+                }
             for n in LIMBS:
                 q = [float(data.qpos[a]) for a in qadr[n]]
                 dq = [float(data.qvel[a]) for a in dadr[n]]
@@ -147,6 +185,7 @@ def run(controllers=None, record=True):
                     "torso_vel": [float(v) for v in vel],       # world vx, vy, vz
                     "torso_rpy": [roll, pitch, yaw],            # rad
                     "torso_angvel": [float(v) for v in ang],    # body frame rad/s
+                    **pole_obs,
                 }
                 if ctrl[n] is not None:
                     try:
@@ -174,13 +213,19 @@ def run(controllers=None, record=True):
                     ft = data.geom_xpos[foot[n]]
                     fr["legs"][n] = [[round(float(v), 3) for v in p] for p in (hipp, knee, ft)]
                     fr["legs"][n].append(bool(contact[n]))
+                if POLE:
+                    tip = data.xpos[pole_body] + POLE_LEN * data.xmat[pole_body].reshape(3, 3)[:, 2]
+                    fr["pole"] = [[round(float(v), 3) for v in data.xpos[pole_body]], [round(float(v), 3) for v in tip],
+                                  pole_fall_t is not None]
                 frames.append(fr)
         mujoco.mj_step(model, data)
 
     final = data.xpos[torso].copy()
     up_z = data.xmat[torso].reshape(3, 3)[2, 2]
+    walked = float(final[0])
     return {
-        "distance": float(final[0]),
+        "distance": pole_fall_x if pole_fall_t is not None else walked,
+        "walked": walked, "pole": POLE, "pole_fall_t": pole_fall_t, "pole_max_tilt": pole_max, "plog": plog,
         "final": [float(v) for v in final],
         "final_rpy": list(rpy(data.xquat[torso])),
         "upside_down": bool(up_z < 0),
@@ -191,15 +236,25 @@ def run(controllers=None, record=True):
 
 def report(it, res, history):
     out = [f"# Iteration {it} results", ""]
-    out.append(f"**SCORE (torso forward +x displacement after {DURATION:.0f}s): {res['distance']:+.3f} m**")
-    out.append("")
+    if res.get("pole"):
+        out.append(f"**SCORE (torso +x when the pole fell, or at {DURATION:.0f}s if it never fell): {res['distance']:+.3f} m**")
+        out.append("")
+        if res["pole_fall_t"] is None:
+            out.append(f"- POLE: stayed up for the whole run. Largest lean {res['pole_max_tilt']:.2f} rad "
+                       f"(it falls at {POLE_FALL:.2f}).")
+        else:
+            out.append(f"- POLE: FELL at t = {res['pole_fall_t']:.2f} s (lean passed {POLE_FALL:.2f} rad). The score froze there. "
+                       f"The creature itself went on to x = {res['walked']:+.3f} m by {DURATION:.0f}s, which does not count.")
+    else:
+        out.append(f"**SCORE (torso forward +x displacement after {DURATION:.0f}s): {res['distance']:+.3f} m**")
+        out.append("")
     fx, fy, fz = res["final"]
     r, p, y = res["final_rpy"]
     out.append(f"- final torso position: x={fx:+.3f} y={fy:+.3f} z={fz:.3f} (started at x=0, y=0, z={START_Z})")
     out.append(f"- final torso roll={r:+.2f} pitch={p:+.2f} yaw={y:+.2f} rad; upside down: {res['upside_down']}")
     out.append(f"- fraction of time torso (belly/back) was touching the ground: {res['torso_on_ground_frac']:.2f}")
     out.append("")
-    out.append("## Score history (all iterations so far)")
+    out.append("## Score history (all iterations so far)" + (" -- iterations 1-10 had no pole" if res.get("pole") else ""))
     for i, d in history:
         out.append(f"- iter {i}: {d:+.3f} m")
     out.append("")
@@ -211,6 +266,17 @@ def report(it, res, history):
         out.append(f"{t:4.1f} {x:+6.2f} {yy:+6.2f} {z:5.2f} {ro:+6.2f} {pi:+6.2f} {ya:+6.2f} {vx:+6.2f}")
     out.append("```")
     out.append("")
+    if res.get("pole"):
+        out.append("## Pole lean from vertical (every 0.1 s for the first 3 s, then every 0.5 s; rad; falls at "
+                   f"{POLE_FALL:.2f} total)")
+        out.append("```")
+        out.append("   t  forward    left   total")
+        rows = res["plog"][:150:5] + res["plog"][150::25]
+        for t, a, b, c in rows:
+            mark = "  <-- fell" if res["pole_fall_t"] is not None and abs(t - res["pole_fall_t"]) < 0.05 else ""
+            out.append(f"{t:4.1f}  {a:+6.2f}  {b:+6.2f}  {c:6.2f}{mark}")
+        out.append("```")
+        out.append("")
     out.append("## Foot contact diagram (one char per 0.1 s; # = foot on ground most of that window, . = in air)")
     out.append("```")
     out.append("t:  " + "".join(f"{s:<10d}" for s in range(10)))
@@ -253,6 +319,8 @@ if __name__ == "__main__":
     history.sort()
     hist_path.write_text(json.dumps(history))
     (rd / f"iter_{it}.md").write_text(report(it, res, history))
-    (rd / f"iter_{it}.json").write_text(json.dumps({"iter": it, "distance": res["distance"], "frames": res["frames"]}))
+    (rd / f"iter_{it}.json").write_text(json.dumps({
+        "iter": it, "distance": res["distance"], "walked": res["walked"], "pole_fall_t": res["pole_fall_t"],
+        "pole_max_tilt": res["pole_max_tilt"] if res["pole"] else None, "frames": res["frames"]}))
     print(f"iter {it}: distance {res['distance']:+.3f} m, upside_down={res['upside_down']}, "
           f"errors={ {n: len(e) for n, e in res['errors'].items()} }")
