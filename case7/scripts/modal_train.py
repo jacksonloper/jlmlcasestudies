@@ -15,6 +15,13 @@ The simulator and the trainer are in tag_es.py.
 trains the second experiment instead: the same arena with bots that see
 everything, using the attention network in tag_omni_es.py. It writes
 case7/data/tag_omni.json.
+
+    modal run case7/scripts/modal_train.py --ppo local
+    modal run case7/scripts/modal_train.py --ppo omni
+
+train the third experiment: either kind of bot with PPO instead of evolution
+strategies (tag_ppo.py). They write case7/data/tag_ppo_local.json and
+case7/data/tag_ppo_omni.json.
 """
 
 import json
@@ -31,6 +38,7 @@ image = (
     .pip_install("jax[cuda12]", "optax", "numpy")
     .add_local_file(HERE / "tag_es.py", "/root/tag_es.py")
     .add_local_file(HERE / "tag_omni_es.py", "/root/tag_omni_es.py")
+    .add_local_file(HERE / "tag_ppo.py", "/root/tag_ppo.py")
 )
 
 
@@ -44,14 +52,27 @@ def train_remote(omni=False, **kwargs):
     return (tag_omni_es if omni else tag_es).train(**kwargs)
 
 
+@app.function(image=image, gpu="T4", timeout=4 * 60 * 60)
+def train_ppo_remote(**kwargs):
+    import jax
+    import tag_ppo
+
+    print("JAX devices:", jax.devices())
+    return tag_ppo.train(**kwargs)
+
+
 @app.local_entrypoint()
 def main(seed: int = 0, generations: int = 500, half_pop: int = 128, episodes: int = 8,
          sigma: float = 0.08, lr: float = 0.02, snapshot_every: int = 20, output_suffix: str = "",
-         omni: bool = False):
-    if omni and not output_suffix:
-        output_suffix = "_omni"
-    out = train_remote.remote(omni=omni, seed=seed, generations=generations, half_pop=half_pop,
-                              episodes=episodes, sigma=sigma, lr=lr, snapshot_every=snapshot_every)
+         omni: bool = False, ppo: str = "", iterations: int = 1500, n_envs: int = 1024):
+    if ppo:
+        output_suffix = output_suffix or f"_ppo_{ppo}"
+        out = train_ppo_remote.remote(kind=ppo, seed=seed, iterations=iterations, n_envs=n_envs)
+    else:
+        if omni and not output_suffix:
+            output_suffix = "_omni"
+        out = train_remote.remote(omni=omni, seed=seed, generations=generations, half_pop=half_pop,
+                                  episodes=episodes, sigma=sigma, lr=lr, snapshot_every=snapshot_every)
     path = HERE.parent / "data" / f"tag{output_suffix}.json"
     path.write_text(json.dumps(out, separators=(",", ":")))
     last = out["history"][-1]

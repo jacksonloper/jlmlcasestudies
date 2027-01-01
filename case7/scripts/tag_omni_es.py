@@ -48,18 +48,28 @@ SHAPES = [
 N_PARAMS = sum(math.prod(shape) for _, shape in SHAPES)
 
 
-def unpack(theta):
+def shapes_for(self_size=P["SELF"], outputs=2):
+    """The same network with a different number of own-state inputs or outputs (the PPO critic uses this)."""
+    return [
+        ("embed_w", (P["D"], P["TOKEN"])), ("embed_b", (P["D"],)),
+        ("query_w", (P["HEADS"] * P["D"], self_size)), ("query_b", (P["HEADS"] * P["D"],)),
+        ("hidden_w", (P["HIDDEN"], P["HEADS"] * P["D"] + self_size)), ("hidden_b", (P["HIDDEN"],)),
+        ("out_w", (outputs, P["HIDDEN"])), ("out_b", (outputs,)),
+    ]
+
+
+def unpack(theta, shapes=SHAPES):
     out, i = {}, 0
-    for name, shape in SHAPES:
+    for name, shape in shapes:
         n = math.prod(shape)
         out[name] = theta[i:i + n].reshape(shape)
         i += n
     return out
 
 
-def init_theta(key):
+def init_theta(key, shapes=SHAPES):
     parts = []
-    for name, shape in SHAPES:
+    for name, shape in shapes:
         key, k = jax.random.split(key)
         if name.endswith("_w"):
             parts.append((jax.random.normal(k, shape) / math.sqrt(shape[1])).reshape(-1))
@@ -101,14 +111,19 @@ def observe(s, obstacles):
 
 def policy(theta, me, tokens, real):
     """One bot: me (SELF,), tokens (M, TOKEN), real (M,) -> (steer, throttle)."""
-    w = unpack(theta)
+    return jnp.tanh(pre(theta, me, tokens, real))
+
+
+def pre(theta, me, tokens, real, shapes=SHAPES):
+    """The network's output before the final squashing to [-1, 1]."""
+    w = unpack(theta, shapes)
     e = jnp.tanh(tokens @ w["embed_w"].T + w["embed_b"])                      # (M, D)
     q = (w["query_w"] @ me + w["query_b"]).reshape(P["HEADS"], P["D"])        # (HEADS, D)
     score = q @ e.T / math.sqrt(P["D"])                                       # (HEADS, M)
     attn = jax.nn.softmax(jnp.where(real[None, :], score, -1e9), axis=-1)
     pooled = (attn @ e).reshape(-1)                                           # (HEADS * D,)
     h = jnp.tanh(w["hidden_w"] @ jnp.concatenate([pooled, me]) + w["hidden_b"])
-    return jnp.tanh(w["out_w"] @ h + w["out_b"])
+    return w["out_w"] @ h + w["out_b"]
 
 
 def step(theta_h, theta_r, obstacles, s):
