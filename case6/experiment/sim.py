@@ -45,6 +45,29 @@ DISH_RIM = float(os.environ.get("LIMB_DISH_RIM", "0.09"))   # rim radius, m (hor
 DISH_DAMPING = float(os.environ.get("LIMB_DISH_DAMPING", "0.002"))
 BALL_MASS = 0.10
 POLE_FALL = float(os.environ.get("LIMB_POLE_FALL", "0.38"))  # rad from world vertical
+# Optional challenge (set LIMB_HILL=1): the ground is a slightly craggy hill instead of a flat floor.
+# The creature starts on a level pad; from HILL_START the ground rises at HILL_GRADE with bumps on top.
+HILL = os.environ.get("LIMB_HILL") == "1"
+HILL_GRADE = float(os.environ.get("LIMB_HILL_GRADE", "0.10"))   # rise per metre forward
+HILL_CRAG = float(os.environ.get("LIMB_HILL_CRAG", "1.0"))      # multiplies the bump heights
+HILL_START = 0.6                                                # x where the pad ends, m
+HILL_X = (-4.0, 16.0)
+HILL_Y = (-6.0, 6.0)
+HILL_RES = 0.04                                                 # heightfield grid spacing, m
+
+
+def terrain_height(x, y):
+    """Ground height at (x, y). Works on floats or numpy arrays. Fixed: the same hill every run."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    u = np.clip((x - HILL_START) / 0.8, 0.0, 1.0)
+    ease = u * u * (3 - 2 * u)                                  # the pad blends into the hill over 0.8 m
+    d = np.maximum(x - HILL_START, 0.0)
+    slope = HILL_GRADE * d
+    crag = (0.022 * (1 - np.abs(np.sin(3.1 * x + 1.9 * y + 0.4)))      # ridges running across the slope
+            + 0.016 * (1 - np.abs(np.sin(2.3 * x - 4.7 * y + 1.3)))     # ridges running diagonally
+            + 0.010 * np.sin(9.7 * x + 0.8) * np.cos(7.9 * y + 2.1)     # small lumps
+            + 0.006 * np.sin(17.3 * x + 5.9 * y + 0.2))
+    return slope + HILL_CRAG * ease * crag
 
 
 def build_xml():
@@ -80,16 +103,26 @@ def build_xml():
         <geom name="ball" type="sphere" pos="0 0 -{DISH_R}" size="0.02" mass="{BALL_MASS}"
               contype="0" conaffinity="0" rgba=".9 .3 .2 1"/>
       </body>"""
+    asset, ground = "", '<geom name="floor" type="plane" size="100 100 0.1"/>'
+    if HILL:
+        nx = int(round((HILL_X[1] - HILL_X[0]) / HILL_RES)) + 1
+        ny = int(round((HILL_Y[1] - HILL_Y[0]) / HILL_RES)) + 1
+        top = HILL_GRADE * (HILL_X[1] - HILL_START) + 0.1
+        asset = (f'<asset><hfield name="hill" nrow="{ny}" ncol="{nx}" '
+                 f'size="{(HILL_X[1] - HILL_X[0]) / 2} {(HILL_Y[1] - HILL_Y[0]) / 2} {top} 0.2"/></asset>')
+        ground = (f'<geom name="floor" type="hfield" hfield="hill" '
+                  f'pos="{(HILL_X[0] + HILL_X[1]) / 2} {(HILL_Y[0] + HILL_Y[1]) / 2} 0"/>')
     return f"""
 <mujoco>
   <compiler angle="radian"/>
+  {asset}
   <option timestep="{PHYS_DT}" gravity="0 0 -9.81"/>
   <default>
     <joint damping="1.5" armature="0.01" limited="true"/>
     <geom friction="1.0 0.01 0.001"/>
   </default>
   <worldbody>
-    <geom name="floor" type="plane" size="100 100 0.1"/>
+    {ground}
     <body name="torso" pos="0 0 {START_Z}">
       <freejoint/>
       <geom name="torso" type="box" size="0.32 0.13 0.05" mass="6"/>
@@ -121,6 +154,11 @@ def rpy(q):
 def run(controllers=None, record=True):
     """controllers: dict limb -> control fn (or None to load from files)."""
     model = mujoco.MjModel.from_xml_string(build_xml())
+    if HILL:
+        nx, ny = model.hfield_ncol[0], model.hfield_nrow[0]
+        gx, gy = np.meshgrid(np.linspace(*HILL_X, nx), np.linspace(*HILL_Y, ny))
+        top = float(model.hfield_size[0][2])
+        model.hfield_data[:] = (np.clip(terrain_height(gx, gy), 0, top) / top).astype(np.float32).ravel()
     data = mujoco.MjData(model)
     errors = {n: [] for n in LIMBS}
     ctrl = {}
@@ -261,7 +299,8 @@ def run(controllers=None, record=True):
     walked = float(final[0])
     return {
         "distance": pole_fall_x if pole_fall_t is not None else walked,
-        "walked": walked, "pole": POLE, "dish": DISH, "pole_fall_t": pole_fall_t, "pole_max_tilt": pole_max, "plog": plog,
+        "walked": walked, "hill": HILL,
+        "climbed": float(terrain_height(final[0], final[1])) if HILL else 0.0, "pole": POLE, "dish": DISH, "pole_fall_t": pole_fall_t, "pole_max_tilt": pole_max, "plog": plog,
         "final": [float(v) for v in final],
         "final_rpy": list(rpy(data.xquat[torso])),
         "upside_down": bool(up_z < 0),
@@ -290,6 +329,10 @@ def report(it, res, history):
         else:
             out.append(f"- POLE: FELL at t = {res['pole_fall_t']:.2f} s (lean passed {POLE_FALL:.2f} rad). The score froze there. "
                        f"The creature itself went on to x = {res['walked']:+.3f} m by {DURATION:.0f}s, which does not count.")
+    elif res.get("hill"):
+        out.append(f"**SCORE (torso forward +x displacement after {DURATION:.0f}s, on the hill): {res['distance']:+.3f} m**")
+        out.append("")
+        out.append(f"- HILL: the ground under the torso at the end is {res['climbed']:+.3f} m above the starting pad.")
     else:
         out.append(f"**SCORE (torso forward +x displacement after {DURATION:.0f}s): {res['distance']:+.3f} m**")
         out.append("")
@@ -299,16 +342,20 @@ def report(it, res, history):
     out.append(f"- final torso roll={r:+.2f} pitch={p:+.2f} yaw={y:+.2f} rad; upside down: {res['upside_down']}")
     out.append(f"- fraction of time torso (belly/back) was touching the ground: {res['torso_on_ground_frac']:.2f}")
     out.append("")
-    out.append("## Score history (all iterations so far)" + (" -- iterations 1-10 carried nothing, 11-13 a pole" if res.get("dish") else " -- iterations 1-10 had no pole" if res.get("pole") else ""))
+    out.append("## Score history (all iterations so far)" + (" -- iterations 1-10 flat ground, 11-13 a pole, 14-20 a ball in a dish, 21 on the hill" if res.get("hill") else " -- iterations 1-10 carried nothing, 11-13 a pole" if res.get("dish") else " -- iterations 1-10 had no pole" if res.get("pole") else ""))
     for i, d in history:
         out.append(f"- iter {i}: {d:+.3f} m")
     out.append("")
     out.append("## Torso trajectory (every 0.5 s)")
     out.append("```")
-    out.append("   t      x      y     z   roll  pitch    yaw     vx")
+    out.append("   t      x      y     z   roll  pitch    yaw     vx" + ("  ground  z-ground" if res.get("hill") else ""))
     for row in res["tlog"][::25]:
         t, x, yy, z, ro, pi, ya, _, vx, _, _ = row
-        out.append(f"{t:4.1f} {x:+6.2f} {yy:+6.2f} {z:5.2f} {ro:+6.2f} {pi:+6.2f} {ya:+6.2f} {vx:+6.2f}")
+        extra = ""
+        if res.get("hill"):
+            gh = float(terrain_height(x, yy))
+            extra = f"  {gh:+6.2f}    {z - gh:5.2f}"
+        out.append(f"{t:4.1f} {x:+6.2f} {yy:+6.2f} {z:5.2f} {ro:+6.2f} {pi:+6.2f} {ya:+6.2f} {vx:+6.2f}{extra}")
     out.append("```")
     out.append("")
     if res.get("dish"):
@@ -376,6 +423,7 @@ if __name__ == "__main__":
     (rd / f"iter_{it}.json").write_text(json.dumps({
         "iter": it, "distance": res["distance"], "walked": res["walked"], "pole_fall_t": res["pole_fall_t"],
         "pole_max_tilt": res["pole_max_tilt"] if res["pole"] or res["dish"] else None,
-        "cargo": "dish" if res["dish"] else "pole" if res["pole"] else None, "frames": res["frames"]}))
+        "cargo": "dish" if res["dish"] else "pole" if res["pole"] else None,
+        "hill": res["hill"], "climbed": res["climbed"], "frames": res["frames"]}))
     print(f"iter {it}: distance {res['distance']:+.3f} m, upside_down={res['upside_down']}, "
           f"errors={ {n: len(e) for n, e in res['errors'].items()} }")

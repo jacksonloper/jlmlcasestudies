@@ -10,4 +10,6 @@ if [ "$N" -ge 11 ]; then export LIMB_POLE=1; fi
 if [ "$N" -ge 13 ]; then export LIMB_POLE_FALL=0.20; fi
 # From round 14 on the pole is replaced by a ball in a dish.
 if [ "$N" -ge 14 ]; then unset LIMB_POLE; export LIMB_DISH=1; fi
+# From round 21 on nothing is carried and the ground is a slightly craggy hill.
+if [ "$N" -ge 21 ]; then unset LIMB_DISH; export LIMB_HILL=1; fi
 LIMB_RUN_DIR="$(pwd)" python3 ../experiment/sim.py $N

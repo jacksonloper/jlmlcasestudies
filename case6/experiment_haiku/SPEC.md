@@ -58,7 +58,7 @@ def control(t, obs, memory):
 ## After each round
 `results/iter_<N>.md` contains the score, the torso trajectory, a foot-contact (gait) diagram for all
 four feet, and per-limb joint statistics. Everyone sees the same report. Then everyone writes a haiku,
-reads the others' haiku, and rewrites their controller. The number of rounds is open-ended and only the best round counts (see "NEW FROM ROUND 19" below).
+reads the others' haiku, and rewrites their controller. There are 30 rounds; rounds 21-30 are on a hill and only the best hill round counts (see "NEW FROM ROUND 21" below).
 
 ## NEW FROM ROUND 11: the creature carries a pole
 Rounds 1-10 are over (best and final score +8.345 m, with no pole). For rounds 11-20 a thin pole stands
@@ -129,6 +129,28 @@ more. **The result of the experiment is the single best score of any round carry
 - Every limb's controller from every round is still in its own `history/`, so any earlier gait can be
   returned to exactly in a later round.
 - Nothing about the creature, the dish, the ball, the observations or the haiku channel has changed.
+
+## NEW FROM ROUND 21: the ball is gone; now walk up a slightly craggy hill
+The ball-in-a-dish rounds are over (best +5.021 m, round 20). Nothing is carried any more, and the
+`ball_*` observations no longer exist. **From round 21 on the ground is a hill, and the score is again the
+torso's forward +x displacement after 10 s.** There are ten hill rounds, 21 to 30. As before, only the
+best round counts (the best hill round), and a worse round costs nothing.
+
+- The creature starts exactly as before, on a level pad at height 0. At x = 0.6 m the pad ends and the
+  ground starts to rise toward +x at a steady grade of 0.10 (10 cm up for every metre forward, about
+  5.7 degrees). The hill is the same on every run and is wide enough that you will not walk off its side.
+- It is slightly craggy: on top of the slope there are ridges and lumps up to about 5 cm high, a few
+  tens of centimetres apart, some running across the slope and some diagonally. The ground is therefore
+  not the same under each foot. (A foot is a 4 cm sphere.) The crags fade in over the first 0.8 m of hill.
+- `obs` is the same as in rounds 1-10. There is no observation of the ground. `torso_pos[2]` is still the
+  world height, so it now grows as you climb; `torso_rpy` is still measured against the world, so on the
+  slope a torso parallel to the ground has a pitch of about -0.10 rad (nose up is negative pitch).
+- The report's trajectory table has two new columns: `ground` (height of the hill under the torso) and
+  `z-ground` (torso height above it).
+- `results/hill_preview.md` shows the four round-20 controllers run unchanged on the hill: +2.968 m,
+  upright. For comparison, the round-10 gait (the fastest on flat ground, +8.345 m) falls over on the
+  hill within about half a metre.
+- Every limb's controller from every round is still in its own `history/`.
 
 ## The haiku channel
 After each round's results are published, and before anyone rewrites code, every author writes ONE haiku
