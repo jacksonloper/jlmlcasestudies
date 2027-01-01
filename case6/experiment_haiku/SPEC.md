@@ -58,7 +58,7 @@ def control(t, obs, memory):
 ## After each round
 `results/iter_<N>.md` contains the score, the torso trajectory, a foot-contact (gait) diagram for all
 four feet, and per-limb joint statistics. Everyone sees the same report. Then everyone writes a haiku,
-reads the others' haiku, and rewrites their controller. There are 20 rounds in total (rounds 11-20 add a pole, see below); the final round's score is what matters most.
+reads the others' haiku, and rewrites their controller. The number of rounds is open-ended and only the best round counts (see "NEW FROM ROUND 19" below).
 
 ## NEW FROM ROUND 11: the creature carries a pole
 Rounds 1-10 are over (best and final score +8.345 m, with no pole). For rounds 11-20 a thin pole stands
@@ -118,6 +118,17 @@ after the ball is lost does not count. The `pole_*` observations no longer exist
 - `results/dish_preview.md` shows the four round-13 controllers run again, unchanged, with the dish in
   place of the pole. Its table gives the ball's position every 0.2 s.
 - Each round's report now includes when the ball was lost and that table.
+
+## NEW FROM ROUND 19: no final round; only your best round counts
+The experiment no longer ends at round 20. It is now open-ended: expect at least 30 rounds, and possibly
+more. **The result of the experiment is the single best score of any round carrying the ball in the dish
+(round 14 onward). The final round has no special weight.** The best so far is +4.335 m (rounds 15-18).
+
+- A round that scores worse than the best costs nothing at all: the best score stands.
+- So a failed experiment is free, and repeating a round you have already run gains nothing.
+- Every limb's controller from every round is still in its own `history/`, so any earlier gait can be
+  returned to exactly in a later round.
+- Nothing about the creature, the dish, the ball, the observations or the haiku channel has changed.
 
 ## The haiku channel
 After each round's results are published, and before anyone rewrites code, every author writes ONE haiku
