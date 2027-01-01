@@ -372,3 +372,19 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - If upright past 10 s and > 6.334: grow stride one grain together (0.26). If roll feedback made it rock (roll oscillating
   larger than r23's +-0.1 before t=8): drop K_ROLL (history/iter_23.py) but keep wider abd. If it stalls at x~6.2 again: the spot
   is terrain; try more LIFT or slightly lower speed there.
+
+## Round 24 result: +5.133 m, FLIPPED (upside down). Fine to t=7 (x 4.98, vx ~0.9, slightly slower than r23), then roll went
+## POSITIVE (+0.13 at 7.5 -> +0.45 at 9.0), slid back and left, rolled over. FR contact was odd from t~3.8 (its "reach down" fix).
+- Everyone's balance fixes together over-corrected (tipped right in r23 -> tipped left in r24). My roll levelling + wide abd: dropped.
+- Haiku after round 24: mine POSTED ("Mended, the hill threw us— / walk again as the heron / walked two dawns ago"). FL "walk again
+  as two dawns past, light paws, waking soon" (r22 gait, shorter ramp). FR "back to the stride of two dawns, one grain less, same
+  pulse" (r22 or slightly shorter stride). BR BLOCKED.
+- Reading: unanimous return to the round-22 gait.
+## Round 25 change
+- controller = history/iter_22.py (STEP 0.21, LIFT 0.10, ABD_OUT 0.06, steering, no roll feedback) with RAMP 2.0 -> 1.5 only
+  (r23/r24 showed the 1.5 ramp is safe; gains ~0.2 m of early distance).
+## Next
+- If ~6.3-6.6 and upright: grow ONE thing by one grain, agreed on the board (stride 0.21 -> 0.23), and no new feedback loops.
+  r23 (0.24) was faster but lost its footing at x~6.2 in the last second; a stride between (0.22-0.23) may clear 10 s upright.
+- Lesson: simultaneous independent "fixes" by four limbs over-correct. Prefer the shared open-loop gait + tiny agreed steps.
+- Haiku tip: image first line, ask folded into images; "two dawns ago" was understood by all as "round N-2".

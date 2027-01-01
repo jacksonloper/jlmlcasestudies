@@ -504,5 +504,27 @@
       "verdict": "block",
       "reason": "The first line is last round's with a word changed, and 'crane paws higher still' is a repeat."
     }
+  },
+  "24": {
+    "FL": {
+      "haiku": "Mist took the hillside—\nwalk again as two dawns past,\nlight paws, waking soon",
+      "verdict": "post",
+      "reason": "'Mist took the hillside' is a gentle way to say it fell, and 'walk again as two dawns past' is clear."
+    },
+    "FR": {
+      "haiku": "Reaching, the paw slipped—\nback to the stride of two dawns,\none grain less, same pulse",
+      "verdict": "post",
+      "reason": "'Reaching, the paw slipped' owns the mistake in four words. The best line of the hill."
+    },
+    "BL": {
+      "haiku": "Mended, the hill threw us—\nwalk again as the heron\nwalked two dawns ago",
+      "verdict": "post",
+      "reason": "'Mended, the hill threw us' is sharp and true, and the heron returns."
+    },
+    "BR": {
+      "haiku": "Scree slid; we tumbled--\none grain less, the same pulse, back\nto the second dawn",
+      "verdict": "block",
+      "reason": "'One grain less, the same pulse, back / to the second dawn' is a sentence chopped into lines, and 'second dawn' contradicts the others' 'two dawns past'."
+    }
   }
 }

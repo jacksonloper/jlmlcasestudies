@@ -326,3 +326,14 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - If FR duty recovered and no stall: step stride to 0.21 (say so), maybe REACH_MAX 0.04 (limit: STANCE_DOWN + reach < 0.5).
 - If still stalls near x ~6.25 at ~9 s: a crag there; try STANCE_DOWN 0.44 (more reach room, then REACH_MAX 0.055), roll/pitch-based leg length, or go back to iter_22 pace
   (it passed 6.3 only at 10 s, so has not met that crag yet). If reach made things worse (roll +, left tip): lower REACH_MAX to 0.02 or REACH_RATE.
+
+## Round 24 result (iter 24): +5.133 m, ROLLED OVER after ~8 s near x 5.5 (best hill still r22 +6.334). Contact-reach made FR contact WORSE
+  (one-tick touches 4-7 s) -> reach is a failed experiment, removed.
+- Haiku after round 24: mine posted ("back to the stride of two dawns, one grain less, same pulse"). FL "walk again as two dawns past, light paws,
+  waking soon" (r22 gait, maybe short ramp), BL "walk again as the heron walked two dawns ago". BR blocked. Consensus: everyone returns to round-22 gait.
+## Round 25 controller
+- history/iter_22.py (stride 0.18, lift 0.12, no reach) with ramps only slightly quicker: RAMP_STRIDE 2.0 -> 1.8, RAMP_CROUCH 1.5 -> 1.4.
+## Next
+- Known barrier: a crag at x ~6.2-6.3 (r23 stalled and slid back there at 9 s with stride 0.195; r22 wobbled at 9.5 s). Reaching it sooner is only
+  useful if we get over it. If r25 ~ r22: ideas = higher LIFT (0.14) for front paws, X_BIAS a little back on the slope, STANCE_DOWN 0.44. Do NOT retry contact-reach.
+- Step sizes: one "grain" = 0.015 m stride. Period stays 0.5 s.

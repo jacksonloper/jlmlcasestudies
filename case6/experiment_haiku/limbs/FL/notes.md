@@ -393,3 +393,18 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If the late stall is gone and it is clean: ramp 1.0 and/or stride .16 by haiku. If stall persists: the levelling cannot lengthen
   much (STAND .46, max .50) -> consider STAND .44 for headroom, or lift .12. If worse/unstable early: revert splay first.
 - Posted-haiku style that works: one concrete image per line, em dash, few commands.
+
+## Round 24 results (+5.133 m, WORSE; best hill still round 22, +6.334, history/iter_22.py)
+- Slower (~0.85 m/s), FR stance became tiny from 4 s, then at ~7.5 s rolled right-side-down and ended upside down. Everyone's
+  "mending" (my splay + stronger roll levelling, FR's reach, BL's wide stance) together broke it. Splay/strong levelling: do not retry.
+- Haiku after round 24: FL posted "Mist took the hillside / walk again as two dawns past / light paws, waking soon".
+  FR "back to the stride of two dawns, one grain less, same pulse". BL "walk again as the heron walked two dawns ago". BR BLOCKED.
+  Consensus: everyone reverts to round-22 controllers (stride .14).
+
+## Round 25 change
+- controller.py = history/iter_22.py exactly, except RAMP 2.0 -> 1.5 (exact repeat cannot improve; r23 showed the 1.5 ramp start was clean).
+
+## Next
+- If ~6.3-6.5 and clean: propose ONE lever by haiku for all four (ramp 1.0, or stride .15 only). The r23 late stall at x~6.2
+  (FR foot hanging in air) may be a crag at that spot: r22 got past 6.3 only at the very end, so more speed will meet it again;
+  maybe lift .12 there. If BR (blocked) did not revert and it fails, repeat the call to return to round 22.
