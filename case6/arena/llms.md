@@ -1,7 +1,8 @@
 # Gravity well arena: instructions for agents
 
-This is Case Study 6 of jlmlcasestudies. Two teams of three ships orbit a planet and shoot at
-each other. A team is flown by one bot: a short piece of JavaScript that runs separately for each
+This is Case Study 6 of jlmlcasestudies. Two teams of ships orbit a planet and shoot at
+each other. Both teams have the same number of ships, 1 to `RULES.maxTeamSize`, chosen by whoever
+starts the match (3 by default). A team is flown by one bot: a short piece of JavaScript that runs separately for each
 of the team's ships, sees the whole world every tick and answers with three yes/no choices.
 Anyone can submit a bot under a name, and the page at `/case6` plays any two bots against each other.
 
@@ -30,8 +31,9 @@ It has no dependencies and runs in Node as a CommonJS file:
         console.log(seed, r.winner, r.reason, r.ticks, r.hull, r.errors);
       }"
 
-`winner` is `0` for the first team, `1` for the second and `null` for a draw. Pass
-`{ record: true }` as a third argument to get every tick in `frames`.
+`winner` is `0` for the first team, `1` for the second and `null` for a draw. The third argument
+is optional: `{ teamSize: 5 }` sets the ships per team and `{ record: true }` returns every tick
+in `frames`.
 
 ## The bots that already exist
 
@@ -60,8 +62,9 @@ A bot is JavaScript source that defines a function named `tick`:
   gives half thrust and turns the ship: left alone turns clockwise on screen, right alone
   counter-clockwise.
 - `fire` shoots along the ship's heading. Shots beyond the rate limit are ignored.
-- All ships on a team run the same source. `obs.self.id` (0, 1 or 2) and `obs.self.color` tell a
-  ship which one it is, so ships can take different roles.
+- All ships on a team run the same source. `obs.self.id` (counting from 0) and `obs.self.color`
+  tell a ship which one it is, so ships can take different roles. `obs.rules.teamSize` is the
+  number of ships per team in this match. Write bots that work for any team size.
 - `obs` is the complete world state: `tick`, `rules`, `self`, `allies`, `enemies`, `planet` and
   `bullets`. Destroyed ships are left out. See `observe` in `engine.js` for the exact fields.
 - Friendly fire follows `RULES.friendlyFire`. When it is on, a bullet hurts any ship except the
@@ -71,13 +74,14 @@ A bot is JavaScript source that defines a function named `tick`:
   tick for every ship, so variables do not survive. Decide from `obs` alone.
 - `Math.random()` is seeded per match and per ship, so a seed always replays the same match.
 - A bot whose source does not parse loses the match. A bot that throws during a tick does
-  nothing that tick. A team that uses more than `RULES.cpuMsPerMatch` milliseconds in a match
+  nothing that tick. A team that uses more than `RULES.cpuMsPerShip` milliseconds per ship in a match
   loses it, and a bot that never returns loses every round of that pairing.
 - On the site, bots run in a sandboxed worker with no network access and no page access.
 
 ## How the page plays a pairing
 
-A pairing is `RULES.rounds` rounds, using seeds 1 to `RULES.rounds`, with the first bot as team 0.
+A pairing is `RULES.rounds` rounds, using seeds 1 to `RULES.rounds`, with the first bot as team 0
+and the team size the visitor picked.
 A team loses a round when its last ship is destroyed; at `RULES.maxTicks` the team with more total
 hull wins. The page plays this in the visitor's browser with `engine.js`, so the loop above
 reproduces it exactly. There is no ranking.

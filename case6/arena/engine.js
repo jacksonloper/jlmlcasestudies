@@ -6,21 +6,24 @@
 // anyone can download it and run the same matches in Node.
 //
 //   const Arena = require('./engine.js');            // or load it with a <script> tag: window.Arena
-//   const result = Arena.runMatch(1, [codeA, codeB]); // codeA/codeB are bot source strings
+//   const result = Arena.runMatch(1, [codeA, codeB]);                  // codeA/codeB are bot source strings
+//   const big = Arena.runMatch(1, [codeA, codeB], { teamSize: 5 });    // five ships a side
 //
 // Bots are stateless: their source is evaluated afresh every tick, so nothing carries over.
 /* global module */
 (function (root) {
   'use strict';
 
-  var VERSION = 2;
+  var VERSION = 3;
 
   var TEAM_COLORS = ['amber', 'teal'];
 
   var RULES = {
-    teamSize: 3,             // ships per team, all running the same code
+    teamSize: 3,             // default ships per team, all running the same code; a match can ask for 1..maxTeamSize
+    maxTeamSize: 8,
     friendlyFire: true,      // a bullet hurts any ship it touches except the one that fired it
-    teamSpread: 0.5,         // radians between neighbouring teammates at the start
+    teamSpread: 0.5,         // radians between neighbouring teammates at the start (less when a big team would not fit)
+    teamArc: 2.2,            // the widest arc a team may start spread over
     size: 800,               // the arena is size x size and wraps at every edge
     planetRadius: 60,        // the planet sits at the centre
     gm: 1000,                // gravity: acceleration toward the planet = gm / distance^2
@@ -41,7 +44,7 @@
     startRadius: 260,        // teams start opposite each other in circular orbit
     maxTicks: 3000,          // then the team with more total hull wins
     rounds: 5,               // a pairing is played over seeds 1..rounds
-    cpuMsPerMatch: 1200,     // total thinking time per team per match before it forfeits
+    cpuMsPerShip: 400,       // a team forfeits after this much thinking time per ship, summed over a match
     maxCodeLength: 20000
   };
 
@@ -60,14 +63,16 @@
   }
 
   // makers: one factory from compile() per team, or null for a team whose source failed to compile.
-  // Ships are numbered team * teamSize + id, so ships 0..2 are team 0 and ships 3..5 are team 1.
-  function createMatch(seed, makers) {
+  // Ships are numbered team * teamSize + id: with three a side, ships 0..2 are team 0 and 3..5 are team 1.
+  function createMatch(seed, makers, teamSize) {
+    var n = Math.max(1, Math.min(RULES.maxTeamSize, Math.floor(teamSize) || RULES.teamSize));
+    var spread = n > 1 ? Math.min(RULES.teamSpread, RULES.teamArc / (n - 1)) : 0;
     var rng = makeRng(seed * 2654435761 + 17), c = RULES.size / 2, a0 = rng() * Math.PI * 2;
     var v = Math.sqrt(RULES.gm / RULES.startRadius), ships = [], teams = [];
     for (var t = 0; t < 2; t++) {
       teams.push({ maker: makers[t], error: null, cpuMs: 0, forfeit: null });
-      for (var id = 0; id < RULES.teamSize; id++) {
-        var a = a0 + t * Math.PI + (id - (RULES.teamSize - 1) / 2) * RULES.teamSpread;
+      for (var id = 0; id < n; id++) {
+        var a = a0 + t * Math.PI + (id - (n - 1) / 2) * spread;
         var ship = {
           team: t, id: id,
           x: c + Math.cos(a) * RULES.startRadius, y: c + Math.sin(a) * RULES.startRadius,
@@ -75,11 +80,11 @@
           hull: RULES.hull, fired: [], left: false, right: false, hitFlash: 0, math: Object.create(Math)
         };
         // Each ship gets its own seeded Math.random, so a seed always replays the same match.
-        Object.defineProperty(ship.math, 'random', { value: makeRng(seed * 7919 + (t * RULES.teamSize + id) * 104729 + 3) });
+        Object.defineProperty(ship.math, 'random', { value: makeRng(seed * 7919 + (t * n + id) * 104729 + 3) });
         ships.push(ship);
       }
     }
-    return { seed: seed, tick: 0, ships: ships, teams: teams, bullets: [], over: false, winner: null, reason: '' };
+    return { seed: seed, teamSize: n, tick: 0, ships: ships, teams: teams, bullets: [], over: false, winner: null, reason: '' };
   }
 
   function shotsLeft(ship, tick) {
@@ -108,6 +113,7 @@
     }
     var pdx = c - me.x, pdy = c - me.y, rules = {};
     for (var r in RULES) rules[r] = RULES[r];
+    rules.teamSize = st.teamSize;   // the size of this match, not the default
     return {
       tick: st.tick, rules: rules, self: pub(me), allies: allies, enemies: enemies,
       planet: { x: c, y: c, radius: RULES.planetRadius, gm: RULES.gm, dx: pdx, dy: pdy, dist: Math.sqrt(pdx * pdx + pdy * pdy) },
@@ -152,7 +158,7 @@
         if (!team.maker) team.forfeit = 'bot error';
       }
       team.cpuMs += now() - t0;
-      if (team.cpuMs > R.cpuMsPerMatch) team.forfeit = 'cpu limit';
+      if (team.cpuMs > R.cpuMsPerShip * st.teamSize) team.forfeit = 'cpu limit';
     }
     var f0 = st.teams[0].forfeit, f1 = st.teams[1].forfeit;
     if (f0 || f1) { finish(st, f0 && f1 ? null : (f0 ? 1 : 0), f0 || f1); return; }
@@ -243,7 +249,8 @@
   }
 
   // Plays one whole match between two teams, given each team's bot source string.
-  // Returns { seed, winner: 0 | 1 | null, reason, ticks, hull: [a, b], alive: [a, b], errors: [a, b], cpuMs: [a, b], frames? }.
+  // opts: { teamSize: ships per team (default RULES.teamSize), record: keep every tick in frames }.
+  // Returns { seed, teamSize, winner: 0 | 1 | null, reason, ticks, hull: [a, b], alive: [a, b], errors: [a, b], cpuMs: [a, b], frames? }.
   // hull is each team's total remaining hull. reason is 'destroyed', 'time limit',
   // 'bot error' (source did not compile) or 'cpu limit'.
   function runMatch(seed, codes, opts) {
@@ -254,12 +261,12 @@
         makers[i] = compile(codes[i]);
       } catch (e) { compileErrors[i] = String((e && e.message) || e); }
     }
-    var st = createMatch(seed, makers), frames = opts && opts.record ? [] : null;
+    var st = createMatch(seed, makers, opts && opts.teamSize), frames = opts && opts.record ? [] : null;
     for (i = 0; i < 2; i++) st.teams[i].error = compileErrors[i];
     if (frames) frames.push(frame(st));
     while (!st.over) { stepMatch(st); if (frames) frames.push(frame(st)); }
     var res = {
-      seed: seed, winner: st.winner, reason: st.reason, ticks: st.tick,
+      seed: seed, teamSize: st.teamSize, winner: st.winner, reason: st.reason, ticks: st.tick,
       hull: [teamHull(st, 0), teamHull(st, 1)], alive: [teamAlive(st, 0), teamAlive(st, 1)],
       errors: [st.teams[0].error, st.teams[1].error],
       cpuMs: [Math.round(st.teams[0].cpuMs), Math.round(st.teams[1].cpuMs)]

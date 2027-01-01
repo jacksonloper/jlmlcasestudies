@@ -40,14 +40,14 @@ function loadDraft() {
 
 // Plays every round of one pairing in the sandbox. A bot that never returns is found by
 // running each bot alone against the do-nothing bot; it then forfeits the whole pairing.
-async function playPairing(sandbox, rules, a, b, record, hung) {
+async function playPairing(sandbox, rules, a, b, teamSize, record, hung) {
   const forfeit = (winner) => Array.from({ length: rules.rounds }, (_, i) => ({
-    seed: i + 1, winner, reason: 'never returned', ticks: 0, hull: [rules.hull * rules.teamSize, rules.hull * rules.teamSize], errors: [null, null], frames: null,
+    seed: i + 1, winner, reason: 'never returned', ticks: 0, teamSize, hull: [rules.hull * teamSize, rules.hull * teamSize], errors: [null, null], frames: null,
   }));
   const known = () => (hung.get(a.key) || hung.get(b.key) ? forfeit(hung.get(a.key) && hung.get(b.key) ? null : hung.get(a.key) ? 1 : 0) : null);
   if (known()) return known();
-  const perRound = 2 * rules.cpuMsPerMatch + 1000;
-  const jobs = Array.from({ length: rules.rounds }, (_, i) => ({ seed: i + 1, a: a.code, b: b.code, record }));
+  const perRound = 2 * rules.cpuMsPerShip * teamSize + 1000;
+  const jobs = Array.from({ length: rules.rounds }, (_, i) => ({ seed: i + 1, a: a.code, b: b.code, teamSize, record }));
   // Round 1 goes alone first, so a bot that never returns is caught after one round's wait.
   let out = await sandbox.run(jobs.slice(0, 1), perRound);
   if (!out.timeout && !out.error && out.results.length === 1) {
@@ -58,7 +58,7 @@ async function playPairing(sandbox, rules, a, b, record, hung) {
   if (out.error && !out.timeout) throw new Error(out.error);
   for (const bot of [a, b]) {
     if (hung.has(bot.key)) continue;
-    const probe = await sandbox.run([{ seed: 1, a: bot.code, b: BLANK.code }], perRound);
+    const probe = await sandbox.run([{ seed: 1, a: bot.code, b: BLANK.code, teamSize }], perRound);
     hung.set(bot.key, !!probe.timeout);
   }
   return known() || forfeit(null);
@@ -88,7 +88,7 @@ function RoundChips({ rounds, total, active, onPick, names }) {
   );
 }
 
-function drawFrame(canvas, rules, frames, index) {
+function drawFrame(canvas, rules, teamSize, frames, index) {
   const ctx = canvas.getContext('2d');
   const S = rules.size, c = S / 2;
   ctx.setTransform(canvas.width / S, 0, 0, canvas.height / S, 0, 0);
@@ -110,11 +110,11 @@ function drawFrame(canvas, rules, frames, index) {
   ctx.beginPath(); ctx.arc(c, c, rules.planetRadius, 0, Math.PI * 2); ctx.fill();
   const f = frames?.[index];
   if (!f) return;
-  const ships = rules.teamSize * 2;
+  const ships = teamSize * 2;
   // Orbit traces: the last 120 ticks of each living ship, broken where the ship wrapped.
   for (let s = 0; s < ships; s++) {
     if (f[s * 6 + 3] <= 0) continue;
-    ctx.strokeStyle = COLORS[Math.floor(s / rules.teamSize)]; ctx.globalAlpha = 0.4; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = COLORS[Math.floor(s / teamSize)]; ctx.globalAlpha = 0.4; ctx.lineWidth = 1.5;
     ctx.beginPath();
     let px = null, py = null;
     for (let i = Math.max(0, index - 120); i <= index; i++) {
@@ -130,7 +130,7 @@ function drawFrame(canvas, rules, frames, index) {
   }
   for (let s = 0; s < ships; s++) {
     const [x, y, angle, hull, flags] = f.slice(s * 6, s * 6 + 5);
-    const color = COLORS[Math.floor(s / rules.teamSize)];
+    const color = COLORS[Math.floor(s / teamSize)];
     ctx.save(); ctx.translate(x, y);
     if (hull <= 0) {
       // A burst where the ship died, for a short while.
@@ -145,7 +145,7 @@ function drawFrame(canvas, rules, frames, index) {
     }
     // The ship's id, so you can tell teammates apart.
     ctx.fillStyle = color; ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText(String(s % rules.teamSize), 14, -12);
+    ctx.fillText(String(s % teamSize), 14, -12);
     ctx.rotate(angle);
     ctx.fillStyle = '#ffd9a0';
     if (flags & 1) { ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(-19, -5); ctx.lineTo(-8, -2); ctx.fill(); }
@@ -159,12 +159,12 @@ function drawFrame(canvas, rules, frames, index) {
 
 // Plays back the recorded rounds of one pairing, one after another. The parent gives it a new
 // key whenever the pairing or the starting round changes, so it always starts fresh.
-function Viewer({ rules, names, rounds, startRound, status }) {
+function Viewer({ rules, teamSize, names, rounds, startRound, status }) {
   const canvasRef = useRef(null);
   const pos = useRef({ round: startRound, tick: 0, hold: 0 });
   const [round, setRound] = useState(startRound);
-  const full = rules.hull * rules.teamSize;
-  const [hud, setHud] = useState({ tick: 0, hull: [full, full], alive: [rules.teamSize, rules.teamSize] });
+  const full = rules.hull * teamSize;
+  const [hud, setHud] = useState({ tick: 0, hull: [full, full], alive: [teamSize, teamSize] });
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(2);
 
@@ -181,11 +181,11 @@ function Viewer({ rules, names, rounds, startRound, status }) {
           if (p.tick < frames.length - 1) p.tick = Math.min(frames.length - 1, p.tick + speed);
           else if (p.round < rounds.length - 1 && ++p.hold > 70) { p.round++; p.tick = 0; p.hold = 0; setRound(p.round); }
         }
-        drawFrame(canvas, rules, frames, p.tick);
+        drawFrame(canvas, rules, teamSize, frames, p.tick);
         const f = frames?.[p.tick];
         if (f) {
           const hull = [0, 0], alive = [0, 0];
-          for (let s = 0; s < rules.teamSize * 2; s++) if (f[s * 6 + 3] > 0) { hull[Math.floor(s / rules.teamSize)] += f[s * 6 + 3]; alive[Math.floor(s / rules.teamSize)]++; }
+          for (let s = 0; s < teamSize * 2; s++) if (f[s * 6 + 3] > 0) { hull[Math.floor(s / teamSize)] += f[s * 6 + 3]; alive[Math.floor(s / teamSize)]++; }
           setHud((h) => (h.tick === p.tick && h.hull[0] === hull[0] && h.hull[1] === hull[1] ? h : { tick: p.tick, hull, alive }));
         }
       }
@@ -193,7 +193,7 @@ function Viewer({ rules, names, rounds, startRound, status }) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [rounds, rules, playing, speed]);
+  }, [rounds, rules, teamSize, playing, speed]);
 
   const pick = (i) => { pos.current = { round: i, tick: 0, hold: 0 }; setRound(i); setPlaying(true); };
   const current = rounds?.[round];
@@ -209,7 +209,7 @@ function Viewer({ rules, names, rounds, startRound, status }) {
             <div className="h-2 bg-gray-100 rounded overflow-hidden">
               <div className={`h-full ${s ? 'ml-auto' : ''}`} style={{ width: `${Math.max(0, (hud.hull[s] / full) * 100)}%`, background: COLORS[s] }} />
             </div>
-            <div className="text-xs text-gray-500 tabular-nums">{hud.alive[s]} of {rules.teamSize} ships · hull {Math.round(hud.hull[s])}</div>
+            <div className="text-xs text-gray-500 tabular-nums">{hud.alive[s]} of {teamSize} {teamSize === 1 ? 'ship' : 'ships'} · hull {Math.round(hud.hull[s])}</div>
           </div>
         ))}
         <div className="order-2 text-center">
@@ -249,10 +249,12 @@ export default function Case6() {
   const [total, setTotal] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [watch, setWatch] = useState({ a: 'ex:Hunter', b: 'ex:Sentry', round: 0, nonce: 0 });
-  const [replay, setReplay] = useState({ rounds: null, names: ['Hunter', 'Sentry'], status: '' });
+  const [teamSize, setTeamSize] = useState(3);
+  const [replay, setReplay] = useState({ rounds: null, teamSize: 3, names: ['Hunter', 'Sentry'], status: '' });
   const [draft, setDraft] = useState(loadDraft);
   const [submitState, setSubmitState] = useState({ busy: false, message: '', error: false });
   const hung = useRef(new Map());
+  const hungSize = useRef(3);
 
   useEffect(() => {
     let sandbox;
@@ -296,22 +298,24 @@ export default function Case6() {
     if (!arena) return undefined;
     let cancelled = false;
     const names = [watchA.name, watchB.name];
-    setReplay({ rounds: null, names, status: `Playing ${arena.rules.rounds} rounds…` });
+    setReplay({ rounds: null, teamSize, names, status: `Playing ${arena.rules.rounds} rounds…` });
     // A draft being typed would otherwise be replayed on every keystroke.
     const timer = setTimeout(async () => {
       try {
         // A draft can change, so its "never returned" verdict must not be remembered.
         hung.current.delete('draft');
-        const rounds = await playPairing(arena.sandbox, arena.rules, watchA, watchB, true, hung.current);
-        if (!cancelled) setReplay({ rounds, names, status: rounds[0].frames ? '' : outcomeText(rounds[0], names) });
+        // A bot can be fine with few ships and too slow with many, so forget verdicts from other sizes.
+        if (hungSize.current !== teamSize) { hung.current.clear(); hungSize.current = teamSize; }
+        const rounds = await playPairing(arena.sandbox, arena.rules, watchA, watchB, teamSize, true, hung.current);
+        if (!cancelled) setReplay({ rounds, teamSize, names, status: rounds[0].frames ? '' : outcomeText(rounds[0], names) });
       } catch (e) {
-        if (!cancelled) setReplay({ rounds: null, names, status: `The arena stopped: ${e.message}` });
+        if (!cancelled) setReplay({ rounds: null, teamSize, names, status: `The arena stopped: ${e.message}` });
       }
     }, watchA.key === 'draft' || watchB.key === 'draft' ? 600 : 0);
     return () => { cancelled = true; clearTimeout(timer); };
     // The bots are identified by key and source text; the objects themselves change every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arena, watch.a, watch.b, watch.nonce, watchCodes, watchA.name, watchB.name]);
+  }, [arena, watch.a, watch.b, watch.nonce, teamSize, watchCodes, watchA.name, watchB.name]);
 
   async function submit(e) {
     e.preventDefault();
@@ -351,9 +355,9 @@ export default function Case6() {
         <Link to="/" className="text-blue-600 hover:text-blue-800 mb-8 inline-block">← Back to Home</Link>
         <h1 className="text-4xl font-light text-gray-900 mb-4">Case Study 6: Gravity Well Arena</h1>
         <p className="text-gray-700 max-w-3xl mb-2">
-          Two teams of three ships orbit a planet and shoot at each other. Each team is flown by a bot: a short JavaScript function
-          that sees the whole world every tick and chooses left thruster, right thruster and fire. All three ships on a
-          team run the same code; each knows its own id and colour. Submit a bot under a name, then pit it against any other.
+          Two teams of ships orbit a planet and shoot at each other. Each team is flown by a bot: a short JavaScript function
+          that sees the whole world every tick and chooses left thruster, right thruster and fire. Every ship on a
+          team runs the same code; each knows its own id and colour. You choose how many ships each team gets. Submit a bot under a name, then pit it against any other.
         </p>
         <p className="text-gray-700 max-w-3xl mb-10">
           Writing a bot with an AI agent? Point it at{' '}
@@ -374,14 +378,18 @@ export default function Case6() {
               </p>
               <div className="flex flex-wrap items-center gap-2 mb-4 text-sm">
                 {select('a')}<span className="text-gray-500">against</span>{select('b')}
+                <label className="text-gray-600" htmlFor="case6-team-size">Ships per team</label>
+                <select id="case6-team-size" className="border border-gray-300 rounded px-2 py-1" value={teamSize} onChange={(e) => { setTeamSize(Number(e.target.value)); setWatch((w) => ({ ...w, round: 0 })); }}>
+                  {Array.from({ length: rules.maxTeamSize }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+                </select>
                 <button type="button" className="px-3 py-1.5 border border-gray-300 rounded hover:border-gray-500" onClick={() => setWatch((w) => ({ ...w, round: 0, nonce: w.nonce + 1 }))}>
                   Play again
                 </button>
               </div>
               <div className="max-w-2xl">
                 <Viewer
-                  key={`${watch.a}|${watch.b}|${watch.round}|${watch.nonce}|${replay.rounds ? 'ready' : 'waiting'}`}
-                  rules={rules} names={replay.names} rounds={replay.rounds?.[0]?.frames ? replay.rounds : null} startRound={watch.round} status={replay.status}
+                  key={`${watch.a}|${watch.b}|${watch.round}|${watch.nonce}|${replay.teamSize}|${replay.rounds ? 'ready' : 'waiting'}`}
+                  rules={rules} teamSize={replay.teamSize} names={replay.names} rounds={replay.rounds?.[0]?.frames ? replay.rounds : null} startRound={watch.round} status={replay.status}
                 />
               </div>
             </section>
@@ -449,7 +457,7 @@ export default function Case6() {
               <h2 className="text-2xl font-medium text-gray-900 mb-4">Rules</h2>
               <ul className="list-disc pl-5 space-y-1 text-gray-700">
                 <li>Define <code>function tick(obs)</code> and return <code>{'{ left, right, fire }'}</code>, each true or false.</li>
-                <li>A team is {rules.teamSize} ships running the same code. <code>obs.self.id</code> is 0 to {rules.teamSize - 1} and <code>obs.self.color</code> is the team’s colour.</li>
+                <li>A team is 1 to {rules.maxTeamSize} ships running the same code; both teams get the same number. <code>obs.self.id</code> counts from 0, <code>obs.self.color</code> is the team’s colour and <code>obs.rules.teamSize</code> is the size of this match.</li>
                 <li>Both thrusters give full thrust ahead. One thruster gives half thrust and turns the ship: left alone turns clockwise, right alone counter-clockwise.</li>
                 <li>A ship can fire at most {rules.maxShots} shots in any {rules.shotWindow} ticks. Each hit costs {rules.bulletDamage} of {rules.hull} hull. {rules.friendlyFire ? 'Friendly fire is on: a bullet hurts any ship except the one that fired it.' : 'Bullets pass through teammates.'}</li>
                 <li>The planet pulls ships and bullets with inverse-square gravity. Hitting it costs hull in proportion to impact speed, then the ship bounces.</li>
@@ -457,7 +465,7 @@ export default function Case6() {
                 <li>A team loses when its last ship is destroyed. A round lasts at most {rules.maxTicks} ticks; after that the team with more total hull wins.</li>
                 <li><code>obs</code> is the whole world: <code>tick</code>, <code>rules</code>, <code>self</code>, <code>allies</code>, <code>enemies</code>, <code>planet</code> and <code>bullets</code>. Angles are radians, 0 points right, and they grow clockwise because y points down.</li>
                 <li>Bots are stateless: the code is evaluated afresh every tick for every ship, so nothing carries over and ships cannot talk to each other. <code>Math.random()</code> is seeded, so a round always replays the same way.</li>
-                <li>A bot that does not compile loses the round. A team that uses more than {rules.cpuMsPerMatch} ms of thinking time in a round loses it; this limit depends on your computer’s speed.</li>
+                <li>A bot that does not compile loses the round. A team that uses more than {rules.cpuMsPerShip} ms of thinking time per ship in a round loses it; this limit depends on your computer’s speed.</li>
                 <li>Bots run in a sandboxed worker with no access to this page or the network. Memory is not limited.</li>
               </ul>
             </section>

@@ -27,7 +27,7 @@ const WORKER_GLUE = `
     var jobs = ev.data.jobs;
     for (var i = 0; i < jobs.length; i++) {
       var j = jobs[i];
-      post({ i: i, result: j.kind === 'rules' ? { rules: A.RULES, version: A.VERSION } : A.runMatch(j.seed, [j.a, j.b], { record: !!j.record }) });
+      post({ i: i, result: j.kind === 'rules' ? { rules: A.RULES, version: A.VERSION } : A.runMatch(j.seed, [j.a, j.b], { record: !!j.record, teamSize: j.teamSize }) });
     }
     post({ done: true });
   };
@@ -61,7 +61,7 @@ addEventListener('message', function (ev) {
 
 // Returns { ready, run, destroy }.
 //   ready: resolves to { rules, version } once the engine has loaded in the sandbox.
-//   run(jobs, timeoutMs): jobs are { seed, a, b, record? } with a and b as bot source text.
+//   run(jobs, timeoutMs): jobs are { seed, a, b, teamSize?, record? } with a and b as bot source text.
 //     Resolves to { results, timeout?, error? }; results can be short if the batch timed out.
 export function createSandbox() {
   const frame = document.createElement('iframe');
