@@ -291,3 +291,16 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - If upright and faster: step stride again (+0.02), shorten ramps (2 s). If it veers: yaw>0 = left; raise K_YAW/clip a little (beware round-3 over-correction by all four).
 - If it fell: look at when; back to 0.135 stride with the high lift, or lean/crouch changes (X_BIAS forward shift, lower STANCE_DOWN) for the slope.
 - Ideas: use foot_contact to reach down when the foot is in stance but not touching (crags); pitch target -0.10 on the slope.
+
+## Round 21 result (iter 21): +4.474 m on the hill (first hill round; preview was +2.968). Upright, vx ~0.85 on the slope from 4.5 s.
+- Slow start (x 0.44 at 2 s). STALLED at 8.5-10 s near x 4.4-4.57 (vx 0.23 -> 0.10, roll +0.23, yaw +0.29, FL foot in the air 9.1-10 s): a crag near there.
+  Mild left veer early (yaw +0.19 at 2 s, y +0.4). No saturation, tracking fine.
+- Haiku after round 21: mine posted ("two grains more in each high paw, sooner dawn, same pulse"). FL: "wakes sooner, same long stride, same heartbeat,
+  knees high" (FL HOLDS stride, shortens ramp, keeps/raises lift). BR: "one crag near the crest held us two breaths; same pulse, crane-high paws" (higher lift). BL blocked.
+## Round 22 controller
+- STRIDE 0.165 -> 0.18 (only half my proposed step, since FL holds stride; a longer right-front alone turns left, and yaw was already +),
+  LIFT 0.10 -> 0.12, RAMP_STRIDE 3 -> 2, RAMP_CROUCH 2 -> 1.5. K_YAW 0.5 / clip 0.20 unchanged.
+## Next
+- Best hill gait so far: history/iter_21.py (+4.474). If r22 is better and upright: ramps to 1.5 / 1, stride +0.015 if others agree.
+- If it still stalls near x ~4.5: the crag there; try higher lift still, or contact-reach (stance foot not touching -> extend down), or steer around (no ground obs).
+- If it fell early: ramp too short -> back to 3 / 2 with the new lift.

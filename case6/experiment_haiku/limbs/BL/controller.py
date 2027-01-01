@@ -1,4 +1,5 @@
-"""BL (back-left) limb controller -- round 21 (first hill round; nothing carried; score = x after 10 s).
+"""BL (back-left) limb controller -- round 22 (hill; score = x after 10 s).
+Round 22 vs round 21 (history/iter_21.py): STEP 0.17 -> 0.21, LIFT 0.09 -> 0.10, RAMP 3.0 -> 2.0; rest identical.
 
 Clock trot, period 0.5 s, BL stance in phase [0,0.5), smoothstep ramp, 3.0 s crouch.
 Round 21 vs round 20 (history/iter_20.py): LIFT 0.045 -> 0.09 (clear 5 cm crags), STEP 0.13 -> 0.17,
@@ -9,9 +10,9 @@ import math
 
 PERIOD = 0.5        # s  (2 Hz)
 STANCE_DOWN = 0.445 # m, hip-to-foot vertical distance in stance (start is 0.50)
-STEP = 0.17         # m, foot travel during stance
-LIFT = 0.09         # m, swing foot clearance
-RAMP = 3.0          # s, amplitude ramp-in (smoothstep)
+STEP = 0.21         # m, foot travel during stance
+LIFT = 0.10         # m, swing foot clearance
+RAMP = 2.0          # s, amplitude ramp-in (smoothstep)
 CROUCH_T = 3.0      # s, crouch ease-in
 X_BIAS = -0.02      # m, back feet slightly behind the hip
 ABD_OUT = 0.06      # rad, splay left foot outward (+y) for a wider base

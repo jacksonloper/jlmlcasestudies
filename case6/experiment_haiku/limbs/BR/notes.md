@@ -302,3 +302,15 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
 - Next: read results/iter_21.md. Upright and faster -> lengthen stride further (0.16) and say so. Fell -> back toward 0.12 / longer
   ramp, keep high lift. Still yawing left -> stronger yaw term or use abd; if yaw now goes right, I over-corrected (others fixed too).
   Possible later ideas: lean legs for slope (shift foot x back a little since torso pitches -0.10), lower HEIGHT for stability.
+
+## Round 21 result: +4.474 m (hill best so far; history/iter_21.py). Upright, yaw mostly within +-0.2 (left-veer fixed), climbed
+~0.8 m/s from 2.5 s to 8.5 s, then STALLED on a crag at x~4.5 (8.5-10 s: vx 0.1-0.5, roll +0.23, FL foot in the air, slid back
+from 4.57 to 4.47). Without the stall it would have been ~5.6 m. My duty 0.49, clean.
+- Haiku after round 21: MINE POSTED ("One crag near the crest / held us two breaths from the dawn-- / same pulse, crane-high paws").
+  FL: "wakes sooner, same long stride, same heartbeat, knees high" (shorter ramp, higher lift, stride held).
+  FR: "two grains more in each high paw, sooner dawn, same pulse" (lift/stride +0.02, shorter ramp). BL: BLOCKED.
+## Round 22 change
+- LIFT 0.09 -> 0.11, STRIDE 0.14 -> 0.15 (between FL's hold and FR's +0.02), RAMP 2.0 -> 1.5, MAX_EXT 0.035 -> 0.045. Beat unchanged.
+- Next: if it passed x~4.5 and scored higher -> keep going (stride 0.16, ramp 1.0). If it fell/stumbled early -> back to
+  history/iter_21.py values but keep the lift. If it stalls at the same crag again, try something different there: e.g. when
+  torso vx < 0.2 after t > 3, boost lift/extension (stall-escape), or lower HEIGHT. Haiku that pass: imagery, end on an image.

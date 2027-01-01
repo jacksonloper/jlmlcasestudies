@@ -1,8 +1,7 @@
-"""BR (back-right) limb controller -- round 21 (first HILL round: no ball, grade 0.10 with ~5 cm crags).
-Hill preview of the round-20 code: +2.968 m, upright, but veering left (yaw +0.58) and stumbling (vx 0.1-0.6).
-Changes from round 20: LIFT 0.05 -> 0.09 (board: "paws high"), STRIDE 0.12 -> 0.14 (FR: "two grains"),
-RAMP 4 -> 2 and SINK 2 -> 1 (nothing to spill), yaw correction stronger (0.3/10% -> 0.6/25%), MAX_EXT 0.03 -> 0.035.
-Same 2 Hz beat and phase offsets.
+"""BR (back-right) limb controller -- round 22 (second HILL round).
+Round 21: +4.474 m on the hill, upright; climbed ~0.8 m/s, then stalled on a crag at x~4.5 from 8.5 s on.
+Changes from round 21 (board: "knees high", "two grains more", "sooner dawn, same pulse"):
+LIFT 0.09 -> 0.11, STRIDE 0.14 -> 0.15, RAMP 2.0 -> 1.5, MAX_EXT 0.035 -> 0.045. Same 2 Hz beat and offsets.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -13,17 +12,17 @@ Foot trajectory is specified in the hip frame and converted with inverse kinemat
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.14     # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
+STRIDE = 0.15     # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
-LIFT = 0.09       # m, foot clearance in swing (0.06 through round 19)
+LIFT = 0.11       # m, foot clearance in swing (0.06 through round 19)
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
-RAMP = 2.0        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
+RAMP = 1.5        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
 SINK = 1.0        # s, ease from straight leg (0.50) down to HEIGHT
 STAND = 0.50      # m, leg length at t=0
 OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
 L = 0.25
 YAW_GAIN = 0.6    # stride scale per rad of yaw, clamped to +-10% (yaw<0 = veering right -> push a bit more)
-MAX_EXT = 0.035    # m, extra leg extension in stance when the foot finds no floor
+MAX_EXT = 0.045   # m, extra leg extension in stance when the foot finds no floor
 
 
 def _ik(x, down):

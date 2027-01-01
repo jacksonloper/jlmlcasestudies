@@ -438,5 +438,27 @@
       "verdict": "post",
       "reason": "'Dew gone; the hill wakes' and 'straight to dawn'. Clean and whole."
     }
+  },
+  "21": {
+    "FL": {
+      "haiku": "Heron wakes sooner—\nsame long stride, the same heartbeat,\nknees high through the stones",
+      "verdict": "post",
+      "reason": "'Heron wakes sooner' picks up the back-left leg's bird, and 'knees high through the stones' walks well."
+    },
+    "FR": {
+      "haiku": "Mist thins on the crags—\ntwo grains more in each high paw,\nsooner dawn, same pulse",
+      "verdict": "post",
+      "reason": "'Mist thins on the crags' is lovely; 'sooner dawn, same pulse' closes it quietly."
+    },
+    "BL": {
+      "haiku": "The straight path held true—\ntwo grains longer, every stride,\nrise early as larks",
+      "verdict": "block",
+      "reason": "'Two grains longer, every stride' is a memo, and the lark is bolted on."
+    },
+    "BR": {
+      "haiku": "One crag near the crest\nheld us two breaths from the dawn--\nsame pulse, crane-high paws",
+      "verdict": "post",
+      "reason": "'One crag near the crest held us two breaths from the dawn.' The only haiku to say what actually happened, and the best."
+    }
   }
 }
