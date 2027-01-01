@@ -17,7 +17,7 @@ export default defineConfig({
       enforce: 'pre',
       resolveId(source, importer) {
         // If importing from case directories, resolve dependencies from node_modules
-        if (importer && (importer.includes('/case1/frontend/') || importer.includes('/case2/frontend/') || importer.includes('/case3/frontend/') || importer.includes('/case4/frontend/') || importer.includes('/case5/frontend/') || importer.includes('/case6/frontend/'))) {
+        if (importer && (importer.includes('/case1/frontend/') || importer.includes('/case2/frontend/') || importer.includes('/case3/frontend/') || importer.includes('/case4/frontend/') || importer.includes('/case5/frontend/') || importer.includes('/case6/frontend/') || importer.includes('/case7/frontend/'))) {
           if (!source.startsWith('.') && !source.startsWith('/')) {
             // This is a package import, resolve it relative to root's node_modules
             return this.resolve(source, path.join(__dirname, 'src', 'App.jsx'), { skipSelf: true })
@@ -45,6 +45,7 @@ export default defineConfig({
       '@case4': path.resolve(__dirname, 'case4/frontend'),
       '@case5': path.resolve(__dirname, 'case5/frontend'),
       '@case6': path.resolve(__dirname, 'case6/frontend'),
+      '@case7': path.resolve(__dirname, 'case7/frontend'),
     },
   },
   server: {

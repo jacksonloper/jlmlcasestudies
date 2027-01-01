@@ -32,6 +32,11 @@ export default function Landing() {
       title: 'Case Study 6: Bots Learning to Race',
       description: 'Watch 200 generations of tiny neural networks go from crashing at the first bend to clean laps on tracks they have never seen (made for a TV)',
     },
+    {
+      id: 'case7',
+      title: 'Case Study 7: Hunters and Runners',
+      description: 'Two teams of bots learn against each other: hunters learn to tag, runners learn to get away, and neither gets to stop (made for a TV)',
+    },
   ];
 
   return (

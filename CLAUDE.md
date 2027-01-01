@@ -51,6 +51,14 @@ Trains the racing bots (about 30 seconds on a T4) and writes `case6/data/racers.
 
 The simulator exists twice and the two must match: `case6/scripts/racer_es.py` (JAX, for training) and `case6/frontend/sim.js` (for the page). All shared constants live in `CONFIG` in `racer_es.py` and reach the page through `racers.json`. If you change the simulator, change both and retrain.
 
+### Case Study 7: Hunters and Runners
+
+```bash
+modal run case7/scripts/modal_train.py
+```
+
+Trains both teams (about 13 minutes on a T4) and writes `case7/data/tag.json`. Same arrangement as Case Study 6: the simulator exists in JAX (`case7/scripts/tag_es.py`) and in JavaScript (`case7/frontend/sim.js`), the shared constants live in `CONFIG` in `tag_es.py`, and the deployed site never calls Modal.
+
 ### Modal behind an HTTPS proxy
 
 If `modal` reports "Could not connect to the Modal server" in a sandbox that routes traffic through an HTTPS proxy, install `modal[api-proxy-support]` and set `MODAL_EXTRA_CA_CERT_FILE` to the proxy's CA bundle.

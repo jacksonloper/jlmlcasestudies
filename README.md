@@ -17,6 +17,10 @@ Main is at [https://main--jacksonloper.github.io/jlmlcasestudies/](https://main-
   - `frontend/` - The page, the canvas show (RacerShow.jsx) and the JavaScript simulator (sim.js)
   - `scripts/` - The JAX simulator and evolution-strategies trainer (racer_es.py) and its Modal entrypoint (modal_train.py)
   - `data/` - racers.json: the trained policies and training log the page replays
+- `case7/` - Case Study 7: Hunters and Runners (two teams learning against each other; TV show at `/case7/tv`)
+  - `frontend/` - The page, the canvas show (TagShow.jsx) and the JavaScript simulator (sim.js)
+  - `scripts/` - The JAX simulator and two-sided evolution-strategies trainer (tag_es.py) and its Modal entrypoint (modal_train.py)
+  - `data/` - tag.json: both teams' networks over training, the test log and the cross-play table
 - `dataset1/` - Shared dataset for case studies
   - `data/` - Generated data files (train.npy, test_x.npy, test_y.npy)
   - `scripts/` - Data generation script (generate_data.py)
