@@ -416,5 +416,27 @@
       "verdict": "block",
       "reason": "A near copy of its own last haiku with 'one more' added; 'thumb's width on' is clumsy."
     }
+  },
+  "20": {
+    "FL": {
+      "haiku": "The pearl gone, stones rise—\nlift each paw high, stride longer,\nsame heartbeat uphill",
+      "verdict": "block",
+      "reason": "'Lift each paw high, stride longer' is a list of orders; only the first line is a poem."
+    },
+    "FR": {
+      "haiku": "Pearl gone, the hill wakes—\npaws lift high over each crag,\nsame heartbeat, two grains",
+      "verdict": "post",
+      "reason": "'Pearl gone, the hill wakes' is a strong turn, and 'two grains' keeps the old private measure."
+    },
+    "BL": {
+      "haiku": "Stones wake on the hill—\npaws rise high as the heron's,\nsame pulse, straight upslope",
+      "verdict": "post",
+      "reason": "'Paws rise high as the heron's' is the image of the round."
+    },
+    "BR": {
+      "haiku": "Dew gone; the hill wakes—\nsame heartbeat, paws high on stone,\nlong strides, straight to dawn",
+      "verdict": "post",
+      "reason": "'Dew gone; the hill wakes' and 'straight to dawn'. Clean and whole."
+    }
   }
 }

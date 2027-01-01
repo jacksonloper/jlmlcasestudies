@@ -1,4 +1,6 @@
-"""FR (front-right) limb controller -- round 20: round-19 gait (+4.742, ball kept) with STRIDE 0.12 -> 0.135 and LIFT 0.06 -> 0.055.
+"""FR (front-right) limb controller -- round 21 (HILL, no ball): STRIDE 0.135 -> 0.165, LIFT 0.055 -> 0.10,
+RAMP_STRIDE 4 -> 3, RAMP_CROUCH 2.5 -> 2, YAW_CLIP 0.10 -> 0.20 (hill preview veered left, yaw +0.58).
+Round 20: round-19 gait (+4.742, ball kept) with STRIDE 0.12 -> 0.135 and LIFT 0.06 -> 0.055.
 Round 19 (ball in a dish, open-ended rules): round-15 gait with STRIDE 0.105 -> 0.12 and LIFT 0.07 -> 0.06
 (haiku after r18: "each paw one grain more", "a thumb's width longer, same heartbeat", "skimming the low grass").
 Round-13 gait at reduced stride, same 0.5 s beat,
@@ -16,14 +18,14 @@ L = 0.25
 PERIOD = 0.5          # s, full gait cycle
 OFFSET = {"FL": 0.5, "BR": 0.5, "FR": 0.0, "BL": 0.0}
 STANCE_DOWN = 0.46    # hip-to-foot vertical distance in stance (crouched from 0.50)
-STRIDE = 0.135        # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
-LIFT = 0.055          # m, swing clearance
+STRIDE = 0.165        # m, foot travel during stance (r6-13: 0.21; halved for the dish, agreed in round-13 haiku)
+LIFT = 0.10           # m, swing clearance
 X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)
 K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)
-YAW_CLIP = 0.10       # max fractional stride change, either way
-RAMP_STRIDE = 4.0     # s, smoothstep blend of stride (r11: 3.0, r12: 2.5 max lean 0.21; r13 limit 0.20 -> 4.0, "four slow breaths")
-RAMP_CROUCH = 2.5     # s, smoothstep blend of the crouch from standing height (was 1.0; FL "sink like dusk", BL "kneel through three breaths")
+YAW_CLIP = 0.20       # max fractional stride change, either way
+RAMP_STRIDE = 3.0     # s, smoothstep blend of stride (r11: 3.0, r12: 2.5 max lean 0.21; r13 limit 0.20 -> 4.0, "four slow breaths")
+RAMP_CROUCH = 2.0     # s, smoothstep blend of the crouch from standing height (was 1.0; FL "sink like dusk", BL "kneel through three breaths")
 K_BALL = 0.0   # r15: OFF (r14 2.0; all four chased the ball at once and lost it at 1.84 s; haiku: "no paw pursue")          # fractional stride change per metre of ball forward offset (speed ~ ball pos => accel ~ ball vel => damping)
 BALL_CLIP = 0.15      # max fractional stride change from the ball term
 LIFT_MIN = 0.2        # fraction of LIFT used while the stride is still ~0

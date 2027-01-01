@@ -1,20 +1,24 @@
-"""BL (back-left) limb controller -- round 20 (ball in a dish; open-ended, only the best round counts).
+"""BL (back-left) limb controller -- round 21 (first hill round; nothing carried; score = x after 10 s).
 
-Clock trot, period 0.5 s, BL stance in phase [0,0.5), 4.0 s smoothstep ramp, 3.0 s crouch, NO ball feedback.
-Round 19 (STEP 0.11) gave the best score so far, +4.742 m (history/iter_19.py). Round 20: STEP 0.11 -> 0.13
-and LIFT 0.06 -> 0.045, as the board after round 19 said ("one more grain", "paws low in the grass").
+Clock trot, period 0.5 s, BL stance in phase [0,0.5), smoothstep ramp, 3.0 s crouch.
+Round 21 vs round 20 (history/iter_20.py): LIFT 0.045 -> 0.09 (clear 5 cm crags), STEP 0.13 -> 0.17,
+RAMP 4.0 -> 3.0, and heading feedback: stride scaled by (1 + K*(yaw + KY*y)) so the left side strides
+longer when the torso has turned / drifted left (low-passed, clamped).
 """
 import math
 
 PERIOD = 0.5        # s  (2 Hz)
 STANCE_DOWN = 0.445 # m, hip-to-foot vertical distance in stance (start is 0.50)
-STEP = 0.13         # m, foot travel during stance
-LIFT = 0.045        # m, swing foot clearance
-RAMP = 4.0          # s, amplitude ramp-in (smoothstep)
+STEP = 0.17         # m, foot travel during stance
+LIFT = 0.09         # m, swing foot clearance
+RAMP = 3.0          # s, amplitude ramp-in (smoothstep)
 CROUCH_T = 3.0      # s, crouch ease-in
 X_BIAS = -0.02      # m, back feet slightly behind the hip
 ABD_OUT = 0.06      # rad, splay left foot outward (+y) for a wider base
 L = 0.25
+K_YAW = 1.0         # stride gain per rad of heading error (left limb: + sign)
+K_Y = 0.3           # rad of desired right turn per m of leftward drift
+STEER_MAX = 0.35    # max fractional stride change
 
 
 def _ik(x, down):
@@ -36,6 +40,17 @@ def control(t, obs, memory):
     down0 = 0.50 + (STANCE_DOWN - 0.50) * _smooth(t / CROUCH_T)
     phase = (t / PERIOD) % 1.0
 
+    # heading feedback: yaw > 0 = turned left, y > 0 = drifted left -> left limb strides longer
+    try:
+        err = float(obs["torso_rpy"][2]) + K_Y * float(obs["torso_pos"][1])
+    except Exception:
+        err = 0.0
+    raw = max(-STEER_MAX, min(STEER_MAX, K_YAW * err))
+    st = memory.get("steer", 0.0)
+    st += 0.1 * (raw - st)               # ~0.2 s low-pass
+    memory["steer"] = st
+    amp = amp * (1.0 + st)
+
     if phase < 0.5:                      # stance: foot sweeps front -> back
         s = phase / 0.5
         x = X_BIAS + amp * STEP * (0.5 - s)
@@ -48,7 +63,5 @@ def control(t, obs, memory):
 
     hip, knee = _ik(x, down)
 
-    # mild roll stabilisation: if torso rolls (left side down = negative roll? unknown sign
-    # convention in practice), keep gain tiny so a wrong sign is harmless.
     abd = ABD_OUT
     return [abd, hip, knee]

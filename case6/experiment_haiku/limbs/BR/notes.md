@@ -289,3 +289,16 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
 - Next: ball in and score up -> another 0.02. Ball lost sideways in steady trot -> back to 0.10 with LIFT 0.05 (isolates the
   lift effect), or try FREQ away from the ball's ~1.4 s period only if the others say so (beat must stay shared).
   Ball lost in the ramp -> RAMP 5.
+
+# FROM ROUND 21: HILL (no ball; grade 0.10 from x=0.6, ~5 cm crags; score = x at 10 s; best hill round of 21-30 counts). Ball notes void.
+- Hill preview (round-20 code): +2.968 m, upright, yaw drifting LEFT to +0.58, y +0.92, vx stumbling 0.1-0.7. Round-10 gait
+  (stride 0.16, lift 0.06, ramp 0.6) FALLS on the hill.
+- Haiku after round 20: MINE POSTED ("Dew gone; the hill wakes-- / same heartbeat, paws high on stone, / long strides, straight to dawn").
+  FR: "paws lift high over each crag, same heartbeat, two grains" (higher lift, stride +0.02 or +2 steps). BL: "paws rise high as
+  the heron's, same pulse, straight upslope" (higher lift, fix heading). FL: BLOCKED.
+## Round 21 change
+- LIFT 0.05 -> 0.09, STRIDE 0.12 -> 0.14, RAMP 4 -> 2, SINK 2 -> 1, YAW_GAIN 0.3 -> 0.6 with clamp +-25% (was +-10%),
+  MAX_EXT 0.03 -> 0.035. Beat 2 Hz and offsets unchanged.
+- Next: read results/iter_21.md. Upright and faster -> lengthen stride further (0.16) and say so. Fell -> back toward 0.12 / longer
+  ramp, keep high lift. Still yawing left -> stronger yaw term or use abd; if yaw now goes right, I over-corrected (others fixed too).
+  Possible later ideas: lean legs for slope (shift foot x back a little since torso pitches -0.10), lower HEIGHT for stability.

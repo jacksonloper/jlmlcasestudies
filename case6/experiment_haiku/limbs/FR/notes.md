@@ -279,3 +279,15 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - If lost early (< 4 s): lengthen RAMP_STRIDE to 4.5-5.
 - Rightward drift (yaw -0.13) wastes little; could raise K_YAW/YAW_CLIP but front pair only, and only if others do not.
 - Haiku tip: fresh imagery, no plain instructions; "pearl/grain/paw" vocabulary is shared and understood (grain = stride step, low grass = lower lift, heartbeat = period).
+
+## Round 20 result (iter 20): +5.021 m, best with ball. RULES CHANGED: ball gone; rounds 21-30 on a craggy 10% HILL (starts x=0.6), score = x at 10 s, best hill round counts.
+- Hill preview (round-20 gait unchanged on hill): +2.968 m, upright, slow (vx ~0.4), veers LEFT (yaw +0.58, y +0.92), feet miss beats late (FR duty 0.51, gaps 8-10 s).
+  The round-10 flat gait (stride 0.21, lift 0.10, no ramp) FALLS on the hill.
+- Haiku after round 20: mine posted ("paws lift high over each crag, same heartbeat, two grains"). BL "paws rise high as the heron's, same pulse, straight upslope",
+  BR "same heartbeat, paws high on stone, long strides, straight to dawn". FL blocked. Consensus: period 0.5 kept, higher lift, longer stride, hold heading.
+## Round 21 controller
+- STRIDE 0.135 -> 0.165, LIFT 0.055 -> 0.10, RAMP_STRIDE 4 -> 3, RAMP_CROUCH 2.5 -> 2, YAW_CLIP 0.10 -> 0.20 (K_YAW 0.5). Ball code inert.
+## Next
+- If upright and faster: step stride again (+0.02), shorten ramps (2 s). If it veers: yaw>0 = left; raise K_YAW/clip a little (beware round-3 over-correction by all four).
+- If it fell: look at when; back to 0.135 stride with the high lift, or lean/crouch changes (X_BIAS forward shift, lower STANCE_DOWN) for the slope.
+- Ideas: use foot_contact to reach down when the foot is in stance but not touching (crags); pitch target -0.10 on the slope.
