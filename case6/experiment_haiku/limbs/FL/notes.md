@@ -40,3 +40,57 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
   If FR did NOT flip and BL/BR did something else, follow the majority of what the diagram shows.
 - If FR flipped and we go forward: raise STRIDE (0.20-0.24), keep 2 Hz (the agreed tempo; change only via haiku).
 - Haiku idea if still split: restate "front-left and back-right fly on the first quarter-second".
+
+## Round 2 results (score +7.849 m, upright, ~1.0 m/s steady)
+- FR flipped to the majority phase; clean trot at 2 Hz. Problems: veers right (yaw -0.38, y -1.35 at end);
+  BR duty only 0.35 (brief taps), FL 0.51, FR 0.46, BL 0.44. BR's leg is shorter (knee mean 0.79 vs ~1.0).
+- Haiku after round 2: FL (posted) keep tempo, BR linger, we curl right. FR (posted): pulse holds, river
+  bends right, "each paw, steer it straight". BL (posted): "Same heartbeat, long strides", right hind linger,
+  we lean right. BR BLOCKED again (2nd time; BR may not be able to tell us anything).
+  Reading: everyone keeps 2 Hz + phase, everyone lengthens stride and adds some yaw correction.
+
+## Round 3 change
+- Tempo/phase/STAND unchanged. STRIDE 0.16 -> 0.22.
+- Added gentle heading hold: stride scaled by 1 + clamp(0.6*side*yaw, +-0.2), side=+1 for left legs
+  (yaw<0 = veering right -> left stride shorter). Kept small because all four are probably correcting too.
+
+## Next
+- If yaw now overshoots LEFT (yaw > 0, y > 0): everyone over-corrected; halve my gain (0.6 -> 0.3).
+- If still stable/upright and faster: STRIDE 0.26-0.28 (reach limit: sqrt(0.46^2+half^2)+0.03 < 0.50 => half <~0.13
+  unless STAND lowered to ~0.44), or propose a faster tempo by haiku first (never change F unilaterally).
+- If it got worse or fell: revert to history/iter_2.py (7.85 m).
+
+## Round 3 results (score -0.552 m: spun LEFT to yaw +1.8, walked backward, flipped at ~9.3 s)
+- All four over-corrected the right veer at once and lengthened strides. Right feet barely touched
+  (duty FR 0.13, BR 0.20, FL 0.60, BL 0.39); roll negative throughout. My iter_3 (STRIDE .22 + yaw steer) was part of it.
+- Haiku after round 3: ALL FOUR POSTED (BR for the first time) and unanimous: go back to round 2.
+  FL "return to the second dawn, then turn but one leaf"; FR "walk again the second dawn, changed by but a
+  breath"; BL "paws as they were then"; BR "step in old footprints".
+
+## Round 4 change
+- controller.py = EXACT copy of history/iter_2.py (only the docstring differs). No yaw steering, STRIDE 0.16.
+  Chose zero change because BL/BR asked for an exact revert; FR may add a tiny tweak.
+
+## Next
+- Expect ~7.8 m with a right veer (yaw -0.38, y -1.35). If so, propose by haiku ONE coordinated small change
+  and say who makes it (e.g. "only the right side lengthens a little" or "back-right linger"), rather than
+  all four steering. Candidate for me alone if agreed: STRIDE .16 -> .18, or a very weak yaw gain (0.15, clamp +-0.05).
+- If round 4 is NOT ~7.8 m, someone did not fully revert: keep iter_2 and say so in the haiku.
+- Never change F (2 Hz) or phase (FL+BR swing in first 0.25 s of each 0.5 s).
+
+## Round 4 results (score +7.435 m, upright, clean 2 Hz trot, but veers right MORE: yaw -0.71, y -2.39)
+- Duties now even (FL .48, FR .49, BL .46, BR .54). Someone changed slightly vs round 2 (BR duty .35 -> .54), veer grew.
+- Haiku after round 4: FL (posted) "left paws hold; right paws alone reach one breath longer". BR (posted) agrees:
+  "left bank, rest; the right bank's reeds lean longer". BL (posted) differs: "left hind alone trims its stride;
+  three paws, keep your song". FR BLOCKED. All proposals steer LEFT; majority (FL, BR) = right side lengthens, left holds.
+
+## Round 5 change
+- NONE (logic identical to iter_2/iter_4; docstring only). I asked the left side to hold, so I hold. Expect BR to
+  lengthen, maybe FR too, maybe BL to trim: enough correction without me; adding mine risks a round-3 style overshoot.
+
+## Next
+- If veer is fixed/reduced and score >= 7.8: keep holding; propose by haiku that all four lengthen stride together
+  by a small named amount (e.g. "each paw a thumb longer"), never touch F/phase.
+- If now veering LEFT (yaw > 0): still hold; haiku: right side give back half.
+- If still veering right the same: then I alone shorten slightly (STRIDE .16 -> .145) and say so in haiku.
+- If it fell/collapsed: haiku "second dawn" again; keep this file.

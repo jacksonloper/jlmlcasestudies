@@ -1,4 +1,4 @@
-"""FL controller, round 2 (phase unchanged from round 1; STAND .47->.46, STRIDE .14->.16): clock-keyed trot, foot-space trajectory + IK.
+"""FL controller, round 5 = UNCHANGED from rounds 2/4 (left side holds; right side was asked by haiku to lengthen). Originally: round 4 = exact revert to round 2 (7.85 m; STAND .46, STRIDE .16, no yaw steering): clock-keyed trot, foot-space trajectory + IK.
 
 Convention (guess at what strangers pick): phase = (F*t + offset) mod 1,
 offset 0 for FL & BR, 0.5 for FR & BL. First half of the cycle = SWING

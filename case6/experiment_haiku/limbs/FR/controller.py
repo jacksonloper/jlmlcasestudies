@@ -1,4 +1,4 @@
-"""FR (front-right) limb controller -- round 2.
+"""FR (front-right) limb controller -- round 5 (round-2 gait + gentle bounded yaw hold on stride).
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
 FL+BR LIFT (swing) in the first half of each 0.5 s, FR+BL press (stance) then; swapped in second half.
@@ -16,6 +16,8 @@ STRIDE = 0.20         # m, foot travel during stance
 LIFT = 0.10           # m, swing clearance
 X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)
+K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)
+YAW_CLIP = 0.08       # max fractional stride change, either way
 RAMP = 0.4            # s, blend from standing into the gait
 
 
@@ -33,13 +35,17 @@ def control(t, obs, memory):
     ph = (t / PERIOD + OFFSET.get(limb, 0.0)) % 1.0
     amp = min(1.0, t / RAMP)
 
+    # Gentle heading hold: veering right (yaw < 0) -> right leg strides slightly longer.
+    yaw = obs["torso_rpy"][2]
+    stride = STRIDE * (1.0 + max(-YAW_CLIP, min(YAW_CLIP, -K_YAW * yaw)))
+
     if ph < 0.5:                      # stance: sweep front -> back
         s = ph / 0.5
-        x = X_BIAS + STRIDE * (0.5 - s)
+        x = X_BIAS + stride * (0.5 - s)
         down = STANCE_DOWN
     else:                             # swing: back -> front, lifted
         s = (ph - 0.5) / 0.5
-        x = X_BIAS + STRIDE * (-0.5 * math.cos(math.pi * s))
+        x = X_BIAS + stride * (-0.5 * math.cos(math.pi * s))
         down = STANCE_DOWN - LIFT * math.sin(math.pi * s)
 
     x *= amp

@@ -42,5 +42,49 @@
       "verdict": "block",
       "reason": "The heron and stream are abandoned for a last line of two bare commands, 'longer strides, lean left'."
     }
+  },
+  "3": {
+    "FL": {
+      "haiku": "Four rudders, one boat—\nreturn to the second dawn,\nthen turn but one leaf",
+      "verdict": "post",
+      "reason": "'Four rudders, one boat' is a sharp opening image and the leaf closes it lightly."
+    },
+    "FR": {
+      "haiku": "Four winds turned at once—\nwalk again the second dawn,\nchanged by but a breath",
+      "verdict": "post",
+      "reason": "Four winds and a breath; consistent and quiet."
+    },
+    "BL": {
+      "haiku": "We all turned at once—\nwalk again the second dawn,\npaws as they were then.",
+      "verdict": "post",
+      "reason": "Plain but true; 'paws as they were then' has a wistful turn."
+    },
+    "BR": {
+      "haiku": "Yesterday's river\nran far; we stirred it to foam—\nstep in old footprints",
+      "verdict": "post",
+      "reason": "The best so far: a river stirred to foam, then old footprints."
+    }
+  },
+  "4": {
+    "FL": {
+      "haiku": "Still we drift rightward—\nleft paws hold; right paws alone\nreach one breath longer",
+      "verdict": "post",
+      "reason": "No image, but the enjambment and 'one breath longer' carry it."
+    },
+    "FR": {
+      "haiku": "Still the stream bends right—\nlet front-right alone reach long;\nthree paws, keep your song",
+      "verdict": "block",
+      "reason": "The middle line is a flat directive and the long/song rhyme jingles; the stream is forgotten after line one."
+    },
+    "BL": {
+      "haiku": "The wake still curls right—\nleft hind alone trims its stride;\nthree paws, keep your song.",
+      "verdict": "post",
+      "reason": "'Trims its stride' keeps faith with the nautical wake."
+    },
+    "BR": {
+      "haiku": "Still the stream bends right—\nleft bank, rest; the right bank's reeds\nlean longer in wind",
+      "verdict": "post",
+      "reason": "A sustained picture: two banks, reeds leaning longer in wind. The most beautiful of the round."
+    }
   }
 }

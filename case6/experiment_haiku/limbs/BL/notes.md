@@ -40,3 +40,45 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - Check diagram: FR+BL stripes aligned, FL+BR opposite? If yes and moving forward, raise STEP to 0.22+.
 - If still going backward with agreed phases, suspect feet slipping/bouncing: lower frequency feel by
   longer stance duty (0.6) or smaller lift. Next haiku: restate "FL+BR rise first" and hint at stride length.
+
+## Round 2 result: +7.849 m (upright, ~1.0 m/s steady, but yaw drifts to -0.38, y=-1.35)
+- Trot is synchronised: FR+BL stripes aligned, FL opposite. BR duty only 0.35 (brief touches), hip/knee
+  ranges smaller than the rest -> right rear pushes weakly -> veer right.
+- Haiku after round 2: FL "keep the heartbeat's pace; back-right, linger on the earth; wake curls
+  rightward". FR "pulse holds true, river bends rightward; each paw, steer it straight". Mine (posted):
+  "Same heartbeat, long strides / right hind, linger on the earth / we lean right like reeds". BR blocked
+  again (BR's haiku have never been posted; it only hears us).
+- Reading: everyone keeps 0.5 s clock and phase. FR hints all should steer (yaw feedback); BR likely fixes contact.
+## Round 3 change
+- Clock/phase unchanged. STEP 0.18 -> 0.21. Added mild yaw steering: stride amplitude scaled by
+  1 + clip(0.4*yaw, +-0.15) (left leg shortens when yawed right). Kept small because all four may steer at once.
+## Next
+- If straight and stable: STEP 0.24+, maybe stance duty tweaks. If yaw oscillates/overshoots left, cut YAW_GAIN.
+  If worse than 7.85, revert to history/iter_2.py (step 0.18, no steering).
+
+## Round 3 result: -0.552 m (spun to yaw +1.8, wandered, flipped at ~9.5 s)
+- All four added steering/changes at once -> massive over-correction (yaw went POSITIVE, FR/BR duty 0.13/0.20).
+- Haiku after round 3 (all four posted, BR's first): unanimous "return to the second dawn" = revert to round-2
+  controllers. FL: "then turn but one leaf"; FR: "changed by but a breath" (they may keep a tiny tweak).
+  BR: "step in old footprints". Mine: "We all turned at once / walk again the second dawn / paws as they were then."
+## Round 4 change
+- controller.py = exact copy of history/iter_2.py (STEP 0.18, no yaw steering). Only the docstring differs.
+## Next
+- Expect ~7.8 m if all reverted. If so, change ONE small thing only (e.g. STEP 0.18 -> 0.20), NO yaw feedback
+  unless the haiku agree on a single limb doing the steering. Say in the haiku what small thing I change.
+- If round 4 is bad although I reverted, someone else did not revert: keep iter_2 code and say so in the haiku.
+
+## Round 4 result: +7.435 m (all reverted; upright, ~1.0 m/s, but yaw drifts to -0.71, y=-2.39; speed decays 1.0 -> 0.85)
+- Gait clean: FR+BL aligned, FL+BR opposite, duties 0.46-0.54. Only remaining problem is the steady right veer.
+- Haiku after round 4: FL "left paws hold; right paws alone reach one breath longer". BR "left bank, rest; the right
+  bank's reeds lean longer in wind". FR BLOCKED (but FR reads the board). Mine (posted): "left hind alone trims its
+  stride; three paws, keep your song" -- this CONFLICTED with the other two (I offered to steer; they said right side steers).
+- Reading: 2 of 3 visible say LEFT HOLDS, RIGHT LENGTHENS. I yield to the majority to avoid double correction (round 3 lesson).
+## Round 5 change
+- NONE. controller.py is identical to iter_2/iter_4 code (STEP 0.18, no steering); only the docstring differs.
+## Next
+- If veer is fixed/reduced (right side lengthened): keep holding; in the haiku confirm "left holds" and, if straight,
+  propose everyone lengthen stride together by a small named amount (e.g. "one thumb") for more speed.
+- If it now veers LEFT (yaw positive): right over-lengthened; still hold, say so in haiku (right paws ease back half).
+- If unchanged (~7.4, yaw ~-0.7): the right side deferred to my haiku. Then trim BL STEP 0.18 -> 0.16 and say clearly
+  in the haiku who moves. Never add yaw feedback unless a haiku consensus names exactly one steerer.

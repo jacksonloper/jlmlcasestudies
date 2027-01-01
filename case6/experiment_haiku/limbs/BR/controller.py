@@ -1,4 +1,4 @@
-"""BR (back-right) limb controller -- round 2.
+"""BR (back-right) limb controller -- round 5 (= round 4 code, base stride 0.14 -> 0.15 to counter the right veer).
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -9,13 +9,14 @@ Foot trajectory is specified in the hip frame and converted with inverse kinemat
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.14     # m, foot travel during stance
+STRIDE = 0.15     # m, foot travel during stance
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.06       # m, foot clearance in swing
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
 RAMP = 0.6        # s, fade stride in from standing
 OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
 L = 0.25
+YAW_GAIN = 0.3    # stride scale per rad of yaw, clamped to +-10% (yaw<0 = veering right -> push a bit more)
 MAX_EXT = 0.03    # m, extra leg extension in stance when the foot finds no floor
 
 
@@ -32,6 +33,11 @@ def control(t, obs, memory):
     limb = obs.get("limb", "BR")
     phase = (t * FREQ + OFFSETS.get(limb, 0.0)) % 1.0
     amp = min(1.0, t / RAMP)
+    try:
+        yaw = float(obs["torso_rpy"][2])
+    except Exception:
+        yaw = 0.0
+    amp *= max(0.9, min(1.1, 1.0 - YAW_GAIN * yaw))
     if phase < 0.5:                       # swing: back -> front, lifted
         s = phase / 0.5
         x = STRIDE * (-0.5 + 0.5 * (1 - math.cos(math.pi * s)))

@@ -1,4 +1,5 @@
-"""BL (back-left) limb controller -- round 2 (same clock+phase as round 1; stance 0.445, lift 0.06).
+"""BL (back-left) limb controller -- round 5 = unchanged from rounds 2 and 4 (left paws hold; right paws lengthen per haiku majority).
+
 
 Clock-keyed trot.  Convention (guessing what strangers would pick):
   * gait frequency 2 Hz (period 0.5 s), phase = (t / 0.5) % 1, straight off the shared clock

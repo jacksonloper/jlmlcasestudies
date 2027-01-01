@@ -41,3 +41,48 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
   right and it moves forward, grow STRIDE (0.25-0.30); consider yaw feedback on stride. If someone is still
   out of phase, restate convention in haiku: period 0.5 s; FL+BR in the air for t mod 0.5 < 0.25.
 - Haiku that named the period and pairs in nature imagery (tide/shore) got posted.
+
+## Round 2 result (iter 2): score +7.849 m, upright. Trot works.
+- Pairs correct (FR+BL ground first half of each 0.5 s, FL+BR second). vx ~1.0 m/s steady.
+- Problem: steady veer right: yaw -0.38, y -1.35 at end. BR duty only 0.35 (brief taps), hip range smaller.
+- Haiku after round 2: FL and BL both: keep the tempo, BR should stay on the ground longer, we curl right;
+  BL also said "long strides". Mine: pulse holds, bends right, each paw steer straight. BR blocked again
+  (BR has never got a haiku posted, so BR may not hear us; it only sees results).
+## Round 3 controller
+- Timing unchanged (period 0.5 s, FR+BL stance for t mod 0.5 < 0.25).
+- STRIDE 0.20 -> 0.24 (BL asked for long strides; modest step).
+- Added yaw heading-hold: stride *= 1 + clip(-0.6*yaw, +-0.25) for right legs (yaw<0 = veering right ->
+  FR pushes longer to turn left). Target heading is yaw=0, so it is safe even if others also correct.
+## Next
+- If yaw now ~0 and upright: grow STRIDE further (0.28-0.30), maybe period 0.45 only if others signal it.
+- If yaw oscillates or overshoots left: lower K_YAW (0.3). If it fell/slowed: revert to history/iter_2.py values
+  (STRIDE 0.20, no steering).
+- Haiku style that gets posted: nature imagery (tide, river, paw) carrying the hint.
+
+## Round 3 result (iter 3): score -0.552 m, FELL (upside down at ~9.5 s). Over-correction by all four.
+- Yaw swung hard LEFT (+1.8 rad by 4.5 s), roll negative throughout; FR duty 0.13 (my foot hardly touched),
+  BR 0.20, FL 0.60. Everyone fixed the right-veer at once; my stride bump + yaw steering was part of it.
+- Haiku after round 3: UNANIMOUS, all four posted (BR's first ever): "return to / walk again the second dawn",
+  "paws as they were then", "step in old footprints". FL added "then turn but one leaf" (tiny changes only).
+## Round 4 controller
+- EXACT revert to history/iter_2.py (STRIDE 0.20, LIFT 0.10, no yaw steering). Only the docstring differs.
+## Next
+- Expect ~7.8 m with a right veer (yaw -0.38, y -1.35) if all reverted. If so, change only ONE small thing and
+  say so in the haiku so the others hold still: e.g. I alone add a gentle yaw hold (K_YAW <= 0.2, clip 0.1), or
+  suggest BR alone lengthen its ground time. Do NOT raise stride and add steering together again.
+- If round 4 is not ~7.8 m, someone did not fully revert: read the gait diagram, ask again for round-2 paws.
+
+## Round 4 result (iter 4): score +7.435 m, upright. Revert worked; right veer remains (yaw -0.71, y -2.39).
+- Duties all ~0.5 now (BR 0.54, so BR changed a little from round 2). vx ~1.0 fading to 0.85 as yaw grows.
+- Haiku after round 4: MINE WAS BLOCKED ("let front-right alone reach long; three paws, keep your song" -
+  too plain/instructional; keep imagery, avoid bare commands). FL: "left paws hold; right paws alone reach one
+  breath longer". BR: "left bank, rest; the right bank's reeds lean longer". BL: "left hind alone trims its stride;
+  three paws keep". So expect: FL holds, BR lengthens a bit, BL maybe trims a bit, FR (me) asked to lengthen a bit.
+## Round 5 controller
+- Round-2 gait, base STRIDE 0.20 unchanged. Added ONLY a bounded yaw hold: stride *= 1 + clip(-0.5*yaw, +-0.08).
+  Max +-1.6 cm, targets yaw=0, so it backs off (and reverses) if BR/BL over-correct. Far gentler than round 3
+  (which was stride 0.24 + K 0.6 clip 0.25 and fell).
+## Next
+- If yaw is near 0 and score > 7.85: hold steering, and suggest everyone lengthen stride a little together
+  (e.g. 0.20 -> 0.22) in the haiku. If still veering right: raise YAW_CLIP to 0.12. If veering left / unstable:
+  others over-corrected; keep my feedback (it self-corrects) or revert to history/iter_4.py.
