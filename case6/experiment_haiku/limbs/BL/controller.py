@@ -1,8 +1,8 @@
-"""BL (back-left) limb controller -- round 12 (pole).
+"""BL (back-left) limb controller -- round 13 (harder pole, falls at 0.20 rad).
 
 Same clock trot as rounds 2-10 (period 0.5 s, BL stance in phase [0,0.5), STEP 0.18), but the start is
-gentle so the pole survives: stride/lift amplitude swells with a smoothstep over 2.5 s (round 11: 3.0 s; board majority asked "half a breath sooner")
-and the crouch 0.50 -> 0.445 eases in over 1.5 s (was 0.3 s). Steady state is unchanged.
+gentle so the pole survives: stride/lift amplitude swells with a smoothstep over 4.0 s (round 12: 2.5 s; board majority after round 12 asked "four slow breaths")
+and the crouch 0.50 -> 0.445 eases in over 3.0 s (was 1.5 s). Steady state is unchanged.
 """
 import math
 
@@ -10,8 +10,8 @@ PERIOD = 0.5        # s  (2 Hz)
 STANCE_DOWN = 0.445 # m, hip-to-foot vertical distance in stance (start is 0.50)
 STEP = 0.18         # m, foot travel during stance
 LIFT = 0.06         # m, swing foot clearance
-RAMP = 2.5          # s, amplitude ramp-in (smoothstep)
-CROUCH_T = 1.5      # s, crouch ease-in
+RAMP = 4.0          # s, amplitude ramp-in (smoothstep)
+CROUCH_T = 3.0      # s, crouch ease-in
 X_BIAS = -0.02      # m, back feet slightly behind the hip
 ABD_OUT = 0.06      # rad, splay left foot outward (+y) for a wider base
 L = 0.25

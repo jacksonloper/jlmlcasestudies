@@ -179,3 +179,20 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
   If max lean > 0.32: hold at 2.5. If the pole fell: revert to RAMP 3.0 (history/iter_11.py) and say "eleventh dawn" in the haiku.
 - From about round 17 on, stop shortening: hold the best surviving setup for the final round (20).
 - Haiku tip: "The reed ..." opening with a dash + fresh image was posted in rounds 10 and 11.
+
+## Round 12 result: +8.119 m (pole up all 10 s, max lean 0.21). THEN RULES CHANGED: from round 13 the pole falls at 0.20 rad (was 0.38).
+- hard_pole_preview.md (round-12 code, new limit): pole FELL at 2.30 s, score +0.650. Lean peaks are all start-up: 0.18 at 0.6 s
+  (sideways, during the crouch), 0.20 at 1.8 s, 0.21 at 2.3 s (forward-back, end of ramp). Steady trot lean <= 0.05. Round 11 (3 s ramp)
+  peaked 0.24, so a longer ramp is not guaranteed to help monotonically; there is little margin.
+- Haiku after round 12: FL "sink like dusk, unfurl the ferns across four slow breaths". FR "four slow breaths of mist to wake, then the
+  stream we know". Mine (posted): "kneel through three breaths, swell through five". BR BLOCKED.
+- Reading: majority = 4 s ramp, same steady gait. I yield to 4 s for the stride (matching ramps matters more than my 5 s).
+## Round 13 change
+- RAMP 2.5 -> 4.0 s (smoothstep). CROUCH_T 1.5 -> 3.0 s. Gait, clock, STEP 0.18 unchanged. No feedback.
+## Next
+- Expected if pole survives: ~7.2-7.4 m. If it survives with max lean < ~0.15: hold, or at most propose half a breath sooner, all together.
+- If it still falls: look at WHEN and which direction. Fall in first 1 s sideways = crouch -> slower crouch (or sink less);
+  fall near the end of the ramp forward-back = ramp -> ask for 5-6 breaths, or a lower steady speed is NOT needed (steady lean is tiny).
+- If ramps look mismatched (yaw/roll wobble during start-up), ask in the haiku for one number explicitly ("four breaths, all paws").
+- From about round 17 on, stop tuning: hold the best surviving setup for round 20.
+- Haiku tip: "The reed ..." opening + dash + fresh nature image has been posted four rounds running.

@@ -173,3 +173,17 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
   maybe 2.0 s (matching BL), else HOLD. If max lean > 0.30 or it fell: revert to history/iter_11.py (3.0 s) and say so.
 - The sideways lean at 0.5 s (0.17) comes from the crouch drop/first steps, not the stride ramp; could soften RAMP_CROUCH to 1.5 later.
 - Other gain available: the right veer (y -1.34) wastes little x; leave it.
+
+## Round 12 result (iter 12): score +8.119 m, pole up all 10 s (max lean 0.21 at 2.3 s). RULES CHANGED: from round 13 the pole falls at 0.20 rad.
+- hard_pole_preview.md (round-12 code, 0.20 limit): FELL at 2.30 s, score +0.650. Lean peaks: 0.18 at 0.6 s (sideways, crouch drop/first steps),
+  0.20 at 1.8 s, 0.21 at 2.3 s (mostly backward = acceleration; vx jumps 0.65 -> 1.06 between 2.0 and 2.5 s). After 3 s lean < 0.1, steady < 0.05.
+  Note a longer stride ramp alone did not help before (r11 3.0 s: max 0.24; r12 2.5 s: 0.21), so the crouch/early stepping matters too.
+- Haiku after round 12: mine posted ("four slow breaths of mist to wake" = stride ramp 4 s). FL: "sink like dusk, unfurl the ferns across four
+  slow breaths" (slow crouch, 4 s ramp). BL: "kneel through three breaths, swell through five" (crouch 3 s, stride 5 s). BR blocked.
+## Round 13 controller
+- Start only (steady state for t >= 4 s identical to round 12, checked): RAMP_STRIDE 2.5 -> 4.0, RAMP_CROUCH 1.0 -> 2.5, LIFT_MIN 0.3 -> 0.2.
+## Next
+- If the pole survives: HOLD unless max lean < 0.14, then trim the stride ramp by 0.5 s at most. Survival is worth ~7 m; ramp time ~0.5 m/s.
+- If it fell: see when/direction. Early sideways (<1.5 s): crouch rates may be mismatched between limbs (diagonal pairs at different heights
+  tilt the torso) -> propose one crouch time in the haiku (e.g. "three breaths to kneel"). Backward at the end of the ramp: lengthen to 5 s (BL's).
+- Untried: pole feedback (shorten stride when pole_lean forward is very negative). Only if ramps are not enough.

@@ -1,5 +1,6 @@
-"""BR (back-right) limb controller -- round 12 (pole). = round 11 code with ONE change: RAMP 3.0 -> 2.5 s
-(stride and lift fade in linearly; round 11 kept the pole up all 10 s with peak lean 0.24 of 0.38).
+"""BR (back-right) limb controller -- round 13 (harder pole, falls at 0.20 rad). = round 12 code with TWO changes:
+RAMP 2.5 -> 4.0 s (stride and lift fade in linearly), and the crouch 0.50 -> 0.46 is eased in over SINK = 2.0 s
+(cosine) instead of jumping at t=0 (that drop leaned the pole 0.18 at 0.6 s).
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -14,7 +15,9 @@ STRIDE = 0.16     # m, foot travel during stance
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.06       # m, foot clearance in swing
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
-RAMP = 2.5        # s, fade stride and lift in from standing (0.6: pole fell at 0.88 s; 3.0: survived, peak lean 0.24)
+RAMP = 4.0        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
+SINK = 2.0        # s, ease from straight leg (0.50) down to HEIGHT
+STAND = 0.50      # m, leg length at t=0
 OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
 L = 0.25
 YAW_GAIN = 0.3    # stride scale per rad of yaw, clamped to +-10% (yaw<0 = veering right -> push a bit more)
@@ -34,6 +37,8 @@ def control(t, obs, memory):
     limb = obs.get("limb", "BR")
     phase = (t * FREQ + OFFSETS.get(limb, 0.0)) % 1.0
     amp = min(1.0, t / RAMP)
+    u = min(1.0, max(0.0, t / SINK))
+    height = STAND + (HEIGHT - STAND) * 0.5 * (1.0 - math.cos(math.pi * u))
     try:
         yaw = float(obs["torso_rpy"][2])
     except Exception:
@@ -42,7 +47,7 @@ def control(t, obs, memory):
     if phase < 0.5:                       # swing: back -> front, lifted
         s = phase / 0.5
         x = STRIDE * (-0.5 + 0.5 * (1 - math.cos(math.pi * s)))
-        down = HEIGHT - amp * LIFT * math.sin(math.pi * s)
+        down = height - amp * LIFT * math.sin(math.pi * s)
     else:                                 # stance: front -> back at constant speed
         s = (phase - 0.5) / 0.5
         x = STRIDE * (0.5 - s)
@@ -53,6 +58,6 @@ def control(t, obs, memory):
         else:
             ext = min(MAX_EXT, ext + 0.004)
         memory["ext"] = ext
-        down = HEIGHT + ext
+        down = height + ext
     hip, knee = _ik(amp * x, down)
     return [ABD, hip, knee]

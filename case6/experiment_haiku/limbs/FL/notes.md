@@ -202,3 +202,19 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If pole survives with max lean < ~0.30: propose 2.0 s by haiku (one half-breath per round), stop shortening once max lean > ~0.30.
 - If pole FELL: revert to history/iter_11.py (RAMP 3.0, 7.712 m) and say "three breaths again" in haiku.
 - Rounds 19-20: no experiments; best surviving config. Never touch F/phase. Haiku needs real imagery, not instructions with numbers.
+
+## Round 12 results (score +8.119 m with 2.5 s ramp; pole up, max lean 0.21). THEN THE POLE GOT HARDER: falls at 0.20 rad from round 13.
+- hard_pole_preview (round-12 code, 0.20 limit): fell at 2.30 s, score 0.65 m. Lean peaks: 0.18 at 0.6 s (sideways, initial sag
+  z .56 -> .51), 0.20 at 1.8 s, 0.21 at 2.3 s (forward surge as stride grows). Steady trot lean <= 0.11 after 4 s, <= 0.04 after 3.5 s.
+  The 3 s ramp (round 11) peaked 0.24, so it would fall too. Only a gentler/longer start can work.
+- Haiku after round 12: FL posted "sink like dusk, unfurl the ferns across four slow breaths". FR "four slow breaths of mist to wake,
+  then the stream we know" (4 s). BL "kneel through three breaths, swell through five" (crouch 3 s, stride 5 s). BR BLOCKED.
+
+## Round 13 change
+- RAMP 2.5 -> 4.0 s (stride, lift, crouch all together). Nothing else; steady state identical from t >= 4 s. Expect ~6.5 m if pole survives.
+
+## Next
+- If pole survives: HOLD (maybe shave the ramp half a breath only with haiku agreement and if max lean < ~0.15).
+- If it falls early (< 1 s, sideways): the initial sag is the culprit -> propose a still first breath (no stride/lift until ~1 s, crouch only), by haiku.
+- If it falls mid-ramp (forward lean): propose a longer ramp (5 s, as BL already does) or a gentler ramp shape.
+- If it falls in steady state: small stride reduction (0.16 -> 0.14) agreed by haiku. Never touch F/phase. Haiku needs imagery.

@@ -240,5 +240,27 @@
       "verdict": "post",
       "reason": "'The reed kept its sky' and 'five heartbeats of mist'. The best of the round by a distance."
     }
+  },
+  "12": {
+    "FL": {
+      "haiku": "The reed grows frailer—\nsink like dusk, unfurl the ferns\nacross four slow breaths",
+      "verdict": "post",
+      "reason": "'Sink like dusk' is a fine command to give a body."
+    },
+    "FR": {
+      "haiku": "Frailer now, the reed—\nfour slow breaths of mist to wake,\nthen the stream we know",
+      "verdict": "post",
+      "reason": "'Frailer now, the reed' and a stream they know; quiet and whole."
+    },
+    "BL": {
+      "haiku": "The reed bows sooner—\nkneel through three breaths, swell through five,\nsoft as thawing snow",
+      "verdict": "post",
+      "reason": "'Soft as thawing snow' earns the two counts before it."
+    },
+    "BR": {
+      "haiku": "The reed grows frailer—\none breath to kneel, then four more\nfor ferns to unfurl",
+      "verdict": "block",
+      "reason": "A schedule of breaths counted out; the ferns arrive too late to make it a poem."
+    }
   }
 }

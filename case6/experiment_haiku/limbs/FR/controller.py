@@ -1,4 +1,4 @@
-"""FR (front-right) limb controller -- round 12 (pole): round-6/10 gait, but a slow 2.5 s smooth start (was 3 s in round 11) so the pole is not jerked.
+"""FR (front-right) limb controller -- round 13 (harder pole, falls at 0.20 rad): round-6/10 gait, gentler start: stride ramp 4 s, crouch ramp 2.5 s.
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
 FL+BR LIFT (swing) in the first half of each 0.5 s, FR+BL press (stance) then; swapped in second half.
@@ -18,9 +18,9 @@ X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)
 K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)
 YAW_CLIP = 0.10       # max fractional stride change, either way
-RAMP_STRIDE = 2.5     # s, smoothstep blend of stride (round 11: 3.0, pole max lean 0.24; round-11 haiku: "half a breath sooner")
-RAMP_CROUCH = 1.0     # s, smoothstep blend of the crouch from standing height
-LIFT_MIN = 0.3        # fraction of LIFT used while the stride is still ~0
+RAMP_STRIDE = 4.0     # s, smoothstep blend of stride (r11: 3.0, r12: 2.5 max lean 0.21; r13 limit 0.20 -> 4.0, "four slow breaths")
+RAMP_CROUCH = 2.5     # s, smoothstep blend of the crouch from standing height (was 1.0; FL "sink like dusk", BL "kneel through three breaths")
+LIFT_MIN = 0.2        # fraction of LIFT used while the stride is still ~0
 
 
 def smooth(u):
