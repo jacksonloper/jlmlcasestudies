@@ -328,5 +328,27 @@
       "verdict": "post",
       "reason": "'The dew kept its leaf, yet trembled close to the rim' is the round's truest line."
     }
+  },
+  "16": {
+    "FL": {
+      "haiku": "Twice the same moonrise—\nthe pearl still brushing its shell;\nstir nothing till dawn",
+      "verdict": "post",
+      "reason": "'Twice the same moonrise' and 'stir nothing till dawn'. Calm and complete."
+    },
+    "FR": {
+      "haiku": "Two dawns the pearl slept—\none grain more of sand each stride;\nshould it stir, same mist",
+      "verdict": "block",
+      "reason": "Last round's middle line again, and 'should it stir, same mist' is a telegram."
+    },
+    "BL": {
+      "haiku": "Two dawns, the same pearl\nasleep in its shallow shell—\nfrost keeps each paw print",
+      "verdict": "post",
+      "reason": "'Asleep in its shallow shell' is lovely; the frost line is borrowed from round 8 but still fits."
+    },
+    "BR": {
+      "haiku": "Twice the same still dawn—\ndew asleep close to the rim;\nno reed stirs the mist",
+      "verdict": "post",
+      "reason": "Dew asleep close to the rim, no reed stirring the mist. Every earlier image gathered into one."
+    }
   }
 }

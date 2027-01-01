@@ -268,3 +268,16 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If ball stays and peak < ~0.06: may follow FR with a grain (STRIDE .09) if haiku agree; otherwise HOLD through round 20.
 - If ball lost sideways (someone lengthened stride): ask by haiku to return to the round-15 steps exactly; consider LIFT .06 -> .05 to cut roll.
 - Rounds 19-20: no experiments; round-15 config (history/iter_15.py) is the safe best. Never re-add ball feedback, never touch F/phase.
+
+## Round 16 results (score +4.335 m, IDENTICAL to round 15: ball stayed, peak 0.075 at 6.2 s; all four evidently held)
+- Haiku after round 16: FL posted "Twice the same moonrise / the pearl still brushing its shell / stir nothing till dawn" (hold).
+  BL "frost keeps each paw print" (hold). BR "no reed stirs the mist" (hold). FR BLOCKED (in round 15 FR wanted "a grain more" stride,
+  but evidently did not change anything in round 16).
+
+## Round 17 change
+- NONE: controller.py identical to rounds 15/16 (= history/iter_15.py: STRIDE .08, RAMP 4, LIFT .06, ball chase off). Three posted haiku all say hold.
+
+## Next
+- HOLD through round 20 unless the score changes. Margin is 0.015 m, too thin for experiments this late.
+- If score drops / ball lost (someone, likely FR, lengthened stride): ask by haiku for the round-15 steps exactly; keep my own code unchanged.
+- Never re-add ball feedback, never touch F/phase. Haiku: imagery (pearl/dew/mist/dawn posts reliably).

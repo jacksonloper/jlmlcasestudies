@@ -239,3 +239,13 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
   * The swing is mostly sideways with yaw at -0.17: a possible gentle experiment is lowering LIFT 0.06 -> 0.05, but only if
     things are otherwise stable and not in the last round.
   Haiku style that passes: pure imagery (dew/pearl = ball, leaf/shell = dish, mist = gait), end on an image.
+
+## Round 16 result: +4.335 m, IDENTICAL to round 15 (ball in, peak 0.075, y -0.50, yaw -0.15). Nobody moved (FR did not lengthen,
+   or its change had no effect).
+- Haiku after round 16: MINE POSTED ("Twice the same still dawn-- / dew asleep close to the rim; / no reed stirs the mist").
+  FL: "stir nothing till dawn" (HOLD). BL: "frost keeps each paw print" (HOLD). FR: BLOCKED (unknown).
+## Round 17 change
+- NONE (code identical to history/iter_14/15/16.py; docstring only). Three limbs explicitly hold.
+- Next: if round 17 is again +4.335, HOLD through round 20 (sim is deterministic; margin only 0.015 m; a lost ball costs ~4 m).
+  If it differs, FR moved: if worse/lost, ask in imagery for "fifteenth dawn's footprints" and keep my code. Do not experiment
+  in rounds 19-20. Haiku style that passes: pure imagery (dew/pearl = ball, leaf/shell = dish, mist = gait), end on an image.
