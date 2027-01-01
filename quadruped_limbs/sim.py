@@ -1,0 +1,256 @@
+"""A tiny universe: a four-limbed creature tries to walk for 10 seconds.
+
+Each limb is driven by its own independently written controller
+(limbs/<LIMB>/controller.py). Usage:
+
+    python sim.py <iteration_number>
+
+Writes results/iter_<N>.md (report every limb author sees) and
+results/iter_<N>.json (keypoint trajectory for the replay viewer).
+"""
+import importlib.util
+import json
+import math
+import sys
+import traceback
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+ROOT = Path(__file__).parent
+LIMBS = ["FL", "FR", "BL", "BR"]
+HIP = {"FL": (0.3, 0.15), "FR": (0.3, -0.15), "BL": (-0.3, 0.15), "BR": (-0.3, -0.15)}
+L1 = L2 = 0.25
+RANGES = [(-0.6, 0.6), (-1.3, 1.3), (-2.3, 2.3)]  # abd, hip, knee (rad)
+DURATION = 10.0
+PHYS_DT = 0.002
+CTRL_EVERY = 10  # control at 50 Hz
+START_Z = 0.56
+
+
+def build_xml():
+    legs = ""
+    acts = ""
+    for n in LIMBS:
+        hx, hy = HIP[n]
+        legs += f"""
+      <body name="{n}_thigh" pos="{hx} {hy} 0">
+        <joint name="{n}_abd" axis="1 0 0" range="{RANGES[0][0]} {RANGES[0][1]}"/>
+        <joint name="{n}_hip" axis="0 1 0" range="{RANGES[1][0]} {RANGES[1][1]}"/>
+        <geom type="capsule" fromto="0 0 0 0 0 -{L1}" size="0.035" mass="0.6" rgba=".8 .5 .2 1"/>
+        <body name="{n}_shin" pos="0 0 -{L1}">
+          <joint name="{n}_knee" axis="0 1 0" range="{RANGES[2][0]} {RANGES[2][1]}"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -{L2}" size="0.028" mass="0.3" rgba=".9 .7 .3 1"/>
+          <geom name="{n}_foot" type="sphere" pos="0 0 -{L2}" size="0.04" mass="0.1" friction="1.2 0.01 0.001"/>
+        </body>
+      </body>"""
+        for j in ("abd", "hip", "knee"):
+            acts += f'<position name="{n}_{j}" joint="{n}_{j}" kp="90" forcerange="-35 35"/>\n'
+    return f"""
+<mujoco>
+  <compiler angle="radian"/>
+  <option timestep="{PHYS_DT}" gravity="0 0 -9.81"/>
+  <default>
+    <joint damping="1.5" armature="0.01" limited="true"/>
+    <geom friction="1.0 0.01 0.001"/>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="100 100 0.1"/>
+    <body name="torso" pos="0 0 {START_Z}">
+      <freejoint/>
+      <geom name="torso" type="box" size="0.32 0.13 0.05" mass="6"/>
+      {legs}
+    </body>
+  </worldbody>
+  <actuator>
+{acts}  </actuator>
+</mujoco>"""
+
+
+def load_controller(limb):
+    path = ROOT / "limbs" / limb / "controller.py"
+    spec = importlib.util.spec_from_file_location(f"controller_{limb}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.control
+
+
+def rpy(q):
+    w, x, y, z = q
+    roll = math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y))
+    pitch = math.asin(max(-1, min(1, 2 * (w * y - z * x))))
+    yaw = math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+    return roll, pitch, yaw
+
+
+def run(controllers=None, record=True):
+    """controllers: dict limb -> control fn (or None to load from files)."""
+    model = mujoco.MjModel.from_xml_string(build_xml())
+    data = mujoco.MjData(model)
+    errors = {n: [] for n in LIMBS}
+    ctrl = {}
+    for n in LIMBS:
+        try:
+            ctrl[n] = controllers[n] if controllers else load_controller(n)
+        except Exception:
+            ctrl[n] = None
+            errors[n].append("LOAD FAILED: " + traceback.format_exc(limit=3))
+    memory = {n: {} for n in LIMBS}
+    targets = {n: [0.0, 0.0, 0.0] for n in LIMBS}
+    jid = {n: [model.joint(f"{n}_{j}").id for j in ("abd", "hip", "knee")] for n in LIMBS}
+    qadr = {n: [model.jnt_qposadr[i] for i in jid[n]] for n in LIMBS}
+    dadr = {n: [model.jnt_dofadr[i] for i in jid[n]] for n in LIMBS}
+    aid = {n: [model.actuator(f"{n}_{j}").id for j in ("abd", "hip", "knee")] for n in LIMBS}
+    foot = {n: model.geom(f"{n}_foot").id for n in LIMBS}
+    floor = model.geom("floor").id
+    torso_geom = model.geom("torso").id
+    torso = model.body("torso").id
+
+    log = {n: {"q": [], "tgt": [], "contact": [], "sat": []} for n in LIMBS}
+    tlog = []  # torso samples
+    frames = []
+    torso_touch_steps = 0
+    nsteps = int(round(DURATION / PHYS_DT))
+    mujoco.mj_forward(model, data)
+    for step in range(nsteps):
+        if step % CTRL_EVERY == 0:
+            t = step * PHYS_DT
+            contact = {n: False for n in LIMBS}
+            torso_touch = False
+            for c in data.contact[: data.ncon]:
+                pair = {c.geom1, c.geom2}
+                if floor in pair:
+                    for n in LIMBS:
+                        if foot[n] in pair:
+                            contact[n] = True
+                    if torso_geom in pair:
+                        torso_touch = True
+            torso_touch_steps += torso_touch
+            pos = data.xpos[torso].copy()
+            roll, pitch, yaw = rpy(data.xquat[torso])
+            up_z = data.xmat[torso].reshape(3, 3)[2, 2]
+            vel = data.qvel[0:3].copy()
+            ang = data.qvel[3:6].copy()
+            tlog.append((t, *pos, roll, pitch, yaw, up_z, *vel))
+            for n in LIMBS:
+                q = [float(data.qpos[a]) for a in qadr[n]]
+                dq = [float(data.qvel[a]) for a in dadr[n]]
+                obs = {
+                    "limb": n,
+                    "joint_pos": q,           # [abd, hip, knee] rad
+                    "joint_vel": dq,          # rad/s
+                    "foot_contact": contact[n],
+                    "torso_pos": [float(v) for v in pos],       # world x, y, z
+                    "torso_vel": [float(v) for v in vel],       # world vx, vy, vz
+                    "torso_rpy": [roll, pitch, yaw],            # rad
+                    "torso_angvel": [float(v) for v in ang],    # body frame rad/s
+                }
+                if ctrl[n] is not None:
+                    try:
+                        out = [float(v) for v in ctrl[n](t, obs, memory[n])]
+                        if len(out) != 3 or not all(math.isfinite(v) for v in out):
+                            raise ValueError(f"bad output {out}")
+                        targets[n] = [min(max(v, lo), hi) for v, (lo, hi) in zip(out, RANGES)]
+                    except Exception:
+                        if len(errors[n]) < 3:
+                            errors[n].append(f"t={t:.2f}: " + traceback.format_exc(limit=2))
+                        elif len(errors[n]) == 3:
+                            errors[n].append("... more errors suppressed")
+                for a, v in zip(aid[n], targets[n]):
+                    data.ctrl[a] = v
+                log[n]["q"].append(q)
+                log[n]["tgt"].append(list(targets[n]))
+                log[n]["contact"].append(contact[n])
+                log[n]["sat"].append([abs(data.actuator_force[a]) >= 34.9 for a in aid[n]])
+            if record and step % (CTRL_EVERY * 2) == 0:  # 25 fps
+                fr = {"t": round(t, 3), "p": [round(float(v), 3) for v in pos],
+                      "R": [round(float(v), 3) for v in data.xmat[torso]], "legs": {}}
+                for n in LIMBS:
+                    hipp = data.xpos[model.body(f"{n}_thigh").id]
+                    knee = data.xpos[model.body(f"{n}_shin").id]
+                    ft = data.geom_xpos[foot[n]]
+                    fr["legs"][n] = [[round(float(v), 3) for v in p] for p in (hipp, knee, ft)]
+                    fr["legs"][n].append(bool(contact[n]))
+                frames.append(fr)
+        mujoco.mj_step(model, data)
+
+    final = data.xpos[torso].copy()
+    up_z = data.xmat[torso].reshape(3, 3)[2, 2]
+    return {
+        "distance": float(final[0]),
+        "final": [float(v) for v in final],
+        "final_rpy": list(rpy(data.xquat[torso])),
+        "upside_down": bool(up_z < 0),
+        "torso_on_ground_frac": torso_touch_steps / (nsteps / CTRL_EVERY),
+        "tlog": tlog, "log": log, "errors": errors, "frames": frames,
+    }
+
+
+def report(it, res, history):
+    out = [f"# Iteration {it} results", ""]
+    out.append(f"**SCORE (torso forward +x displacement after {DURATION:.0f}s): {res['distance']:+.3f} m**")
+    out.append("")
+    fx, fy, fz = res["final"]
+    r, p, y = res["final_rpy"]
+    out.append(f"- final torso position: x={fx:+.3f} y={fy:+.3f} z={fz:.3f} (started at x=0, y=0, z={START_Z})")
+    out.append(f"- final torso roll={r:+.2f} pitch={p:+.2f} yaw={y:+.2f} rad; upside down: {res['upside_down']}")
+    out.append(f"- fraction of time torso (belly/back) was touching the ground: {res['torso_on_ground_frac']:.2f}")
+    out.append("")
+    out.append("## Score history (all iterations so far)")
+    for i, d in history:
+        out.append(f"- iter {i}: {d:+.3f} m")
+    out.append("")
+    out.append("## Torso trajectory (every 0.5 s)")
+    out.append("```")
+    out.append("   t      x      y     z   roll  pitch    yaw     vx")
+    for row in res["tlog"][::25]:
+        t, x, yy, z, ro, pi, ya, _, vx, _, _ = row
+        out.append(f"{t:4.1f} {x:+6.2f} {yy:+6.2f} {z:5.2f} {ro:+6.2f} {pi:+6.2f} {ya:+6.2f} {vx:+6.2f}")
+    out.append("```")
+    out.append("")
+    out.append("## Foot contact diagram (one char per 0.1 s; # = foot on ground most of that window, . = in air)")
+    out.append("```")
+    out.append("t:  " + "".join(f"{s:<10d}" for s in range(10)))
+    for n in LIMBS:
+        c = np.array(res["log"][n]["contact"], dtype=float)
+        s = "".join("#" if c[i:i + 5].mean() >= 0.5 else "." for i in range(0, len(c), 5))
+        out.append(f"{n}: {s}")
+    out.append("```")
+    out.append("")
+    out.append("## Per-limb statistics")
+    for n in LIMBS:
+        L = res["log"][n]
+        q, tg = np.array(L["q"]), np.array(L["tgt"])
+        sat = np.array(L["sat"]).mean(0)
+        out.append(f"### {n}")
+        out.append(f"- foot contact duty: {np.mean(L['contact']):.2f}")
+        for j, name in enumerate(("abd", "hip", "knee")):
+            out.append(
+                f"- {name}: actual min/mean/max = {q[:, j].min():+.2f}/{q[:, j].mean():+.2f}/{q[:, j].max():+.2f}, "
+                f"target min/mean/max = {tg[:, j].min():+.2f}/{tg[:, j].mean():+.2f}/{tg[:, j].max():+.2f}, "
+                f"mean |tracking error| = {np.abs(q[:, j] - tg[:, j]).mean():.2f} rad, "
+                f"torque-saturated {sat[j] * 100:.0f}% of the time")
+        if res["errors"][n]:
+            out.append("- CONTROLLER ERRORS (last good targets were held):")
+            for e in res["errors"][n]:
+                out.append("```\n" + e.strip() + "\n```")
+        else:
+            out.append("- controller errors: none")
+    return "\n".join(out) + "\n"
+
+
+if __name__ == "__main__":
+    it = int(sys.argv[1])
+    res = run()
+    rd = ROOT / "results"
+    rd.mkdir(exist_ok=True)
+    hist_path = rd / "scores.json"
+    history = json.loads(hist_path.read_text()) if hist_path.exists() else []
+    history = [h for h in history if h[0] != it] + [[it, res["distance"]]]
+    history.sort()
+    hist_path.write_text(json.dumps(history))
+    (rd / f"iter_{it}.md").write_text(report(it, res, history))
+    (rd / f"iter_{it}.json").write_text(json.dumps({"iter": it, "distance": res["distance"], "frames": res["frames"]}))
+    print(f"iter {it}: distance {res['distance']:+.3f} m, upside_down={res['upside_down']}, "
+          f"errors={ {n: len(e) for n, e in res['errors'].items()} }")
