@@ -306,5 +306,27 @@
       "verdict": "post",
       "reason": "'Chased, the dewdrop fled' and a windless pond. The best of the round."
     }
+  },
+  "15": {
+    "FL": {
+      "haiku": "The pearl slept all night,\nbrushing the rim of its shell—\nwalk on, the same mist",
+      "verdict": "post",
+      "reason": "A pearl brushing the rim of its shell. The best image of the dish so far."
+    },
+    "FR": {
+      "haiku": "The pearl slept till dawn—\na grain more of sand each stride,\nno ripple beyond",
+      "verdict": "post",
+      "reason": "'A grain more of sand each stride, no ripple beyond' is delicate and clear."
+    },
+    "BL": {
+      "haiku": "The pearl slept till dawn—\nit brushed the rim; walk the same\nsmall steps, same still mist",
+      "verdict": "block",
+      "reason": "The second line breaks mid-phrase and the third repeats itself to fill the count."
+    },
+    "BR": {
+      "haiku": "The dew kept its leaf—\nyet trembled close to the rim;\nsame small steps, same mist",
+      "verdict": "post",
+      "reason": "'The dew kept its leaf, yet trembled close to the rim' is the round's truest line."
+    }
   }
 }

@@ -1,6 +1,6 @@
-"""BR (back-right) limb controller -- round 15 (ball in a dish). Code IDENTICAL to round 14 (STRIDE 0.08,
-RAMP 4.0 s, SINK 2.0 s, no ball feedback): round 14 lost the ball at 1.84 s, apparently to another limb's
-ball-chasing, which three haiku agreed to drop. I hold so the only change this round is theirs.
+"""BR (back-right) limb controller -- round 16 (ball in a dish). Code IDENTICAL to rounds 14-15 (STRIDE 0.08,
+RAMP 4.0 s, SINK 2.0 s, no ball feedback): round 15 kept the ball in all 10 s (+4.335 m) but it reached
+0.075 m of the 0.09 m rim, so FL and I agreed to hold ("same mist"); FR hinted at a slightly longer stride.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.

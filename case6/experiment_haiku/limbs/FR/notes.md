@@ -219,3 +219,16 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
   lower LIFT_MIN, slower crouch, or no crouch change. If lost in steady trot: sideways -> lower LIFT (0.05), softer K_YAW (0.25); fore/aft -> the
   1.4 s speed wobble, maybe from yaw loops; try K_YAW 0.
 - Do not reintroduce ball feedback unless agreed that only ONE limb pair does it.
+
+## Round 15 result (iter 15): +4.335 m, BALL STAYED all 10 s. Max ball distance 0.075 (rim 0.09) at 6.2 s, sideways; margin thin.
+- Steady vx ~0.58, roll within +-0.03, yaw -0.17, y -0.50. Ball swings sideways +-0.05-0.075 with ~1.4 s period (beats: grows 4.5-6.2 s, fades after 8.5 s),
+  fore/aft +-0.04. Removing all ball chasing fixed the start (ball < 0.04 until 2.5 s).
+- Haiku after round 15: mine posted ("a grain more of sand each stride" = tiny lengthening). FL: "brushing the rim; walk on, the same mist" and
+  BR: "trembled close to the rim; same small steps, same mist" = HOLD. BL blocked. Majority says hold, so I did not lengthen alone.
+## Round 16 controller
+- UNCHANGED from round 15 (STRIDE 0.105, LIFT 0.07, ramps 4 / 2.5 s, K_YAW 0.5 clip 0.10, K_BALL 0). Only the docstring differs.
+## Next
+- Expect +4.335 again if all four held (deterministic). If BL moved and the ball was lost, ask for "the fifteenth dawn" (history/iter_15.py values).
+- If identical: gains are only worth taking if agreed by all. Options, one at a time, small: stride 0.105 -> 0.115 (+~0.4 m), or stride ramp 4 -> 3.5 s
+  (+~0.15 m). The limiting motion is SIDEWAYS ball swing at the ball's own 0.7 Hz, so something that cuts roll/yaw wobble (lower LIFT 0.07 -> 0.05,
+  softer K_YAW) may buy margin first. Rounds 19-20 should hold whatever last kept the ball; the final round matters most.

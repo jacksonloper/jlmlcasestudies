@@ -1,4 +1,5 @@
-"""FR (front-right) limb controller -- round 15 (ball in a dish): round-13 gait at HALF stride (0.105), same 0.5 s beat,
+"""FR (front-right) limb controller -- round 16 (ball in a dish): UNCHANGED from round 15 (held; FL and BR asked for "the same mist").
+Round-13 gait at HALF stride (0.105), same 0.5 s beat,
 4 s stride ramp. Ball-damping term from round 14 switched OFF (K_BALL = 0): pure clock-driven open loop plus yaw hold.
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):

@@ -223,3 +223,19 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
   * Lost during/after the ramp: smaller LIFT (0.04) / stride 0.06; if sideways with yaw swinging, drop my yaw term.
   * Stayed in (expect ~4 m): peak < 0.05 -> stride 0.10 together with the others (say it); peak 0.06-0.09 -> HOLD.
   Haiku style that passes: pure imagery (dew/pearl = ball, leaf/bowl = dish, breaths = seconds), end on an image.
+
+## Round 15 result: +4.335 m, ball IN all 10 s. Peak distance 0.075 (rim 0.09) at 6.2 s, mostly sideways (left +0.075); typical
+   swing 0.05-0.065 through 2.6-7.8 s, calmer (<0.04) after 8 s. vx ~0.58, yaw settles -0.17, y drift -0.5. No-chase consensus worked.
+- Haiku after round 15: MINE POSTED ("The dew kept its leaf-- / yet trembled close to the rim; / same small steps, same mist").
+  FL: "brushing the rim of its shell -- walk on, the same mist" (HOLD). FR: "a grain more of sand each stride, no ripple beyond"
+  (FR will lengthen its stride slightly, nothing else). BL: BLOCKED (unknown).
+## Round 16 change
+- NONE (code identical to history/iter_14.py / iter_15.py; docstring only). Margin is 0.015 m; a lost ball costs ~4 m, a longer
+  stride gains ~0.5 m. FR alone lengthening may add a left yaw / asymmetry; watch for it.
+- Next: read the ball table in results/iter_16.md.
+  * Ball lost or peak > 0.08: ask (imagery) for a return to "fifteenth dawn's footprints"; keep my code as is (it IS round 15).
+  * Peak still 0.06-0.08: HOLD through round 20.
+  * Peak < 0.05 (unlikely): stride 0.09-0.10 only if the haiku agree; never in round 19-20 without agreement.
+  * The swing is mostly sideways with yaw at -0.17: a possible gentle experiment is lowering LIFT 0.06 -> 0.05, but only if
+    things are otherwise stable and not in the last round.
+  Haiku style that passes: pure imagery (dew/pearl = ball, leaf/shell = dish, mist = gait), end on an image.

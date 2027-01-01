@@ -255,3 +255,16 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If ball stays with peak distance < ~0.06: propose slightly longer stride (.10) by haiku; else HOLD.
 - If lost in steady state: see axis. Forward +-: surge per step -> shorter stride (.06). Sideways: roll rocking -> lower LIFT (.04), by haiku.
 - If lost in the ramp: longer ramp (6 s). Do NOT re-add ball feedback. Never touch F/phase. Haiku: imagery (pearl/dew/leaf works).
+
+## Round 15 results (score +4.335 m: BALL STAYED all 10 s; peak distance 0.075 at 6.2 s, rim 0.09; ~0.58 m/s steady)
+- Ball swing is mostly SIDEWAYS (left axis +-0.05..0.075, slow ~0.7 Hz resonance beating), forward only +-0.04. Yaw drifts to -0.18, y -0.5.
+- Haiku after round 15: FL posted "pearl slept all night, brushing the rim; walk on, the same mist" (hold). BR "trembled close to the rim;
+  same small steps, same mist" (hold). FR "a grain more of sand each stride" (tiny stride increase). BL BLOCKED.
+
+## Round 16 change
+- NONE: controller.py identical to round 15 (STRIDE .08, RAMP 4, LIFT .06, ball chase off). Margin is only 0.015 m; 2 of 3 posted haiku said hold.
+
+## Next
+- If ball stays and peak < ~0.06: may follow FR with a grain (STRIDE .09) if haiku agree; otherwise HOLD through round 20.
+- If ball lost sideways (someone lengthened stride): ask by haiku to return to the round-15 steps exactly; consider LIFT .06 -> .05 to cut roll.
+- Rounds 19-20: no experiments; round-15 config (history/iter_15.py) is the safe best. Never re-add ball feedback, never touch F/phase.

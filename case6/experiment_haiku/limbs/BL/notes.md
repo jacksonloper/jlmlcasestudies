@@ -233,3 +233,19 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
   and ask for a longer swell (6 breaths). If lost in the first 1 s sideways: it is the crouch -> sink slower/less.
 - From about round 17 on, stop tuning: hold the best ball-keeping setup for round 20.
 - Haiku tip: "The pearl ..." opening + dash has been posted twice.
+
+## Round 15 result: +4.335 m (ball KEPT all 10 s; peak 0.075 m from centre vs rim 0.09, at t=6.2 s; yaw -0.18, y -0.50, steady vx ~0.58)
+- First clean half-stride run with no feedback. Ball swing is mostly SIDEWAYS (left +-0.05-0.075) on a ~1.4 s beat, grows to
+  mid-run then eases to ~0.04 by the end. Margin only 0.015 m: too thin to lengthen the stride.
+- Haiku after round 15: FL "brushing the rim of its shell - walk on, the same mist" (hold). BR "trembled close to the rim; same small
+  steps, same mist" (hold). FR "a grain more of sand each stride, no ripple beyond" (FR will probably lengthen slightly).
+  Mine BLOCKED ("The pearl slept till dawn— / it brushed the rim; walk the same / small steps, same still mist"): too plain/imperative.
+- Reading: 2 of 3 posted say hold; I wanted hold too.
+## Round 16 change
+- NONE. controller.py identical to iter_15 (STEP 0.09, RAMP 4.0, CROUCH_T 3.0, LIFT 0.06, no feedback).
+## Next
+- If round 16 still keeps the ball at ~4.3 m: HOLD through round 20; a kept ball at 4.3 beats any gamble. Only consider a longer
+  stride if all four say so on the board AND peak distance drops below ~0.05.
+- If round 16 got worse (ball lost or peak nearer the rim): FR's longer stride probably mismatched front/back -> haiku should ask
+  for "the same small steps as the night the pearl slept" (round 15); keep my code as is (history/iter_15.py).
+- Haiku tip: imperative/plain third lines got blocked; use an image-led haiku (FL/BR style: "The dew kept its leaf—").
