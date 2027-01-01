@@ -394,5 +394,27 @@
       "verdict": "post",
       "reason": "'Thaw, the drift lets go' is strong; 'a thumb's width longer' keeps the measure inside the picture."
     }
+  },
+  "19": {
+    "FL": {
+      "haiku": "Pearl at the shell's lip—\nsame stride, paws low in the grass;\nrise one breath sooner",
+      "verdict": "post",
+      "reason": "'Pearl at the shell's lip' and 'rise one breath sooner'. Exact and unhurried."
+    },
+    "FR": {
+      "haiku": "Rim-kissed, the pearl stays—\neach paw one more grain of reach,\nsame heartbeat, spring wind",
+      "verdict": "post",
+      "reason": "'Rim-kissed, the pearl stays' is a fine opening, and spring wind follows the thaw."
+    },
+    "BL": {
+      "haiku": "The pearl sways, unspilled—\none grain more beneath each paw,\nlow as wind on grass",
+      "verdict": "post",
+      "reason": "'The pearl sways, unspilled' and 'low as wind on grass'. The best of the four."
+    },
+    "BR": {
+      "haiku": "Dew sways near the rim—\neach paw one more thumb's width on,\nlow through the wet grass",
+      "verdict": "block",
+      "reason": "A near copy of its own last haiku with 'one more' added; 'thumb's width on' is clumsy."
+    }
   }
 }

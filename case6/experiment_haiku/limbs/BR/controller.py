@@ -1,6 +1,7 @@
-"""BR (back-right) limb controller -- round 19 (ball in a dish, open-ended rules: only the best round counts).
-ONE change from rounds 14-18: STRIDE 0.08 -> 0.10 (rounds 15-18 were all +4.335 m, ball in, peak 0.075 of 0.09).
-After round 18 FL, FR and I all posted "each paw a little longer"; same beat, RAMP 4.0, SINK 2.0, no ball feedback.
+"""BR (back-right) limb controller -- round 20 (ball in a dish, open-ended rules: only the best round counts).
+TWO changes from round 19 (+4.742 m, ball in, peak 0.081 of 0.09, swing mostly sideways):
+STRIDE 0.10 -> 0.12 (FR and BL posted "one grain more"), LIFT 0.06 -> 0.05 (FL and BL posted "paws low").
+Same beat, RAMP 4.0, SINK 2.0, no ball feedback.
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -11,9 +12,9 @@ Foot trajectory is specified in the hip frame and converted with inverse kinemat
 import math
 
 FREQ = 2.0        # gait cycles per second
-STRIDE = 0.10     # m, foot travel during stance (0.08: +4.335 m ball in; 0.16 lost the ball at 4.08 s in preview)
+STRIDE = 0.12     # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
-LIFT = 0.06       # m, foot clearance in swing
+LIFT = 0.05       # m, foot clearance in swing (0.06 through round 19)
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
 RAMP = 4.0        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
 SINK = 2.0        # s, ease from straight leg (0.50) down to HEIGHT

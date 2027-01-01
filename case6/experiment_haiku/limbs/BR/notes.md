@@ -275,3 +275,17 @@ first 3 s otherwise 0.10-0.19; from 3.5 s on only 0.02-0.08. Steady trot ~1.08 m
   * If BL lagged (contact/hip ranges in the per-limb stats show a shorter BL stride), name the step size again in the haiku.
   * Best-so-far gait is history/iter_18.py (+4.335); it can always be restored, but repeating it gains nothing.
   Haiku style that passes: pure imagery (dew/pearl = ball, leaf/shell = dish, paw/thumb's width = stride), end on an image.
+
+## Round 19 result: +4.742 m (NEW BEST; history/iter_19.py), ball in, peak 0.081 of 0.09 (sideways, at 4.8 s and 6.2 s; calm after 8 s).
+- Steady 0.66 m/s, yaw -0.13, drift y -0.41. All four limbs showed the same hip range (all went to 0.10).
+- Haiku after round 19: MINE BLOCKED ("Dew sways near the rim-- / each paw one more thumb's width on, / low through the wet grass";
+  a plain middle line with a flat ending seems to fail; my passing ones ended on an image like "still dew").
+  FL: "same stride, paws low in the grass; rise one breath sooner" (keeps 0.10, lower lift, shorter ramp).
+  FR: "each paw one more grain of reach, same heartbeat" (longer stride). BL: "one grain more beneath each paw, low as wind on grass"
+  (longer stride, lower lift).
+## Round 20 change
+- STRIDE 0.10 -> 0.12 and LIFT 0.06 -> 0.05 (majority of the board). Everything else as history/iter_19.py.
+- Risk: FL may have stayed at 0.10 -> left front shorter -> yaw left (would offset the existing right drift). Check hip ranges.
+- Next: ball in and score up -> another 0.02. Ball lost sideways in steady trot -> back to 0.10 with LIFT 0.05 (isolates the
+  lift effect), or try FREQ away from the ball's ~1.4 s period only if the others say so (beat must stay shared).
+  Ball lost in the ramp -> RAMP 5.

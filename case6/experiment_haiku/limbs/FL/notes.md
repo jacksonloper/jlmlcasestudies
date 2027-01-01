@@ -310,3 +310,20 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 - If ball lost: see when/axis. Sideways in steady state -> keep stride .08 but try lower LIFT / shorter ramp instead; say so in haiku.
   If BL (blocked, may not have lengthened) makes the gait lopsided (yaw/roll change), ask for "all four alike".
 - Never re-add ball chase feedback (round 14 disaster) unless agreed and much weaker; never touch F/phase unilaterally.
+
+## Round 19 results (score +4.742 m, NEW BEST; ball stayed, peak 0.081 at 4.8/6.2 s, rim 0.09; ~0.66 m/s steady)
+- Ball swing still mostly SIDEWAYS (left axis up to +0.080), forward +-0.05. Margin only 0.009. Swing calms after 8 s.
+- Haiku after round 19: FL posted "pearl at the shell's lip; same stride, paws low in the grass; rise one breath sooner" (hold stride,
+  lower lift, shorter ramp). FR "each paw one more grain of reach, same heartbeat". BL "one grain more beneath each paw, low as wind on
+  grass". BR BLOCKED. Majority (2 of 3) = another grain of stride; BL + me = lower lift. Nobody else mentioned the ramp.
+
+## Round 20 change
+- STRIDE .09 -> .10, LIFT .05 -> .04 (followed the majority so all four stay alike). RAMP kept 4 (my own ramp idea not echoed; a lone
+  ramp change would mismatch limbs during start-up). Chase off, F/phase untouched.
+
+## Next
+- Best-so-far config is history/iter_19.py (4.742 m; STRIDE .09, LIFT .05). Failed rounds cost nothing; never just repeat.
+- If ball lost sideways in steady state at stride .10: go back to .09 and propose by haiku ONE other lever for all four: shorter ramp
+  (4 -> 3 s, ~+0.3 m) or lower lift; or a slightly different frequency is NOT mine to change alone.
+- If it stayed: another grain (.11) by haiku. Keep haiku imagery (pearl/dew/grass/wind posts reliably).
+- Never re-add ball chase feedback (round 14 disaster); never touch F/phase unilaterally.

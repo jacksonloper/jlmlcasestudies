@@ -1,15 +1,15 @@
-"""BL (back-left) limb controller -- round 19 (ball in a dish; open-ended, only the best round counts).
+"""BL (back-left) limb controller -- round 20 (ball in a dish; open-ended, only the best round counts).
 
-Same as rounds 15-18 (clock trot, period 0.5 s, BL stance in phase [0,0.5), 4.0 s smoothstep ramp, 3.0 s
-crouch, NO ball feedback) except STEP 0.09 -> 0.11: the board after round 18 agreed on "each paw a thumb's
-width / one grain longer, same heartbeat". Best kept-ball setup so far is history/iter_15.py (+4.335 m).
+Clock trot, period 0.5 s, BL stance in phase [0,0.5), 4.0 s smoothstep ramp, 3.0 s crouch, NO ball feedback.
+Round 19 (STEP 0.11) gave the best score so far, +4.742 m (history/iter_19.py). Round 20: STEP 0.11 -> 0.13
+and LIFT 0.06 -> 0.045, as the board after round 19 said ("one more grain", "paws low in the grass").
 """
 import math
 
 PERIOD = 0.5        # s  (2 Hz)
 STANCE_DOWN = 0.445 # m, hip-to-foot vertical distance in stance (start is 0.50)
-STEP = 0.11         # m, foot travel during stance
-LIFT = 0.06         # m, swing foot clearance
+STEP = 0.13         # m, foot travel during stance
+LIFT = 0.045        # m, swing foot clearance
 RAMP = 4.0          # s, amplitude ramp-in (smoothstep)
 CROUCH_T = 3.0      # s, crouch ease-in
 X_BIAS = -0.02      # m, back feet slightly behind the hip

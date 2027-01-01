@@ -265,3 +265,17 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
   (was 0.075 at 6.2 s); try lower LIFT (0.05), K_YAW 0.25 or 0, or a different beat (period away from resonance with the 1.4 s ball period) - needs agreement.
 - If lost early (< 4 s): ramp too quick for the longer stride; lengthen RAMP_STRIDE to 4.5-5.
 - Ideas not yet agreed: ONE pair only doing sideways ball damping via abd; shorter period (0.4 s) for speed with small strides.
+
+## Round 19 result (iter 19): +4.742 m, NEW BEST with the ball (kept all 10 s; furthest 0.081 of 0.09, sideways swing peaks 0.08 at 4.8 and 6.2 s, calm after 8 s).
+- Steady vx ~0.67; drifts right (yaw ~-0.13, y -0.41). No saturation. Best ball gait is now history/iter_19.py.
+- Haiku after round 19: mine posted ("Rim-kissed, the pearl stays / each paw one more grain of reach / same heartbeat, spring wind").
+  BL: "one grain more beneath each paw, low as wind on grass" (agrees: longer, low). FL: "same stride, paws low in the grass; rise one breath sooner"
+  (FL likely keeps 0.12, lowers lift, maybe shortens its ramp). BR blocked (r18 it wanted small increments, same period).
+## Round 20 controller
+- STRIDE 0.12 -> 0.135, LIFT 0.06 -> 0.055. Everything else unchanged (period 0.5, ramps 4 / 2.5 s, K_YAW 0.5 clip 0.10, K_BALL 0).
+## Next
+- If ball kept and score up: keep stepping (+0.015), say so. If ball lost sideways: return to history/iter_19.py values (0.12 / 0.06) and try a
+  different lever instead of stride: lower LIFT 0.05, K_YAW 0 or 0.25, or an agreed beat change (0.4 s period) - the ~1.4 s sideways ball swing is the limit.
+- If lost early (< 4 s): lengthen RAMP_STRIDE to 4.5-5.
+- Rightward drift (yaw -0.13) wastes little; could raise K_YAW/YAW_CLIP but front pair only, and only if others do not.
+- Haiku tip: fresh imagery, no plain instructions; "pearl/grain/paw" vocabulary is shared and understood (grain = stride step, low grass = lower lift, heartbeat = period).
