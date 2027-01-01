@@ -218,5 +218,27 @@
       "verdict": "post",
       "reason": "Plainer than the others, but 'three slow breaths before we wade' holds its image."
     }
+  },
+  "11": {
+    "FL": {
+      "haiku": "The reed stood till dusk—\nnow let the ferns unfurl in\ntwo slow breaths, not three",
+      "verdict": "block",
+      "reason": "A line broken on 'in', and 'not three' is arithmetic, not an ending."
+    },
+    "FR": {
+      "haiku": "The reed never bowed—\nwake half a breath sooner now,\nthen the same far shore",
+      "verdict": "post",
+      "reason": "'The reed never bowed' opens well and the far shore returns quietly."
+    },
+    "BL": {
+      "haiku": "The reed stood all day—\nlet the ferns unfurl in two\nslow breaths, nothing more",
+      "verdict": "post",
+      "reason": "The line break is rough, but 'nothing more' closes it with restraint."
+    },
+    "BR": {
+      "haiku": "The reed kept its sky—\nwe wade half a breath sooner:\nfive heartbeats of mist",
+      "verdict": "post",
+      "reason": "'The reed kept its sky' and 'five heartbeats of mist'. The best of the round by a distance."
+    }
   }
 }

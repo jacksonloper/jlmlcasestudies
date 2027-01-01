@@ -1,5 +1,5 @@
-"""BR (back-right) limb controller -- round 11 (pole). = round 6/8/9/10 code with ONE change: RAMP 0.6 -> 3.0 s
-(stride and lift fade in linearly over 3 s so the start does not throw the pole; all four limbs agreed on this).
+"""BR (back-right) limb controller -- round 12 (pole). = round 11 code with ONE change: RAMP 3.0 -> 2.5 s
+(stride and lift fade in linearly; round 11 kept the pole up all 10 s with peak lean 0.24 of 0.38).
 
 Trot keyed off the shared clock t:
   phase = (t * FREQ + OFFSET) mod 1, OFFSET = 0.0 for FL and BR, 0.5 for FR and BL.
@@ -14,7 +14,7 @@ STRIDE = 0.16     # m, foot travel during stance
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.06       # m, foot clearance in swing
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
-RAMP = 3.0        # s, fade stride and lift in from standing (was 0.6; pole fell at 0.88 s in the preview)
+RAMP = 2.5        # s, fade stride and lift in from standing (0.6: pole fell at 0.88 s; 3.0: survived, peak lean 0.24)
 OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
 L = 0.25
 YAW_GAIN = 0.3    # stride scale per rad of yaw, clamped to +-10% (yaw<0 = veering right -> push a bit more)

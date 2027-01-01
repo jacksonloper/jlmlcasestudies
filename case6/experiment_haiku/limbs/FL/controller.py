@@ -1,4 +1,4 @@
-"""FL controller, round 11 (pole): same 2 Hz trot as rounds 6-10 (STAND .46, STRIDE .16, no yaw
+"""FL controller, round 12 (pole; ramp shortened 3.0 -> 2.5 s by haiku majority): same 2 Hz trot as rounds 6-10 (STAND .46, STRIDE .16, no yaw
 steering), but the start is gentle: stride, lift and crouch all ease in over 3 s (smoothstep), as all
 four haiku agreed ("three slow breaths" / "six soft heartbeats"). Phase convention unchanged:
 phase = (F*t + offset) mod 1, offset 0 for FL & BR, 0.5 for FR & BL; first half = SWING, second = STANCE.
@@ -10,7 +10,7 @@ F = 2.0            # Hz gait frequency
 STRIDE = 0.16      # m, foot travel during stance
 STAND = 0.46       # m, hip-to-foot distance in stance (slight crouch)
 LIFT = 0.06        # m, swing foot clearance
-RAMP = 3.0         # s, smooth ramp-in of stride, lift and crouch
+RAMP = 2.5         # s, smooth ramp-in of stride, lift and crouch
 STAND0 = 0.495     # m, leg length at t = 0 (nearly straight, as the creature starts)
 OFFSET = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
 HIPX = {"FL": 0.3, "FR": 0.3, "BL": -0.3, "BR": -0.3}

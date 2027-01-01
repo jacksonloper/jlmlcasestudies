@@ -161,3 +161,15 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 - Possible later: pole feedback (obs pole_lean / pole_lean_rate), e.g. shorten stride when the pole leans back (we are
   accelerating too hard). Only if the plain ramp is not enough; one change at a time.
 - Haiku: shared opening image ("A reed on our back") posted for all four; keep images fresh each round.
+
+## Round 11 result (iter 11): score +7.712 m, POLE STAYED UP all 10 s (max lean 0.24 rad at 2.3 s, limit 0.38). yaw -0.24, y -1.34.
+- Lean during the ramp: ~0.18-0.24 peaks (mostly sideways, at 0.6, 1.7, 2.3 s); after 3.5 s lean < 0.08. Steady vx ~1.08.
+- Haiku after round 11: mine posted ("wake half a breath sooner" = ramp 3.0 -> 2.5 s). BR: "half a breath sooner: five heartbeats
+  of mist" (2.5 s). BL: "unfurl in two slow breaths" (2.0 s). FL blocked (unknown).
+## Round 12 controller
+- ONE change: RAMP_STRIDE 3.0 -> 2.5. Everything else (crouch ramp 1.0 s, LIFT_MIN 0.3, steady gait) unchanged.
+## Next
+- Each 0.5 s off the ramp is worth only ~0.25 m; a fallen pole costs everything. If round 12 pole stays up with max lean < 0.28:
+  maybe 2.0 s (matching BL), else HOLD. If max lean > 0.30 or it fell: revert to history/iter_11.py (3.0 s) and say so.
+- The sideways lean at 0.5 s (0.17) comes from the crouch drop/first steps, not the stride ramp; could soften RAMP_CROUCH to 1.5 later.
+- Other gain available: the right veer (y -1.34) wastes little x; leave it.

@@ -166,3 +166,16 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
   only by haiku consensus. If it still falls early, see which direction (forward/left) and when; lengthen ramp (4-5 s) or slow
   crouch more, and say so in the haiku. If it falls at the moment someone starts abruptly (~3 s), ask for a softer swell.
 - obs has pole_lean / pole_lean_rate; no feedback used yet (round 3 lesson: simultaneous feedback over-corrects).
+
+## Round 11 result: +7.712 m (pole stayed up all 10 s; largest lean 0.24 at t=2.3 s, mostly sideways, during the ramp; <0.1 after 3.5 s)
+- Steady gait identical to round 10 (~1.08 m/s, yaw -0.24). The only loss vs 8.345 is the slow 3 s start (~0.6 m).
+- Haiku after round 11: FR "wake half a breath sooner, then the same far shore". BR "half a breath sooner: five heartbeats of mist"
+  (= 2.5 s). Mine (posted): "ferns unfurl in two slow breaths, nothing more" (= 2.0 s). FL BLOCKED.
+- Reading: majority says ramp 3.0 -> 2.5 s, nothing else. I yield to 2.5 s.
+## Round 12 change
+- RAMP 3.0 -> 2.5 s (smoothstep). Crouch (1.5 s), gait, STEP 0.18 all unchanged. No feedback.
+## Next
+- If pole still up and score ~7.9-8.0 with max lean < ~0.30: propose another half breath (2.0 s), all together, via haiku.
+  If max lean > 0.32: hold at 2.5. If the pole fell: revert to RAMP 3.0 (history/iter_11.py) and say "eleventh dawn" in the haiku.
+- From about round 17 on, stop shortening: hold the best surviving setup for the final round (20).
+- Haiku tip: "The reed ..." opening with a dash + fresh image was posted in rounds 10 and 11.

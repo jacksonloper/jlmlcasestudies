@@ -189,3 +189,16 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
   ramped differently (e.g. BR waited), ask by haiku for one shared shape ("stride grows from the first heartbeat, full at the sixth").
 - If it falls late in steady state (unlikely): consider a tiny lean feedback; discuss by haiku first.
 - Never touch F (2 Hz) or phase. Haiku must be image-rich or it is blocked.
+
+## Round 11 results (score +7.712 m; POLE STAYED UP all 10 s, max lean 0.24 at 2.3 s, mostly sideways; <= 0.08 after 3.5 s)
+- Everyone ramped over ~3 s; steady trot ~1.08 m/s from t=3, yaw -0.24, y -1.34. Only lever now: shorter ramp (margin 0.24 vs 0.38).
+- Haiku after round 11: FL BLOCKED (mine asked "two slow breaths, not three"; plain numeric phrasing again gets blocked).
+  FR "wake half a breath sooner" (2.5 s). BR "half a breath sooner: five heartbeats of mist" (2.5 s). BL "unfurl in two slow breaths" (2 s).
+
+## Round 12 change
+- RAMP 3.0 -> 2.5 s (majority FR+BR; BL probably 2.0). Nothing else; steady state identical.
+
+## Next
+- If pole survives with max lean < ~0.30: propose 2.0 s by haiku (one half-breath per round), stop shortening once max lean > ~0.30.
+- If pole FELL: revert to history/iter_11.py (RAMP 3.0, 7.712 m) and say "three breaths again" in haiku.
+- Rounds 19-20: no experiments; best surviving config. Never touch F/phase. Haiku needs real imagery, not instructions with numbers.
