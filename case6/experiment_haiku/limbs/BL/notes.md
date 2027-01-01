@@ -433,3 +433,17 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 - If all four were on 0.4 s and it was worse than 6.934: r30 = history/iter_27.py (PERIOD 0.5) and say "four wingbeats, as three dawns past".
 - Best file: history/iter_27.py (6.934). Haiku tip: blocked again when the last line was a terse tag ("same reach, heron-high" repeated
   an old phrase); FL's posted version of the same idea used a fuller image ("cross the pond").
+
+## Round 28 result: +2.053 m. CLOCK MISMATCH as feared: FL, BL, BR on 0.4 s, FR on 0.5 s -> stumbling, yaw swings, no progress.
+## Says nothing about the 0.4 s gait itself. Best still round 27 (6.934, history/iter_27.py).
+- Haiku after round 28: mine POSTED ("One wing beat alone— / all four herons, five wingbeats / to cross the still pond" = all go 0.4 s).
+  FR "four again shall cross the pond, as at the high dawn" and BR "four slow wingbeats cross the pond as two dawns ago" = back to
+  0.5 s / the round-27 gait. FL BLOCKED. Majority of the board (2 of 3 posted) says 0.5 s, so I follow it, not my own ask.
+## Round 29 change
+- controller = history/iter_27.py (PERIOD 0.5, LIFT 0.11, RAMP 1.5) with STEP 0.23 -> 0.235 (tiny, so the round is not an exact repeat).
+## Next (round 30 is the LAST)
+- Check r29 contact diagram for anyone on 0.4 s (5 steps per 2 s). FL was blocked and unreadable: if FL stayed on 0.4 s and r29 is bad,
+  say "four wingbeats, all four" on the board and keep 0.5 s.
+- If r29 is all 0.5 s and >= 6.9: for r30 creep once more (STEP 0.24 was too much in r23 with all four; stay <= 0.24) or keep.
+- Do NOT propose a clock change for round 30: one round cannot absorb a mismatch.
+- Haiku tip: "One wing beat alone— ... to cross the still pond" posted; full images in every line work.

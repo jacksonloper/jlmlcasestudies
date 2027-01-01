@@ -1,20 +1,16 @@
-"""BR (back-right) limb controller -- round 28 (eighth HILL round).
-Round 27 (= iter_25 + lift 0.12, 2 Hz): +6.934 m, HILL BEST (history/iter_27.py).
-Board: FL "now five wingbeats cross the pond, each a grain shorter"; mine "five wingbeats now where four fell, each stride
-two grains less"; FR "four wingbeats still, half a grain more stride"; BL blocked. Two of three visible say 2.5 Hz, as I
-promised after round 26 -> FREQ 2.0 -> 2.5, STRIDE 0.15 -> 0.135 (between FL's one grain and my two). Rest as round 27.
-
-Trot keyed off the shared clock t: phase = (t * FREQ + OFFSET) mod 1, OFFSET 0.0 for FL and BR, 0.5 for FR and BL.
-  phase in [0, 0.5) -> SWING; [0.5, 1) -> STANCE. Foot trajectory in the hip frame, converted with IK.
+"""BR (back-right) limb controller -- round 29 (ninth HILL round).
+Round 28 (all four at 2.5 Hz per the contact diagram, my stride 0.135): +2.053 m, stumbled from 2 s. Best is round 27: +6.934.
+Board: FR "four again, as at the high dawn"; mine "four slow wingbeats as two dawns ago"; BL "all four, five wingbeats";
+FL blocked. Two of three visible say 2 Hz -> back to history/iter_27.py (2 Hz, stride 0.15, lift 0.12) with RAMP 1.2 -> 1.1.
 """
 import math
 
-FREQ = 2.5        # gait cycles per second
-STRIDE = 0.135    # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
+FREQ = 2.0        # gait cycles per second
+STRIDE = 0.15     # m, stance travel (0.08: +4.335 in; 0.10: +4.742 in, peak 0.081; 0.16 lost the ball at 4.08 s in preview)
 HEIGHT = 0.46     # m, hip-to-foot distance in stance (0.50 = straight leg)
 LIFT = 0.12       # m, foot clearance in swing (0.06 through round 19)
 ABD = -0.08       # rad, right foot slightly outward (-y) for a wider base
-RAMP = 1.2        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
+RAMP = 1.1        # s, fade stride and lift in from standing (2.5: peak lean 0.21; 3.0: 0.24; limit is now 0.20)
 SINK = 1.0        # s, ease from straight leg (0.50) down to HEIGHT
 STAND = 0.50      # m, leg length at t=0
 OFFSETS = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}

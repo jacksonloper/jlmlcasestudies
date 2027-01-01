@@ -371,3 +371,13 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 ## Next
 - If r28 > 6.934: keep 0.4 s, say so, maybe +half grain. If r28 is a mess (limbs on different periods, or swing too quick to track): return to
   history/iter_27.py exactly (period 0.5, best gait) and SAY "four wingbeats" plainly; check haiku for what the others do, period agreement matters most.
+
+## Round 28 result (iter 28): +2.053 m, upright but a mess (yaw to -1.2, wandering, stalls at 2-5 s and after 7.5 s). All four seemed to be on 0.4 s,
+  yet contacts went ragged (BR knee saturated 12%, duty 0.23-0.35). The 0.4 s pulse is a FAILED experiment. Best hill still r27 +6.934.
+- Haiku after round 28: mine posted ("five wingbeats falter, four again shall cross the pond, as at the high dawn"). BR "four slow wingbeats cross the
+  pond as two dawns ago" (= r27 gait). BL "all four herons, five wingbeats" (BL wants 0.4 s, but is outvoted 2:1 and will probably follow). FL blocked.
+## Round 29 controller
+- history/iter_27.py exactly (period 0.5, stride 0.1875, ramps 1.6/1.25) except LIFT 0.135 -> 0.14 (tiny variation, since an exact repeat cannot improve).
+## Next (round 30 is the last)
+- If r29 ~ r27 or better: keep period 0.5; at most half a grain of stride (0.195) if others agree. If r29 is a mess because BL/FL stayed at 0.4 s:
+  say "four wingbeats" again and stay on iter_27. Never 0.4 s, never contact-reach.

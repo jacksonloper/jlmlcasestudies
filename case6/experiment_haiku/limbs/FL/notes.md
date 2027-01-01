@@ -458,3 +458,19 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
   ("all four, five wingbeats") if FR/BL haiku lean that way, or return to iter_27.py (2 Hz) if they say four. Follow the haiku majority exactly.
 - If all at 2.5 Hz and clean/better: stride +.01 by haiku. If clean but slower: back to iter_27.py and try stride .15 / lift .12 instead.
 - Only rounds 29 and 30 remain after this; best so far is iter_27.py (6.934). Splay/strong levelling (r24): do not retry.
+
+## Round 28 results (+2.053 m, BAD; best hill still round 27, +6.934, history/iter_27.py)
+- All four seemed to step at 0.4 s periods (2.5 Hz) early, yet it stalled at ~2 s (x~1.0), rolled +-0.3, yawed to -1.2 and wandered.
+  2.5 Hz (with mixed stride changes) does not work: do not retry.
+- Haiku after round 28: FL BLOCKED ("Five wingbeats, a storm / four again shall cross the pond, / as one dawn ago" - too plain).
+  FR "Five wingbeats falter / four again shall cross the pond, as at the high dawn" (2 Hz, round-27 config).
+  BR "Split wings, the flock fell / four slow wingbeats cross the pond as two dawns ago" (2 Hz; r26 or r27 config).
+  BL "One wing beat alone / all four herons, five wingbeats" (wants 2.5 Hz; written before seeing the 2:1 board, may follow majority).
+
+## Round 29 change
+- controller.py = iter_27.py (F 2.0, stride .145, lift .11) with RAMP 1.5 -> 1.25 only (exact repeat cannot improve; r26's ramp 1.0 was clean).
+  Majority (FR, BR) said four wingbeats.
+
+## Next (round 30 is the LAST)
+- If BL stayed at 2.5 Hz and it broke again: haiku must call all four back to four wingbeats / the highest dawn (round 27).
+- If clean ~6.9: last round, try one small lever (stride .15 or lift .12) or keep; nothing to lose.

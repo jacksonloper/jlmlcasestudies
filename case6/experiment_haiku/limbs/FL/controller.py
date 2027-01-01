@@ -1,5 +1,5 @@
-"""FL controller, round 28 (HILL): round 27 (best, 6.934) with F 2.0 -> 2.5 Hz and STRIDE .145 -> .125 (BR+FL haiku).
-Round 27 text: FL controller, round 27 (HILL): round 25 (best, 6.745) with STRIDE .14 -> .145, LIFT .10 -> .11 (RAMP back to 1.5).
+"""FL controller, round 29 (HILL): round 27 (best, 6.934; 2 Hz, stride .145, lift .11) with RAMP 1.5 -> 1.25 only.
+Round 28 (2.5 Hz, stride .125) broke the trot: +2.05. Round 27 text: FL controller, round 27 (HILL): round 25 (best, 6.745) with STRIDE .14 -> .145, LIFT .10 -> .11 (RAMP back to 1.5).
 Round 26 text: FL controller, round 26 (HILL): round 25 (best, 6.745) with RAMP 1.5 -> 1.0 only.
 Round 25 text: FL controller, round 25 (HILL): exactly round 22 (best, 6.334) except RAMP 2.0 -> 1.5.
 Round 22 text: FL controller, round 22 (HILL): STRIDE .13 -> .14, LIFT .08 -> .10, RAMP 3 -> 2, levelling gain x2 (clip .03 -> .05).
@@ -17,11 +17,11 @@ first half = SWING, second = STANCE.
 import math
 
 L = 0.25
-F = 2.5            # Hz gait frequency
-STRIDE = 0.125     # m, foot travel during stance
+F = 2.0            # Hz gait frequency
+STRIDE = 0.145     # m, foot travel during stance
 STAND = 0.46       # m, hip-to-foot distance in stance (slight crouch)
 LIFT = 0.11        # m, swing foot clearance
-RAMP = 1.5         # s, smooth ramp-in of stride, lift and crouch
+RAMP = 1.25        # s, smooth ramp-in of stride, lift and crouch
 STAND0 = 0.495     # m, leg length at t = 0 (nearly straight, as the creature starts)
 K_YAW, K_Y, STEER_MAX = 0.4, 0.15, 0.2   # heading hold: stride scale = 1 +- clip(K_YAW*yaw + K_Y*y)
 KV_F, KP_F = 0.0, 0.0   # round 15: ball chase OFF (it shook the dish)  #  # m per m/s, m per m: ball forward -> front legs longer

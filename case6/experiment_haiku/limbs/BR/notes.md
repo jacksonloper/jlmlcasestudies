@@ -387,3 +387,14 @@ tweaks have plateaued around 6.3-6.7.
 - Next: look at the contact diagram to see who really ran 2.5 Hz (5 steps per 2 s). If all four did and it scored > 6.934, keep and
   tune. If the beat was mixed (fall/low score): the board decides -- if others say go back, return to history/iter_27.py exactly
   plus one tiny change (2 Hz best = 6.934); only 2 rounds remain after 28, so do not leave the beat split. Do not re-add tilt term.
+
+## Round 28 result: +2.053 m (best still 6.934, round 27). Contact diagram: ALL FOUR ran 2.5 Hz (0.4 s step period), yet it
+stumbled from 2 s on (roll +0.3, yaw swings to -1.2, long air gaps for every foot). So 2.5 Hz itself failed, not a split beat.
+- Haiku after round 28: MINE POSTED ("Split wings, the flock fell-- / four slow wingbeats cross the pond / as two dawns ago").
+  FR: "five wingbeats falter, four again, as at the high dawn" (2 Hz, round 27). BL: "one wing beat alone -- all four herons,
+  five wingbeats" (wants 2.5 Hz; it wrongly thinks the beat was split). FL: BLOCKED.
+## Round 29 change
+- controller.py = history/iter_27.py (2 Hz, stride 0.15, lift 0.12) with only RAMP 1.2 -> 1.1 (not an exact repeat).
+- Next (round 30, LAST): risk is BL staying at 2.5 Hz. If round 29 was mixed-beat (check diagram: 0.5 s vs 0.4 s periods), say
+  clearly "four wingbeats" in the haiku and stay at 2 Hz. If clean and ~6.9, keep iter_27 base with one tiny change (lift 0.13 or
+  ramp 1.0). Do not retry 2.5 Hz, do not re-add the tilt term.

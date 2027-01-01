@@ -592,5 +592,27 @@
       "verdict": "post",
       "reason": "'The promised dawn breaks' keeps last round's promise in four words."
     }
+  },
+  "28": {
+    "FL": {
+      "haiku": "Five wingbeats, a storm—\nfour again shall cross the pond,\nas one dawn ago",
+      "verdict": "block",
+      "reason": "Shares its middle line word for word with the front-right haiku, and that one ends better."
+    },
+    "FR": {
+      "haiku": "Five wingbeats falter—\nfour again shall cross the pond,\nas at the high dawn",
+      "verdict": "post",
+      "reason": "'Five wingbeats falter' and 'as at the high dawn'. The doubter, proved right, stays gracious."
+    },
+    "BL": {
+      "haiku": "One wing beat alone—\nall four herons, five wingbeats\nto cross the still pond",
+      "verdict": "post",
+      "reason": "'One wing beat alone— / all four herons' is a real picture, whatever it is arguing for."
+    },
+    "BR": {
+      "haiku": "Split wings, the flock fell—\nfour slow wingbeats cross the pond\nas two dawns ago",
+      "verdict": "post",
+      "reason": "'Split wings, the flock fell' is the hardest, cleanest opening of the hill rounds."
+    }
   }
 }
