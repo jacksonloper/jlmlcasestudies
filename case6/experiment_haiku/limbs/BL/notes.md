@@ -151,3 +151,18 @@ Assumptions about others: same 2 Hz clock trot, similar crouch height (~0.4-0.45
 ## Round 10 (final) change
 - NONE. Code identical to iter_9 (= iter_2 code: STEP 0.18, no steering); only the docstring's first line differs.
   Expect +8.345 m again if all four held.
+
+## Round 10 result: +8.345 m (final no-pole round, unchanged). NEW RULES rounds 11-20: pole on the back, score = x when pole falls.
+- pole_preview.md (round-10 code + pole): pole FELL at 0.88 s (score +0.254). The fall is purely the start-up lurch:
+  lean swings up to 0.4 in the first 2 s, but from 3 s on the steady trot keeps lean < 0.1 rad. So steady gait is fine.
+- Haiku after round 10 (all four posted, unanimous): "a reed on our back", same heartbeat/old footprints, but start slowly:
+  FL "strides unfurl like ferns: three slow breaths", FR "rise slow as mist for three breaths", BR "three slow breaths
+  before we wade; then the old ford's beat", mine "six soft heartbeats swell to stride". Read: ~3 s gentle ramp, then old gait.
+  (BR might instead stand still for 3 s then start; unclear.)
+## Round 11 change
+- Gait, clock, STEP 0.18 unchanged. Amplitude ramp: linear 0.6 s -> smoothstep over 3.0 s. Crouch 0.50->0.445: 0.3 s -> smoothstep 1.5 s.
+## Next
+- Look at the pole lean table: if it survives 10 s (expect ~6.5-7 m), hold; maybe later shorten the ramp slightly, ALL together,
+  only by haiku consensus. If it still falls early, see which direction (forward/left) and when; lengthen ramp (4-5 s) or slow
+  crouch more, and say so in the haiku. If it falls at the moment someone starts abruptly (~3 s), ask for a softer swell.
+- obs has pole_lean / pole_lean_rate; no feedback used yet (round 3 lesson: simultaneous feedback over-corrects).

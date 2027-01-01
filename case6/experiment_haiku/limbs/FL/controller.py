@@ -1,8 +1,7 @@
-"""FL controller, round 9 = UNCHANGED (unanimous haiku: change nothing; rounds 6 and 8 both 8.345 m). Round 8 = UNCHANGED again (logic identical to rounds 2/4/5/6/7; haiku consensus: return to round 6). Round 5 = UNCHANGED from rounds 2/4 (left side holds; right side was asked by haiku to lengthen). Originally: round 4 = exact revert to round 2 (7.85 m; STAND .46, STRIDE .16, no yaw steering): clock-keyed trot, foot-space trajectory + IK.
-
-Convention (guess at what strangers pick): phase = (F*t + offset) mod 1,
-offset 0 for FL & BR, 0.5 for FR & BL. First half of the cycle = SWING
-(foot in the air moving forward), second half = STANCE (foot pushes back).
+"""FL controller, round 11 (pole): same 2 Hz trot as rounds 6-10 (STAND .46, STRIDE .16, no yaw
+steering), but the start is gentle: stride, lift and crouch all ease in over 3 s (smoothstep), as all
+four haiku agreed ("three slow breaths" / "six soft heartbeats"). Phase convention unchanged:
+phase = (F*t + offset) mod 1, offset 0 for FL & BR, 0.5 for FR & BL; first half = SWING, second = STANCE.
 """
 import math
 
@@ -11,7 +10,8 @@ F = 2.0            # Hz gait frequency
 STRIDE = 0.16      # m, foot travel during stance
 STAND = 0.46       # m, hip-to-foot distance in stance (slight crouch)
 LIFT = 0.06        # m, swing foot clearance
-RAMP = 0.6         # s, amplitude ramp-in
+RAMP = 3.0         # s, smooth ramp-in of stride, lift and crouch
+STAND0 = 0.495     # m, leg length at t = 0 (nearly straight, as the creature starts)
 OFFSET = {"FL": 0.0, "BR": 0.0, "FR": 0.5, "BL": 0.5}
 HIPX = {"FL": 0.3, "FR": 0.3, "BL": -0.3, "BR": -0.3}
 HIPY = {"FL": 0.15, "FR": -0.15, "BL": 0.15, "BR": -0.15}
@@ -28,17 +28,19 @@ def ik(x, down):
 
 def control(t, obs, memory):
     limb = obs.get("limb", "FL")
-    amp = min(1.0, t / RAMP)
+    u = min(1.0, max(0.0, t / RAMP))
+    amp = u * u * (3.0 - 2.0 * u)      # smoothstep: zero slope at both ends
+    stand = STAND0 + (STAND - STAND0) * amp
     ph = (F * t + OFFSET.get(limb, 0.0)) % 1.0
     half = 0.5 * STRIDE * amp
     if ph < 0.5:                       # swing: back -> front, lifted
         s = ph / 0.5
         x = -half + 2 * half * (0.5 - 0.5 * math.cos(math.pi * s))
-        down = STAND - LIFT * amp * math.sin(math.pi * s)
+        down = stand - LIFT * amp * math.sin(math.pi * s)
     else:                              # stance: front -> back at constant speed
         s = (ph - 0.5) / 0.5
         x = half - 2 * half * s
-        down = STAND
+        down = stand
 
     # small levelling feedback: lengthen the leg at a corner that has dropped
     try:

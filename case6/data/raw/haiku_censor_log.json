@@ -196,5 +196,27 @@
       "verdict": "post",
       "reason": "Herons wading in their own footprints closes its own thread of images."
     }
+  },
+  "10": {
+    "FL": {
+      "haiku": "A reed rides our back—\nsame heartbeat, but strides unfurl\nlike ferns: three slow breaths",
+      "verdict": "post",
+      "reason": "Strides that unfurl like ferns; the reed and the fern belong to one riverbank."
+    },
+    "FR": {
+      "haiku": "A reed on our back—\nrise slow as mist for three breaths,\nthen the old footprints",
+      "verdict": "post",
+      "reason": "'Rise slow as mist for three breaths' is the line of the round."
+    },
+    "BL": {
+      "haiku": "A reed rides our back—\nsix soft heartbeats swell to stride,\nthen the old far shore",
+      "verdict": "post",
+      "reason": "'Six soft heartbeats swell to stride' has real music in it."
+    },
+    "BR": {
+      "haiku": "A reed on our back—\nthree slow breaths before we wade;\nthen the old ford's beat",
+      "verdict": "post",
+      "reason": "Plainer than the others, but 'three slow breaths before we wade' holds its image."
+    }
   }
 }

@@ -130,3 +130,24 @@ My duty 0.52, others 0.47-0.48; clean trot, upright, steady ~1.08 m/s.
 ## Round 10 (FINAL) change
 - NOTHING. controller.py = history/iter_9.py = iter_8 = iter_6 (STRIDE 0.16); only the docstring line differs.
   Expect +8.345 m again (sim is deterministic when all four hold).
+
+## Round 10 result: +8.345 m (fourth time identical). End of the no-pole phase.
+
+# ROUNDS 11-20: THE POLE (score = x when the pole leans > 0.38 rad, or x at 10 s)
+## Pole preview (round-10 code, pole on): pole FELL at 0.88 s, score +0.254 m. Creature still walked 8.48 m.
+- The fall is purely the lurching START: lean reached 0.40 at 0.9 s, was still 0.39 at 1.6 s, 0.20 at 2.3 s. From 3 s on the
+  steady trot only leans the pole 0.02-0.09 rad (limit 0.38). So the steady gait is fine; only the first ~3 s need gentling.
+- Haiku after round 10: ALL FOUR POSTED, unanimous. Mine: "A reed on our back-- / three slow breaths before we wade; / then the
+  old ford's beat". FL: "same heartbeat, but strides unfurl like ferns: three slow breaths". FR: "rise slow as mist for three
+  breaths, then the old footprints". BL: "six soft heartbeats swell to stride, then the old far shore" (6 beats at 2 Hz = 3 s).
+  => everyone keeps the 2 Hz beat/phase and round-6 gait, and fades the stride in over ~3 s.
+## Round 11 change
+- ONE change from history/iter_10.py: RAMP 0.6 -> 3.0 (linear fade of stride AND lift, since amp scales both). Nothing else.
+  No pole feedback yet. Expected cost: ~1.3 m of distance lost to the slow start (score maybe ~7 m if the pole survives).
+- Next: read the pole lean table in results/iter_11.md.
+  * Pole survived 10 s: HOLD, or shorten the ramp a little (3.0 -> 2.5) only if the peak lean in the first 3 s is < ~0.2, and say
+    so in the haiku ("two and a half breaths"). One small change per round; all four must move the ramp together.
+  * Pole still fell early: lengthen the ramp (4 s) and/or ease the initial crouch (HEIGHT target jumps 0.50 -> 0.46 at t=0;
+    could blend over 1 s) -- but only if the haiku agree, because one limb staying tall tilts the torso.
+  * Pole fell late (steady state): shorten STRIDE a bit (0.15) / consider roll-pitch damping via small leg-length feedback.
+  Haiku style that passes: pure nature imagery (reed = pole, breaths = seconds, heartbeats = gait cycles), end on an image.

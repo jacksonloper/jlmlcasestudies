@@ -141,3 +141,23 @@ My leg is self-sufficient (lifted swing, ground-pushing stance) so it helps even
 ## Round 10 controller (FINAL)
 - UNCHANGED from rounds 6/8/9 (STRIDE 0.21, K_YAW 0.5, YAW_CLIP 0.10). Only the docstring's first line differs.
 - Expect 8.345 m again if all four held (sim is deterministic).
+
+## Round 10 result (iter 10): +8.345 m (no pole), identical to 6/8/9. RULES CHANGED: rounds 11-20 carry a pole.
+- Score = x when the pole first leans > 0.38 rad. pole_preview.md (round-10 code + pole): pole FELL at 0.88 s, score +0.254,
+  though the walk still reached 8.48 m. The fall came from the abrupt start (0.4 s ramp, crouch drop, yaw kick +0.28 at 1 s);
+  lean peaks again at 1.6 s (0.39) and 1.3 s (0.29). After ~2.5 s the steady trot keeps lean < 0.1, after 4.5 s < 0.06.
+  So the steady gait is fine; only the start must be gentle.
+- Haiku after round 10: ALL FOUR posted, UNANIMOUS ("A reed on our back"): same beat, ease in over ~3 s ("three slow breaths",
+  BL "six soft heartbeats swell to stride" = 6 x 0.5 s), then the old round-6 gait. BR's "three slow breaths before we wade"
+  might mean BR stands still for 3 s rather than ramping.
+## Round 11 controller
+- Steady state IDENTICAL to round 10 for t >= 3 s (checked numerically). Only the start changed:
+  stride amplitude = smoothstep(t/3.0); crouch (0.50 -> 0.46) and abd = smoothstep(t/1.0); swing lift = LIFT*(0.3+0.7*stride amp)*crouch amp.
+  Timing/phase (period 0.5, FR+BL stance first) unchanged, no pole feedback yet.
+## Next
+- Cost of the 3 s ramp: roughly 1.5 m (expect ~6.5-7 m if the pole survives). If the pole stays up with margin (max lean < 0.25
+  in the lean table), shorten RAMP_STRIDE a little (2.5, then 2.0) -- in small steps, and say so in the haiku. If it still fell:
+  look at WHEN and in which direction; lengthen the ramp (4 s), cut LIFT_MIN, or soften the crouch (RAMP_CROUCH 1.5).
+- Possible later: pole feedback (obs pole_lean / pole_lean_rate), e.g. shorten stride when the pole leans back (we are
+  accelerating too hard). Only if the plain ramp is not enough; one change at a time.
+- Haiku: shared opening image ("A reed on our back") posted for all four; keep images fresh each round.

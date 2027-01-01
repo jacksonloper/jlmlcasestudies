@@ -165,3 +165,27 @@ Assumptions about others (guesses): they also use a t-keyed trot with FL+BR vs F
 ## Round 10 (FINAL) change
 - NONE: controller.py left byte-for-byte identical to history/iter_9.py (STAND .46, STRIDE .16, F 2 Hz, no yaw steering).
   Deterministic sim + nobody moving => expect 8.345 m again.
+
+## Round 10 results (score +8.345 m, fourth time). END OF THE NO-POLE PHASE.
+
+# ROUNDS 11-20: THE POLE (score = x when the pole leans > 0.38 rad, or x at 10 s)
+## Pole preview (round-10 controllers + pole): pole FELL at 0.88 s, score +0.254 m
+- The fall is purely a START-UP problem: in the first ~2 s the torso drops (z .56 -> .50), rolls -0.12, yaws +0.28
+  and lurches (vx 0.5 -> 0.33 -> 1.07); pole lean peaks 0.40 at 0.9 s and 0.39 at 1.6 s. From t = 2.5 s on the
+  steady trot keeps lean <= 0.16, and <= 0.09 after 3.5 s. So the steady gait is fine; only the start must be gentle.
+- Haiku after round 10: ALL FOUR POSTED, unanimous: ease in over ~3 s, then the old gait. FL "same heartbeat, but
+  strides unfurl like ferns: three slow breaths". FR "rise slow as mist for three breaths, then the old footprints".
+  BL "six soft heartbeats swell to stride" (6 beats at 2 Hz = 3 s). BR "three slow breaths before we wade; then the
+  old ford's beat" (could mean BR stands still 3 s then starts; watch BR in the diagram).
+
+## Round 11 change
+- Steady state identical to iter_9/10 from t >= 3 s (unit-checked). Start: RAMP 0.6 -> 3.0 s with smoothstep, applied
+  to stride, lift AND leg length (STAND eases .495 -> .46 instead of an instant crouch at t = 0). F/phase untouched.
+
+## Next
+- Read the lean table: if the pole survives 10 s, score should be ~6.5-7 m (3 s lost to the ramp). Then shorten the
+  ramp carefully (3 -> 2.5 -> 2 s) ONLY by haiku agreement, one step per round; keep the best surviving config for round 20.
+- If it still falls early: see which axis (forward = stride surge, left = roll/uneven crouch) and when; if the limbs
+  ramped differently (e.g. BR waited), ask by haiku for one shared shape ("stride grows from the first heartbeat, full at the sixth").
+- If it falls late in steady state (unlikely): consider a tiny lean feedback; discuss by haiku first.
+- Never touch F (2 Hz) or phase. Haiku must be image-rich or it is blocked.

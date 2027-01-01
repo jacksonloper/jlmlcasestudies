@@ -1,4 +1,4 @@
-"""FR (front-right) limb controller -- round 10, final (unchanged from rounds 6, 8, 9: base stride 0.21, yaw-hold clip 0.10).
+"""FR (front-right) limb controller -- round 11 (pole): round-6/10 gait, but a slow 3 s smooth start so the pole is not jerked.
 
 Trot keyed off the shared clock t: period 0.5 s. Convention agreed via round-1 haiku (FL, BL):
 FL+BR LIFT (swing) in the first half of each 0.5 s, FR+BL press (stance) then; swapped in second half.
@@ -18,7 +18,14 @@ X_BIAS = 0.0          # m, fore/aft centre of the foot path relative to the hip
 ABD = -0.06           # slight outward splay (right leg: outward = -y = negative)
 K_YAW = 0.5           # stride gain per rad of heading error (target yaw 0)
 YAW_CLIP = 0.10       # max fractional stride change, either way
-RAMP = 0.4            # s, blend from standing into the gait
+RAMP_STRIDE = 3.0     # s, smoothstep blend of stride (agreed in round-10 haiku: "three slow breaths")
+RAMP_CROUCH = 1.0     # s, smoothstep blend of the crouch from standing height
+LIFT_MIN = 0.3        # fraction of LIFT used while the stride is still ~0
+
+
+def smooth(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3.0 - 2.0 * u)
 
 
 def ik(x, down):
@@ -33,7 +40,9 @@ def ik(x, down):
 def control(t, obs, memory):
     limb = obs.get("limb", "FR")
     ph = (t / PERIOD + OFFSET.get(limb, 0.0)) % 1.0
-    amp = min(1.0, t / RAMP)
+    amp = smooth(t / RAMP_STRIDE)          # stride amplitude
+    camp = smooth(t / RAMP_CROUCH)         # crouch amplitude
+    lift = LIFT * (LIFT_MIN + (1.0 - LIFT_MIN) * amp) * camp
 
     # Gentle heading hold: veering right (yaw < 0) -> right leg strides slightly longer.
     yaw = obs["torso_rpy"][2]
@@ -46,10 +55,12 @@ def control(t, obs, memory):
     else:                             # swing: back -> front, lifted
         s = (ph - 0.5) / 0.5
         x = X_BIAS + stride * (-0.5 * math.cos(math.pi * s))
-        down = STANCE_DOWN - LIFT * math.sin(math.pi * s)
+        down = STANCE_DOWN - lift * math.sin(math.pi * s)
 
     x *= amp
-    down = 0.5 - 1e-3 + amp * (down - (0.5 - 1e-3))
+    stand = 0.5 - 1e-3
+    base = stand + camp * (STANCE_DOWN - stand)
+    down = base + (down - STANCE_DOWN)     # swing lift (already ramped) on top of the ramped crouch
 
     # If the body is badly tilted, stop striding and just stand crouched.
     roll, pitch = obs["torso_rpy"][0], obs["torso_rpy"][1]
@@ -57,4 +68,4 @@ def control(t, obs, memory):
         x, down = 0.0, STANCE_DOWN
 
     h, k = ik(x, down)
-    return [ABD * amp, h, k]
+    return [ABD * camp, h, k]
