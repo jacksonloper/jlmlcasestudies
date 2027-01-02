@@ -19,6 +19,7 @@ import { makeRng, makeWorld, runnersLeft, stepWorld } from '../frontend/sim.js';
 const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'data');
 const FILES = { es_local: 'tag.json', es_omni: 'tag_omni.json', ppo_local: 'tag_ppo_local.json', ppo_omni: 'tag_ppo_omni.json' };
 const ROUNDS = 400;
+const WALL = 0.1; // a runner counts as "at a wall" within this distance of the arena's edge
 const NEAR = 0.4; // a second hunter counts as "close" to a tag within this distance of the runner
 
 const teams = {};
@@ -43,9 +44,19 @@ function measure(hunter, runner, { config = cfg, blind, seed = 1 } = {}) {
   const nh = config.N_HUNTERS;
   const tagged = [];
   let tags = 0, near = 0, pincer = 0;
+  let hunterSpeed = 0, hunterSteps = 0, runnerSpeed = 0, runnerSteps = 0, atWall = 0;
+  const n = nh + config.N_RUNNERS;
   for (let e = 0; e < ROUNDS; e++) {
     const w = makeWorld(config, rng, hunter, runner, { blind });
     for (let s = 0; s < config.EPISODE_STEPS; s++) {
+      // how the bots are moving, before this step's tags are applied
+      for (let i = 0; i < n; i++) {
+        if (!w.alive[i]) continue;
+        if (i < nh) { hunterSpeed += w.v[i]; hunterSteps++; continue; }
+        runnerSpeed += w.v[i];
+        runnerSteps++;
+        if (Math.min(w.x[i], w.y[i], config.ARENA_W - w.x[i], config.ARENA_H - w.y[i]) < WALL) atWall++;
+      }
       for (const i of stepWorld(config, w)) {
         tags++;
         // the tagging hunter is the nearest one; is another hunter close, and on the far side of the runner?
@@ -71,10 +82,13 @@ function measure(hunter, runner, { config = cfg, blind, seed = 1 } = {}) {
   const mean = tagged.reduce((a, b) => a + b, 0) / ROUNDS;
   const se = Math.sqrt(tagged.reduce((a, b) => a + (b - mean) ** 2, 0) / (ROUNDS - 1) / ROUNDS);
   const r = (x) => Number(x.toFixed(3));
-  return { tagged: r(mean), tagged_se: r(se), second_hunter_near: r(near / tags), pincer: r(pincer / tags) };
+  return {
+    tagged: r(mean), tagged_se: r(se), second_hunter_near: r(near / tags), pincer: r(pincer / tags),
+    hunter_speed: r(hunterSpeed / hunterSteps), runner_speed: r(runnerSpeed / runnerSteps), runner_at_wall: r(atWall / runnerSteps),
+  };
 }
 
-const out = { rounds: ROUNDS, near: NEAR, teams: info, matchups: [], blind: [], team_size: [] };
+const out = { rounds: ROUNDS, near: NEAR, wall: WALL, teams: info, matchups: [], blind: [], team_size: [] };
 for (const h of ids) {
   for (const r of ids) {
     out.matchups.push({ hunters: h, runners: r, ...measure(teams[h].hunter, teams[r].runner) });
