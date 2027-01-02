@@ -571,8 +571,116 @@ function ShoalSection({ shoal, a }) {
   );
 }
 
+// The fifth experiment: the fish experiment again with thruster physics and hunters that attract each other.
+function ThrustSection({ d, a }) {
+  const cfg = d.config;
+  const T = cfg.THRUST;
+  const total = cfg.N_RUNNERS;
+  const t = d.training;
+  const L = a.hunters.learned;
+  const K = a.hunters.chase;
+  const B = a.learned_blind;
+  const one = a.team_size.find((r) => r.hunters === 1);
+  const big = a.team_size[a.team_size.length - 1];
+  const cols = [['Learned hunters', L], ['… hidden from each other', B], ['Hand-written chasers', K]];
+  const rows = [
+    [`Fish caught (of ${total})`, (m) => `${m.caught.toFixed(1)} ± ${m.caught_se.toFixed(1)}`],
+    ['Average distance between two hunters', (m) => m.hunter_spread.toFixed(2)],
+    [`Catches within ${a.wall} of a wall`, (m) => share(m.catch_at_wall)],
+    [`Catches with a second hunter within ${a.near}`, (m) => share(m.second_hunter_near)],
+  ];
+  return (
+    <section>
+      <h2 className="text-2xl font-light text-gray-900 mb-3">Thrusters, drag and hunters that attract each other</h2>
+      <p className="mb-3">
+        The fish experiment again with different physics. Every bot has a left and a right thruster. Both together
+        push it forward; one stronger than the other turns it. The bots move through a thick fluid that slows both
+        their motion and their spin, so a bot that stops thrusting coasts to a halt and can drift sideways as it
+        turns. Top speeds work out the same as before ({Number((T.PUSH[0] / T.DRAG).toFixed(2))} for hunters, {Number((T.PUSH[1] / T.DRAG).toFixed(2))} for
+        fish).
+      </p>
+      <p className="mb-3">
+        The strange part: every hunter pulls on every other hunter with a force that falls off as the square of the
+        distance between them, like gravity. The fish feel nothing of the kind, and nobody chooses it. At a
+        distance of 0.1 the pull from one other hunter is about{' '}
+        {Math.round((100 * T.GRAVITY * 0.1) / (0.01 + T.GRAVITY_SOFTEN ** 2) ** 1.5 / T.PUSH[0])}% of a hunter&apos;s
+        full thrust. The fish follow the same schooling rules, turned into thruster settings, and the hunters&apos;
+        two network outputs are their two thrusters.
+      </p>
+      <p className="mb-3">
+        This was a short run: {t.generations} generations, about {Math.round(t.seconds / 60)} minutes. Pick
+        &ldquo;Thrusters and gravity&rdquo; under the show to watch.
+      </p>
+
+      <HistoryChart
+        history={d.history}
+        total={total}
+        caption={`Fish left after a round (of ${total}), by generation of hunters`}
+        reference={{ value: d.baseline.runners_left * total, label: 'hand-written chasers' }}
+      />
+
+      <div className="overflow-x-auto mt-6">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">{a.rounds} rounds each</th>
+              {cols.map(([name]) => <th key={name} className={`${cellClass} font-medium`}>{name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([name, fmt]) => (
+              <tr key={name} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">{name}</td>
+                {cols.map(([col, m]) => <td key={col} className={cellClass}>{fmt(m)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4">
+        <strong>The pull dominates.</strong> The hand-written chasers all head for the nearest fish, drift together
+        and stay together: on average two of them are only {K.hunter_spread.toFixed(2)} apart, and they catch{' '}
+        {K.caught.toFixed(1)} fish. The learned hunters keep {L.hunter_spread.toFixed(2)} apart and catch{' '}
+        {L.caught.toFixed(1)}. In five minutes they learned to do better than chasing, but not much more than that.
+        Only {share(L.catch_at_wall)} of their catches are at a wall, so they have not found the wall trick from the
+        previous experiment, and hiding them from each other changes nothing ({B.caught.toFixed(1)} caught), so they
+        are not yet using what they see of their teammates.
+      </p>
+
+      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">More hunters is worse</h3>
+      <div className="overflow-x-auto">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">Hunters</th>
+              <th className={`${cellClass} font-medium`}>Learned: fish caught</th>
+              <th className={`${cellClass} font-medium`}>Chasers: fish caught</th>
+            </tr>
+          </thead>
+          <tbody>
+            {a.team_size.map((r) => (
+              <tr key={r.hunters} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">{r.hunters}{r.hunters === cfg.N_HUNTERS ? ' (as trained)' : ''}</td>
+                <td className={cellClass}>{r.learned.toFixed(1)}</td>
+                <td className={cellClass}>{r.chase.toFixed(1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4">
+        Without the pull, adding hunters always caught more fish. Here it stops helping and then hurts: {big.hunters}{' '}
+        learned hunters catch {big.learned.toFixed(1)}, fewer than {cfg.N_HUNTERS} do and about as many as one
+        hunter alone ({one.learned.toFixed(1)}), which feels no pull at all. Every extra hunter adds to the pull on
+        all the others. Teams of other sizes were not trained, so this is how the {cfg.N_HUNTERS}-hunter policy
+        copes, not the best that a bigger team could learn.
+      </p>
+    </section>
+  );
+}
+
 export default function Case7() {
-  const { data, teams, compare, shoalAnalysis, error } = useTag({ want: 'es_omni,ppo_local,ppo_omni,shoal', compare: true });
+  const { data, teams, compare, shoalAnalysis, thrustAnalysis, error } = useTag({ want: 'es_omni,ppo_local,ppo_omni,shoal,thrust', compare: true });
   const [variant, setVariant] = useState('es_local');
   const shown = Object.keys(TEAM_LABELS).filter((id) => teams[id]);
   const boxRef = useRef(null);
@@ -711,9 +819,11 @@ export default function Case7() {
 
             {teams.shoal && shoalAnalysis && <ShoalSection shoal={teams.shoal} a={shoalAnalysis} />}
 
+            {teams.thrust && thrustAnalysis && <ThrustSection d={teams.thrust} a={thrustAnalysis} />}
+
             <section>
               <h2 className="text-2xl font-light text-gray-900 mb-3">Reproduce it</h2>
-              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nmodal run case7/scripts/modal_train.py --ppo local\nmodal run case7/scripts/modal_train.py --ppo omni\nnode case7/scripts/compare.mjs\nmodal run case7/scripts/modal_train.py --shoal --generations 800\nnode case7/scripts/shoal_analyze.mjs'}</pre>
+              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nmodal run case7/scripts/modal_train.py --ppo local\nmodal run case7/scripts/modal_train.py --ppo omni\nnode case7/scripts/compare.mjs\nmodal run case7/scripts/modal_train.py --shoal --generations 800\nnode case7/scripts/shoal_analyze.mjs\nmodal run case7/scripts/modal_train.py --thrust --generations 170\nnode case7/scripts/shoal_analyze.mjs thrust'}</pre>
               <p className="mt-3">
                 The first command writes <code>case7/data/tag.json</code>, which holds the simulator constants, the test log, both
                 networks at {data.snapshots.length} generations and the table above. The site serves that file as it is;

@@ -1,7 +1,8 @@
 // Measures what the learned hunters of case7/data/shoal.json do against the
 // hand-written fish, next to the hand-written chasers.
 //
-//     node case7/scripts/shoal_analyze.mjs
+//     node case7/scripts/shoal_analyze.mjs          (shoal.json -> shoal_analysis.json)
+//     node case7/scripts/shoal_analyze.mjs thrust   (thrust.json -> thrust_analysis.json)
 //
 // Plays rounds with the JavaScript simulator the page uses and writes
 // case7/data/shoal_analysis.json. Every number is a count or an average over
@@ -12,7 +13,8 @@ import { fileURLToPath } from 'url';
 import { makeRng, makeWorld, runnersLeft, stepWorld } from '../frontend/sim.js';
 
 const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'data');
-const data = JSON.parse(readFileSync(join(dataDir, 'shoal.json')));
+const name = process.argv[2] || 'shoal';
+const data = JSON.parse(readFileSync(join(dataDir, `${name}.json`)));
 const cfg = data.config;
 const ROUNDS = 400;
 const NEAR = 0.4;   // a second hunter counts as "close" to a catch within this distance of the fish
@@ -112,4 +114,4 @@ for (const nh of [1, 2, 3, 6, 9, 12]) {
   out.team_size.push(row);
   console.log(JSON.stringify(row));
 }
-writeFileSync(join(dataDir, 'shoal_analysis.json'), JSON.stringify(out));
+writeFileSync(join(dataDir, `${name}_analysis.json`), JSON.stringify(out));

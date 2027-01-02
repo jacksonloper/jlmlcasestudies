@@ -157,14 +157,19 @@ def play_chase(episode):
 
 
 def train(seed=0, generations=300, half_pop=128, episodes=8, sigma=0.08, lr=0.02,
-          snapshot_every=None, test_episodes=128, log=print):
+          snapshot_every=None, test_episodes=128, log=print, play=None, play_chase=None, sample=None, extra=None):
+    """`play`, `play_chase` and `sample` can be swapped for another physics (thrust_es.py); `extra` is merged
+    into the output."""
+    play = play or globals()["play"]
+    play_chase = play_chase or globals()["play_chase"]
+    sample = sample or T.sample_episode
     snapshot_every = snapshot_every or max(1, generations // 25)
     key = jax.random.PRNGKey(seed)
     key, kh, kt = jax.random.split(key, 3)
     mean = O.init_theta(kh)
     opt = optax.adam(lr)
     st = opt.init(mean)
-    test_eps = jax.vmap(T.sample_episode)(jax.random.split(kt, test_episodes))
+    test_eps = jax.vmap(sample)(jax.random.split(kt, test_episodes))
     play_eps = jax.vmap(play, in_axes=(None, 0))
 
     @jax.jit
@@ -175,7 +180,7 @@ def train(seed=0, generations=300, half_pop=128, episodes=8, sigma=0.08, lr=0.02
     @jax.jit
     def generation(mean, st, key):
         ke, k1 = jax.random.split(key)
-        eps_set = jax.vmap(T.sample_episode)(jax.random.split(ke, episodes))
+        eps_set = jax.vmap(sample)(jax.random.split(ke, episodes))
         e = jax.random.normal(k1, (half_pop, O.N_PARAMS))
         e = jnp.concatenate([e, -e])
         survival, _ = jax.vmap(lambda th: play_eps(th, eps_set))(mean[None] + sigma * e)
@@ -207,7 +212,7 @@ def train(seed=0, generations=300, half_pop=128, episodes=8, sigma=0.08, lr=0.02
         mean, st = generation(mean, st, k)
         record(g + 1)
 
-    return dict(
+    out = dict(
         policy=O.POLICY, fish=FISH, chase=CHASE, config=C,
         training=dict(method="es", seed=seed, generations=generations, population=2 * half_pop, episodes=episodes,
                       sigma=sigma, learning_rate=lr, test_episodes=test_episodes, n_params=O.N_PARAMS,
@@ -216,6 +221,8 @@ def train(seed=0, generations=300, half_pop=128, episodes=8, sigma=0.08, lr=0.02
         history=history,
         snapshots=snapshots,
     )
+    out.update(extra or {})
+    return out
 
 
 if __name__ == "__main__":

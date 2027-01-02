@@ -65,6 +65,10 @@ export function makeWorld(cfg, rng, hunter, runner, options = {}) {
     y: new Float32Array(n),
     heading: new Float32Array(n),
     v: new Float32Array(n),
+    // only used with thruster physics (cfg.THRUST, from thrust_es.py): velocity and spin
+    vx: new Float32Array(n),
+    vy: new Float32Array(n),
+    omega: new Float32Array(n),
     alive: new Uint8Array(n).fill(1),
     // previous step, for drawing in between
     px: new Float32Array(n),
@@ -194,8 +198,9 @@ function omniPolicy(cfg, world, i, net) {
   const sc = scratchFor(dims, n + world.obstacles.length);
   const ch = Math.cos(heading[i]);
   const sh = Math.sin(heading[i]);
-  const vix = v[i] * ch;
-  const viy = v[i] * sh;
+  const drift = Boolean(cfg.THRUST);
+  const vix = drift ? world.vx[i] : v[i] * ch;
+  const viy = drift ? world.vy[i] : v[i] * sh;
   // the bot's own features
   const nRays = cfg.RAY_ANGLES_DEG.length;
   for (let r = 0; r < nRays; r++) {
@@ -235,7 +240,9 @@ function omniPolicy(cfg, world, i, net) {
     if (j === i || !alive[j]) continue;
     const mate = j < nh === iHunter;
     if (mate && world.blind[iHunter ? 0 : 1]) continue;
-    add(x[j] - x[i], y[j] - y[i], v[j] * Math.cos(heading[j]) - vix, v[j] * Math.sin(heading[j]) - viy, mate ? 1 : 0, mate ? 0 : 1, 0, 0);
+    const vjx = drift ? world.vx[j] : v[j] * Math.cos(heading[j]);
+    const vjy = drift ? world.vy[j] : v[j] * Math.sin(heading[j]);
+    add(x[j] - x[i], y[j] - y[i], vjx - vix, vjy - viy, mate ? 1 : 0, mate ? 0 : 1, 0, 0);
   }
   for (const o of world.obstacles) add(o.x - x[i], o.y - y[i], -vix, -viy, 0, 0, 1, o.r * dims.RADIUS_SCALE);
   // each head attends over those vectors with a query built from the bot's own features
@@ -381,9 +388,8 @@ function policy(cfg, theta, obs, scratch) {
 
 // Advances the whole arena by one DT. Returns the indices of runners tagged on this step.
 export function stepWorld(cfg, world) {
-  const { x, y, heading, v, alive, n, act } = world;
+  const { x, y, heading, alive, n, act } = world;
   const nh = cfg.N_HUNTERS;
-  const dt = cfg.DT;
   // everyone senses and decides on the same snapshot of the world
   for (let i = 0; i < n; i++) {
     world.px[i] = x[i];
@@ -404,7 +410,62 @@ export function stepWorld(cfg, world) {
     }
     act[2 * i] = out[0];
     act[2 * i + 1] = out[1];
+    if (cfg.THRUST) {
+      // turn the decision into (left, right) thrusters in [0, 1]
+      if (net.kind === 'omni') {
+        act[2 * i] = (out[0] + 1) / 2;
+        act[2 * i + 1] = (out[1] + 1) / 2;
+      } else {
+        const power = Math.min(Math.max(out[1], 0), 1);
+        act[2 * i] = Math.min(Math.max(power - out[0], 0), 1);
+        act[2 * i + 1] = Math.min(Math.max(power + out[0], 0), 1);
+      }
+    }
   }
+  if (cfg.THRUST) thrustPhysics(cfg, world);
+  else oldPhysics(cfg, world);
+  return applyTags(cfg, world);
+}
+
+// Thruster physics (thrust_es.py): two thrusters, drag on motion and spin, and hunters that pull on each other.
+function thrustPhysics(cfg, world) {
+  const { x, y, heading, v, vx, vy, omega, alive, n, act, px, py } = world;
+  const T = cfg.THRUST;
+  const nh = cfg.N_HUNTERS;
+  const dt = cfg.DT;
+  const soft = T.GRAVITY_SOFTEN * T.GRAVITY_SOFTEN;
+  for (let i = 0; i < n; i++) {
+    if (!alive[i]) continue;
+    const team = i < nh ? 0 : 1;
+    const left = act[2 * i];
+    const right = act[2 * i + 1];
+    let ax = (T.PUSH[team] * (left + right)) / 2 * Math.cos(heading[i]) - T.DRAG * vx[i];
+    let ay = (T.PUSH[team] * (left + right)) / 2 * Math.sin(heading[i]) - T.DRAG * vy[i];
+    if (i < nh) {
+      for (let j = 0; j < nh; j++) {
+        if (j === i) continue;
+        const dx = px[j] - px[i];
+        const dy = py[j] - py[i];
+        const k = T.GRAVITY / (dx * dx + dy * dy + soft) ** 1.5;
+        ax += dx * k;
+        ay += dy * k;
+      }
+    }
+    vx[i] += ax * dt;
+    vy[i] += ay * dt;
+    omega[i] += (T.TWIST[team] * (right - left) - T.SPIN_DRAG * omega[i]) * dt;
+    heading[i] += omega[i] * dt;
+    x[i] += vx[i] * dt;
+    y[i] += vy[i] * dt;
+    if (pushOut(cfg, world, i)) { vx[i] *= cfg.BUMP_SLOWDOWN; vy[i] *= cfg.BUMP_SLOWDOWN; }
+    v[i] = Math.hypot(vx[i], vy[i]);
+  }
+}
+
+function oldPhysics(cfg, world) {
+  const { x, y, heading, v, alive, n, act } = world;
+  const nh = cfg.N_HUNTERS;
+  const dt = cfg.DT;
   for (let i = 0; i < n; i++) {
     if (!alive[i]) continue;
     const team = i < nh ? 0 : 1;
@@ -417,6 +478,11 @@ export function stepWorld(cfg, world) {
     if (pushOut(cfg, world, i)) s *= cfg.BUMP_SLOWDOWN;
     v[i] = s;
   }
+}
+
+function applyTags(cfg, world) {
+  const { x, y, v, alive, n } = world;
+  const nh = cfg.N_HUNTERS;
   const tagged = [];
   const c2 = cfg.CATCH_R * cfg.CATCH_R;
   for (let i = nh; i < n; i++) {

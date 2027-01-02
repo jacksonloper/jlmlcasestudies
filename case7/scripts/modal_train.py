@@ -27,6 +27,12 @@ case7/data/tag_ppo_omni.json.
 
 trains the fourth experiment: all-seeing hunters against hand-written fish
 (shoal_es.py). It writes case7/data/shoal.json.
+
+    modal run case7/scripts/modal_train.py --thrust --generations 170
+
+trains the fifth experiment: the same, with thruster physics, drag and
+hunters that attract each other (thrust_es.py). It writes
+case7/data/thrust.json.
 """
 
 import json
@@ -46,6 +52,7 @@ image = (
     .add_local_file(HERE / "tag_omni_es.py", "/root/tag_omni_es.py")
     .add_local_file(HERE / "tag_ppo.py", "/root/tag_ppo.py")
     .add_local_file(HERE / "shoal_es.py", "/root/shoal_es.py")
+    .add_local_file(HERE / "thrust_es.py", "/root/thrust_es.py")
 )
 
 
@@ -60,12 +67,13 @@ def train_remote(omni=False, **kwargs):
 
 
 @app.function(image=image, gpu="T4", timeout=3 * 60 * 60)
-def train_shoal_remote(**kwargs):
+def train_shoal_remote(thrust=False, **kwargs):
     import jax
     import shoal_es          # sets the bigger team sizes before the arena is imported
+    import thrust_es
 
     print("JAX devices:", jax.devices())
-    return shoal_es.train(**kwargs)
+    return (thrust_es if thrust else shoal_es).train(**kwargs)
 
 
 # Modal can take a GPU away mid-run and start the function again with the same
@@ -93,10 +101,10 @@ def train_ppo_remote(run_id, **kwargs):
 @app.local_entrypoint()
 def main(seed: int = 0, generations: int = 500, half_pop: int = 128, episodes: int = 8,
          sigma: float = 0.08, lr: float = 0.02, snapshot_every: int = 20, output_suffix: str = "",
-         omni: bool = False, ppo: str = "", iterations: int = 1500, n_envs: int = 1024, shoal: bool = False):
-    if shoal:
-        out = train_shoal_remote.remote(seed=seed, generations=generations)
-        path = HERE.parent / "data" / f"shoal{output_suffix}.json"
+         omni: bool = False, ppo: str = "", iterations: int = 1500, n_envs: int = 1024, shoal: bool = False, thrust: bool = False):
+    if shoal or thrust:
+        out = train_shoal_remote.remote(thrust=thrust, seed=seed, generations=generations)
+        path = HERE.parent / "data" / f"{'thrust' if thrust else 'shoal'}{output_suffix}.json"
         path.write_text(json.dumps(out, separators=(",", ":")))
         last = out["history"][-1]
         print(f"Wrote {path} ({path.stat().st_size / 1024:.0f} KB). Final test: {last['runners_left'] * 100:.0f}% of fish left; "

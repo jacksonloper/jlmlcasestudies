@@ -13,6 +13,7 @@ export const TEAM_FILES = {
   ppo_local: 'tag_ppo_local.json',
   ppo_omni: 'tag_ppo_omni.json',
   shoal: 'shoal.json',
+  thrust: 'thrust.json',
 };
 export const TEAM_LABELS = {
   es_local: 'Local senses, evolution',
@@ -20,6 +21,7 @@ export const TEAM_LABELS = {
   ppo_local: 'Local senses, PPO',
   ppo_omni: 'Sees everything, PPO',
   shoal: 'Hunters and fish',
+  thrust: 'Thrusters and gravity',
 };
 
 // Loads the original experiment (`data`) and, on request, the later ones:
@@ -27,19 +29,19 @@ export const TEAM_LABELS = {
 //   compare  also load the head-to-head measurements (compare.json)
 // Returns { data, teams: { id: data }, compare, shoalAnalysis, error }; shoalAnalysis comes with compare.
 export default function useTag({ want = '', compare = false } = {}) {
-  const [state, setState] = useState({ data: null, teams: {}, compare: null, shoalAnalysis: null, error: null });
+  const [state, setState] = useState({ data: null, teams: {}, compare: null, shoalAnalysis: null, thrustAnalysis: null, error: null });
   useEffect(() => {
     let cancelled = false;
     const ids = want ? want.split(',').filter((id) => TEAM_FILES[id] && id !== 'es_local') : [];
     const optional = (name) => load(name).catch(() => null);
-    Promise.all([load(TEAM_FILES.es_local), compare ? optional('compare.json') : null, compare ? optional('shoal_analysis.json') : null, ...ids.map((id) => optional(TEAM_FILES[id]))])
-      .then(([data, compareData, shoalAnalysis, ...rest]) => {
+    Promise.all([load(TEAM_FILES.es_local), compare ? optional('compare.json') : null, compare ? optional('shoal_analysis.json') : null, compare ? optional('thrust_analysis.json') : null, ...ids.map((id) => optional(TEAM_FILES[id]))])
+      .then(([data, compareData, shoalAnalysis, thrustAnalysis, ...rest]) => {
         if (cancelled) return;
         const teams = { es_local: data };
         ids.forEach((id, i) => { if (rest[i]) teams[id] = rest[i]; });
-        setState({ data, teams, compare: compareData, shoalAnalysis, error: null });
+        setState({ data, teams, compare: compareData, shoalAnalysis, thrustAnalysis, error: null });
       })
-      .catch((error) => { if (!cancelled) setState({ data: null, teams: {}, compare: null, shoalAnalysis: null, error }); });
+      .catch((error) => { if (!cancelled) setState({ data: null, teams: {}, compare: null, shoalAnalysis: null, thrustAnalysis: null, error }); });
     return () => { cancelled = true; };
   }, [want, compare]);
   return state;

@@ -82,7 +82,8 @@ def observe(s, obstacles):
     """For every bot: its own features (N, SELF), the things it sees (N, N + K, TOKEN) and which are real."""
     pos, heading, v, alive = s["pos"], s["heading"], s["v"], s["alive"]
     ch, sh = jnp.cos(heading), jnp.sin(heading)
-    vel = v[:, None] * jnp.stack([ch, sh], axis=-1)
+    # with thruster physics (thrust_es.py) a bot can drift sideways, so its velocity is stored separately
+    vel = s["vel"] if "vel" in s else v[:, None] * jnp.stack([ch, sh], axis=-1)
 
     def ego(w):                                   # (N, M, 2) world vectors -> each observer's own frame
         return jnp.stack([w[..., 0] * ch[:, None] + w[..., 1] * sh[:, None],
