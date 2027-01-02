@@ -131,3 +131,54 @@ if (existsSync(case5Dir)) {
 
   console.log('Case5-specific files copied successfully!');
 }
+
+// Copy case6-specific files (trained racing policies and training history)
+const case6Dir = join(rootDir, 'case6', 'data');
+const targetCase6Dir = join(rootDir, 'public', 'case6', 'data');
+mkdirSync(targetCase6Dir, { recursive: true });
+if (existsSync(case6Dir)) {
+  const case6Files = readdirSync(case6Dir).filter(file => file.endsWith('.json'));
+
+  console.log(`\nCopying ${case6Files.length} case6-specific files to public/case6/data`);
+
+  case6Files.forEach(file => {
+    copyFileSync(join(case6Dir, file), join(targetCase6Dir, file));
+    console.log(`  ✓ Copied ${file}`);
+  });
+
+  console.log('Case6-specific files copied successfully!');
+}
+
+// Copy case7-specific files (trained hunter and runner networks, training log, cross-play table)
+const case7Dir = join(rootDir, 'case7', 'data');
+const targetCase7Dir = join(rootDir, 'public', 'case7', 'data');
+mkdirSync(targetCase7Dir, { recursive: true });
+if (existsSync(case7Dir)) {
+  const case7Files = readdirSync(case7Dir).filter(file => file.endsWith('.json'));
+
+  console.log(`\nCopying ${case7Files.length} case7-specific files to public/case7/data`);
+
+  case7Files.forEach(file => {
+    copyFileSync(join(case7Dir, file), join(targetCase7Dir, file));
+    console.log(`  ✓ Copied ${file}`);
+  });
+
+  console.log('Case7-specific files copied successfully!');
+}
+
+// Copy case8-specific files (trained 3D hunter and runner networks, and the herding analysis)
+const case8Dir = join(rootDir, 'case8', 'data');
+const targetCase8Dir = join(rootDir, 'public', 'case8', 'data');
+mkdirSync(targetCase8Dir, { recursive: true });
+if (existsSync(case8Dir)) {
+  const case8Files = readdirSync(case8Dir).filter(file => file.endsWith('.json'));
+
+  console.log(`\nCopying ${case8Files.length} case8-specific files to public/case8/data`);
+
+  case8Files.forEach(file => {
+    copyFileSync(join(case8Dir, file), join(targetCase8Dir, file));
+    console.log(`  ✓ Copied ${file}`);
+  });
+
+  console.log('Case8-specific files copied successfully!');
+}

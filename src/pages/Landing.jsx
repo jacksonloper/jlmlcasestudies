@@ -27,6 +27,21 @@ export default function Landing() {
       title: 'Case Study 5: Riddles That Beat Opus',
       description: 'Which models can write riddles whose hidden story beats a strong solver, judged blind?',
     },
+    {
+      id: 'case6',
+      title: 'Case Study 6: Bots Learning to Race',
+      description: 'Watch 200 generations of tiny neural networks go from crashing at the first bend to clean laps on tracks they have never seen (made for a TV)',
+    },
+    {
+      id: 'case7',
+      title: 'Case Study 7: Hunters and Runners',
+      description: 'Two teams of bots learn against each other: hunters learn to tag, runners learn to get away, and neither gets to stop (made for a TV)',
+    },
+    {
+      id: 'case8',
+      title: 'Case Study 8: Herding in 3D',
+      description: 'The hunters and runners move into a tank of water. Do the hunters learn to herd, like dolphins driving fish to the surface? (made for a TV)',
+    },
   ];
 
   return (

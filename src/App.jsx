@@ -12,6 +12,12 @@ import Case4Solutions from '@case4/Case4Solutions';
 import Case5 from '@case5/Case5';
 import RiddleLab from '@case5/RiddleLab';
 import RiddleLeaderboard from '@case5/RiddleLeaderboard';
+import Case6 from '@case6/Case6';
+import Case6TV from '@case6/Case6TV';
+import Case7 from '@case7/Case7';
+import Case7TV from '@case7/Case7TV';
+import Case8 from '@case8/Case8';
+import Case8TV from '@case8/Case8TV';
 
 const SITE = 'ML Case Studies';
 const TITLES = {
@@ -26,6 +32,12 @@ const TITLES = {
   '/case5': 'Case Study 5',
   '/case5/lab': 'Riddle Lab',
   '/case5/leaderboard': 'Riddle Lab Leaderboard',
+  '/case6': 'Case Study 6',
+  '/case6/tv': 'Bots Learning to Race',
+  '/case7': 'Case Study 7',
+  '/case7/tv': 'Hunters and Runners',
+  '/case8': 'Case Study 8',
+  '/case8/tv': 'Herding in 3D',
 };
 
 // Sets the browser tab title for each page when the route changes.
@@ -55,6 +67,12 @@ function App() {
         <Route path="/case5" element={<Case5 />} />
         <Route path="/case5/lab" element={<RiddleLab />} />
         <Route path="/case5/leaderboard" element={<RiddleLeaderboard />} />
+        <Route path="/case6" element={<Case6 />} />
+        <Route path="/case6/tv" element={<Case6TV />} />
+        <Route path="/case7" element={<Case7 />} />
+        <Route path="/case7/tv" element={<Case7TV />} />
+        <Route path="/case8" element={<Case8 />} />
+        <Route path="/case8/tv" element={<Case8TV />} />
       </Routes>
     </Router>
   );
