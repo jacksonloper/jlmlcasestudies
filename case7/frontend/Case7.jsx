@@ -194,10 +194,9 @@ function OmniSection({ data, omni, compare }) {
         catching weak runners and poor at catching capable ones.
       </p>
       <p className="mt-3">
-        A likely reason, which this experiment does not test: the bots with local senses are handed their nearest
-        opponents directly, while an all-seeing bot has to learn to pick the one that matters out of{' '}
-        {cfg.N_HUNTERS + total - 1 + cfg.N_OBSTACLES} things. Evolution strategies learns from one score per round,
-        and may be too blunt a method to teach that to a network nearly four times the size.
+        One possible reason is the learning method: evolution strategies learns from a single score per round,
+        which may be too blunt for a network nearly four times the size. The next section tests that by training
+        the same network with a different method.
       </p>
 
       <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Do the all-seeing hunters work together more?</h3>
@@ -261,6 +260,7 @@ function PpoSection({ teams, compare }) {
   const match = (h, r) => compare.matchups.find((m) => m.hunters === h && m.runners === r);
   const blind = (id) => compare.blind.find((b) => b.id === id);
   const size = (id, n) => compare.team_size.find((r) => r.id === id && r.hunters === n);
+  const has = (id) => ids.includes(id);
   const t = teams.ppo_local.training;
   const minutes = (id) => Math.round(info(id).seconds / 60);
   const thousands = (id) => `${Math.round(info(id).rounds_played / 1000).toLocaleString()},000`;
@@ -308,7 +308,12 @@ function PpoSection({ teams, compare }) {
           <HistoryChart key={id} history={teams[id].history} total={total} word="update" caption={`${TEAM_NAMES[id]}: runners left after a round (of ${total})`} />
         ))}
       </div>
-      {/* PPO-PROSE-0 */}
+      <p className="mt-4">
+        With local senses, PPO reached a steady contest within a few hundred updates. With the all-seeing network
+        the hunters kept gaining on the runners for the whole run, which ended with{' '}
+        {(teams.ppo_omni ? teams.ppo_omni.history[teams.ppo_omni.history.length - 1].runners_left * total : 0).toFixed(1)} of{' '}
+        {total} runners left.
+      </p>
 
       <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Every team against every other</h3>
       <p className="mb-3">
@@ -334,7 +339,42 @@ function PpoSection({ teams, compare }) {
           </tbody>
         </table>
       </div>
-      {/* PPO-PROSE-1 */}
+      {has('ppo_omni') && (
+        <>
+          <p className="mt-4">
+            <strong>The bots with local senses trained by evolution are the strongest on both sides.</strong> Their
+            column has the lowest numbers, so they are the hardest runners to catch, and against every team of
+            capable runners their row is the highest. PPO with local senses is close behind: its hunters tag{' '}
+            {match('ppo_local', 'es_local').tagged.toFixed(1)} of evolution&apos;s runners where evolution&apos;s own
+            hunters tag {match('es_local', 'es_local').tagged.toFixed(1)}, and it got there on about a fifth as many
+            rounds of play.
+          </p>
+          <p className="mt-3">
+            <strong>Seeing everything failed with PPO as well.</strong> The all-seeing PPO hunters tag{' '}
+            {match('ppo_omni', 'es_local').tagged.toFixed(1)} of the original runners, and the all-seeing PPO runners
+            lose {match('es_local', 'ppo_omni').tagged.toFixed(1)} of {total} to the original hunters. Two different
+            learning methods ended in the same place, so the method is not the main problem.
+          </p>
+          <p className="mt-3">
+            What the all-seeing teams do explains it. Their runners hardly run. Against the original hunters, the
+            all-seeing PPO runners average a speed of {match('es_local', 'ppo_omni').runner_speed.toFixed(2)} (the
+            limit is {cfg.V_MAX[1]}) and spend {share(match('es_local', 'ppo_omni').runner_at_wall)} of their time
+            within {compare.wall} of a wall. The original runners average{' '}
+            {match('es_local', 'es_local').runner_speed.toFixed(2)} and spend{' '}
+            {share(match('es_local', 'es_local').runner_at_wall)} of their time there. The all-seeing hunters chase
+            fast, but they only ever practised against runners that do not dodge, and they cannot finish
+            ones that do. Each all-seeing pair of teams settled into a contest that was even between the two of them
+            and weak by any outside standard. The training charts could not show this, because they only ever
+            compare a team with its own opponent.
+          </p>
+          <p className="mt-3">
+            So these runs do not show whether seeing more can help. They show that this network, trained only
+            against its own opponent, does not get good at the game by either method. Two experiments would take it
+            further, and neither has been run: training the all-seeing teams against the original teams as well as
+            each other, and giving the small original network more to see while changing nothing else.
+          </p>
+        </>
+      )}
 
       <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">Teamwork, measured the same way for every team</h3>
       <div className="overflow-x-auto">
@@ -375,7 +415,17 @@ function PpoSection({ teams, compare }) {
           </tbody>
         </table>
       </div>
-      {/* PPO-PROSE-2 */}
+      {has('ppo_omni') && (
+        <p className="mt-4">
+          Among the two capable teams, PPO&apos;s hunters depend on each other more. Hiding them from one another
+          costs {(blind('ppo_local').normal.tagged - blind('ppo_local').hunters_blind.tagged).toFixed(1)} tags a
+          round, against {(blind('es_local').normal.tagged - blind('es_local').hunters_blind.tagged).toFixed(1)} for
+          evolution&apos;s hunters. In both, a second hunter is close at more than half of all tags, and each hunter
+          tags more in a team of four than alone. The all-seeing columns say little about teamwork, for the reason
+          given earlier: a lone all-seeing hunter already tags {size('es_omni', 1).tagged.toFixed(1)} (evolution) or{' '}
+          {size('ppo_omni', 1).tagged.toFixed(1)} (PPO) of its own slow runners.
+        </p>
+      )}
     </section>
   );
 }
@@ -520,7 +570,7 @@ export default function Case7() {
 
             <section>
               <h2 className="text-2xl font-light text-gray-900 mb-3">Reproduce it</h2>
-              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nnode case7/scripts/compare.mjs'}</pre>
+              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nmodal run case7/scripts/modal_train.py --ppo local\nmodal run case7/scripts/modal_train.py --ppo omni\nnode case7/scripts/compare.mjs'}</pre>
               <p className="mt-3">
                 The first command writes <code>case7/data/tag.json</code>, which holds the simulator constants, the test log, both
                 networks at {data.snapshots.length} generations and the table above. The site serves that file as it is;

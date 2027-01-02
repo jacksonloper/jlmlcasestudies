@@ -63,10 +63,19 @@ A second experiment in the same arena gives every bot the whole situation throug
 
 ```bash
 modal run case7/scripts/modal_train.py --omni   # about 40 minutes on a T4, writes case7/data/tag_omni.json
-node case7/scripts/compare.mjs                  # about 9 minutes, writes case7/data/compare.json
+node case7/scripts/compare.mjs                  # writes case7/data/compare.json
 ```
 
-`compare.mjs` plays the two kinds of team against each other; rerun it whenever either data file changes, then reread the "What if every bot could see everything?" prose in `case7/frontend/Case7.jsx`, which describes what that particular run did.
+A third experiment trains both kinds of bot with PPO instead of evolution strategies (`case7/scripts/tag_ppo.py`):
+
+```bash
+modal run case7/scripts/modal_train.py --ppo local   # about 11 minutes, writes case7/data/tag_ppo_local.json
+modal run case7/scripts/modal_train.py --ppo omni    # about 80 minutes, writes case7/data/tag_ppo_omni.json
+```
+
+PPO runs checkpoint to a Modal volume and resume if the GPU is preempted. Rerun `compare.mjs` afterwards (about 35 minutes with all four teams) and reread "The same game learned with PPO" on the page.
+
+`compare.mjs` plays every trained pair of teams against every other; rerun it whenever either data file changes, then reread the "What if every bot could see everything?" prose in `case7/frontend/Case7.jsx`, which describes what that particular run did.
 
 ### Case Study 8: Herding in 3D
 
