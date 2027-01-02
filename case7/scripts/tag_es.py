@@ -20,7 +20,9 @@ forgetting how to beat old tricks. The score is zero-sum: the fraction of
 runner-time survived (runners want it high, hunters low).
 """
 
+import json
 import math
+import os
 import time
 
 import jax
@@ -59,6 +61,10 @@ CONFIG = dict(
     # policy: 8 rays + speed + 2 nearest opponents (4 each) + nearest teammate (2)
     LAYERS=[19, 24, 24, 2],
 )
+
+# Another experiment in the same arena can change a few of these before this module
+# is imported (shoal_es.py uses it for bigger teams). Empty for the original experiments.
+CONFIG.update(json.loads(os.environ.get("CASE7_CONFIG", "{}")))
 
 C = CONFIG
 NH = C["N_HUNTERS"]

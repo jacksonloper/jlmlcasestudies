@@ -44,7 +44,9 @@ function pushOut(cfg, world, i) {
 // A fresh arena: random obstacles, hunters bunched in the middle, runners around them.
 // `hunter` and `runner` are the two teams' networks. Each is either a plain
 // array of weights (the local-sensing network of tag_es.py) or
-// { kind: 'omni', dims, w } (the all-seeing attention network of tag_omni_es.py).
+// { kind: 'omni', dims, w } (the all-seeing attention network of tag_omni_es.py),
+// or hand-written: { kind: 'fish', rules } for runners and { kind: 'chase', rules }
+// for hunters (shoal_es.py).
 // `options.blind[team]` hides teammates from that team; only the analysis uses it.
 export function makeWorld(cfg, rng, hunter, runner, options = {}) {
   const n = cfg.N_HUNTERS + cfg.N_RUNNERS;
@@ -271,6 +273,91 @@ function omniPolicy(cfg, world, i, net) {
 }
 
 // The policy network: tanh layers, weights packed as (out, in) then bias.
+// ---- hand-written behaviour (shoal_es.py) -----------------------------------
+
+const handOut = new Float64Array(2);
+const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const clamp1 = (a) => Math.min(Math.max(a, -1), 1);
+
+// A schooling fish: see fish_actions in shoal_es.py for the rules.
+function fishPolicy(cfg, world, i, F) {
+  const { x, y, heading, v, alive, n } = world;
+  const nh = cfg.N_HUNTERS;
+  const fx = Math.cos(heading[i]);
+  const fy = Math.sin(heading[i]);
+  let count = 0, sx = 0, sy = 0, ax = 0, ay = 0, cx = 0, cy = 0;
+  for (let j = nh; j < n; j++) {
+    if (j === i || !alive[j]) continue;
+    const dx = x[j] - x[i];
+    const dy = y[j] - y[i];
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (d < F.NEIGHBOUR_R) {
+      count++;
+      sx += x[j]; sy += y[j];
+      ax += Math.cos(heading[j]); ay += Math.sin(heading[j]);
+    }
+    if (d < F.CROWD_R) {
+      const push = (1 - d / F.CROWD_R) / Math.max(d, 1e-6);
+      cx -= dx * push; cy -= dy * push;
+    }
+  }
+  let tx = 0, ty = 0;
+  if (count) {
+    tx = (sx / count - x[i]) / F.NEIGHBOUR_R; ty = (sy / count - y[i]) / F.NEIGHBOUR_R;
+    ax /= count; ay /= count;
+  }
+  let flx = 0, fly = 0, dgx = 0, dgy = 0, fear = 0;
+  for (let h = 0; h < nh; h++) {
+    const dx = x[i] - x[h];
+    const dy = y[i] - y[h];
+    const d = Math.sqrt(dx * dx + dy * dy);
+    const f = Math.max(0, 1 - d / F.FEAR_R);
+    flx += (dx / Math.max(d, 1e-6)) * f; fly += (dy / Math.max(d, 1e-6)) * f;
+    if (f > fear) fear = f;
+    const hx = Math.cos(heading[h]);
+    const hy = Math.sin(heading[h]);
+    const side = hx * dy - hy * dx >= 0 ? 1 : -1;
+    const g = Math.max(0, 1 - d / F.DODGE_R) * side;
+    dgx += -hy * g; dgy += hx * g;
+  }
+  const a = F.AVOID_R;
+  const wallX = Math.max(0, 1 - x[i] / a) - Math.max(0, 1 - (cfg.ARENA_W - x[i]) / a);
+  const wallY = Math.max(0, 1 - y[i] / a) - Math.max(0, 1 - (cfg.ARENA_H - y[i]) / a);
+  let rx = 0, ry = 0;
+  for (const o of world.obstacles) {
+    const dx = x[i] - o.x;
+    const dy = y[i] - o.y;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    const k = Math.max(0, 1 - Math.max(0, d - o.r) / a) / Math.max(d, 1e-6);
+    rx += dx * k; ry += dy * k;
+  }
+  let wx = F.W_FORWARD * fx + F.W_TOGETHER * tx + F.W_ALIGN * ax + F.W_CROWD * cx + F.W_FLEE * flx + F.W_DODGE * dgx + F.W_AVOID * (wallX + rx);
+  let wy = F.W_FORWARD * fy + F.W_TOGETHER * ty + F.W_ALIGN * ay + F.W_CROWD * cy + F.W_FLEE * fly + F.W_DODGE * dgy + F.W_AVOID * (wallY + ry);
+  // close to a wall, slide along it instead of pushing into it
+  wx = wx * (wx < 0 ? Math.min(Math.max(x[i] / a, 0), 1) : Math.min(Math.max((cfg.ARENA_W - x[i]) / a, 0), 1)) + F.W_AVOID * wallX;
+  wy = wy * (wy < 0 ? Math.min(Math.max(y[i] / a, 0), 1) : Math.min(Math.max((cfg.ARENA_H - y[i]) / a, 0), 1)) + F.W_AVOID * wallY;
+  handOut[0] = clamp1(F.TURN_GAIN * wrapAngle(Math.atan2(wy, wx) - heading[i]));
+  const target = cfg.V_MAX[1] * (F.CRUISE + (1 - F.CRUISE) * Math.min(1, F.FEAR_GAIN * fear));
+  handOut[1] = clamp1(F.SPEED_GAIN * (target - v[i]));
+  return handOut;
+}
+
+// The yardstick hunter: turn towards the nearest live fish, full throttle.
+function chasePolicy(cfg, world, i, rules) {
+  const { x, y, heading, alive, n } = world;
+  let best = -1, bd = Infinity;
+  for (let j = cfg.N_HUNTERS; j < n; j++) {
+    if (!alive[j]) continue;
+    const d = Math.hypot(x[j] - x[i], y[j] - y[i]);
+    if (d < bd) { bd = d; best = j; }
+  }
+  // with no fish left, the Python version aims at the first fish's last position
+  if (best < 0) best = cfg.N_HUNTERS;
+  handOut[0] = clamp1(rules.TURN_GAIN * wrapAngle(Math.atan2(y[best] - y[i], x[best] - x[i]) - heading[i]));
+  handOut[1] = 1;
+  return handOut;
+}
+
 function policy(cfg, theta, obs, scratch) {
   let h = obs;
   let i = 0;
@@ -307,6 +394,10 @@ export function stepWorld(cfg, world) {
     let out;
     if (net.kind === 'omni') {
       out = omniPolicy(cfg, world, i, net);
+    } else if (net.kind === 'fish') {
+      out = fishPolicy(cfg, world, i, net.rules);
+    } else if (net.kind === 'chase') {
+      out = chasePolicy(cfg, world, i, net.rules);
     } else {
       observe(cfg, world, i);
       out = policy(cfg, net, world.obs, world.layers);
