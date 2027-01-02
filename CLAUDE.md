@@ -77,6 +77,15 @@ PPO runs checkpoint to a Modal volume and resume if the GPU is preempted. Rerun 
 
 `compare.mjs` plays every trained pair of teams against every other; rerun it whenever either data file changes, then reread the "What if every bot could see everything?" prose in `case7/frontend/Case7.jsx`, which describes what that particular run did.
 
+A fourth experiment trains only the hunters, all-seeing, against fish whose schooling behaviour is written by hand (`case7/scripts/shoal_es.py`; the fish and a chase-the-nearest yardstick hunter are ported in `sim.js`, with their constants in `FISH` and `CHASE`):
+
+```bash
+modal run case7/scripts/modal_train.py --shoal --generations 800   # about 21 minutes, writes case7/data/shoal.json
+node case7/scripts/shoal_analyze.mjs                               # about 4 minutes, writes case7/data/shoal_analysis.json
+```
+
+`shoal_es.py` changes the team sizes by setting `CASE7_CONFIG` before it imports `tag_es.py`, so it must be imported first in its process. Reread "Hunters against hand-written fish" on the page after retraining.
+
 ### Case Study 8: Herding in 3D
 
 ```bash

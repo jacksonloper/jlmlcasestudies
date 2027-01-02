@@ -157,7 +157,8 @@ def play_chase(episode):
 
 
 def train(seed=0, generations=300, half_pop=128, episodes=8, sigma=0.08, lr=0.02,
-          snapshot_every=12, test_episodes=128, log=print):
+          snapshot_every=None, test_episodes=128, log=print):
+    snapshot_every = snapshot_every or max(1, generations // 25)
     key = jax.random.PRNGKey(seed)
     key, kh, kt = jax.random.split(key, 3)
     mean = O.init_theta(kh)

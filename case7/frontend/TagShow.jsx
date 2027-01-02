@@ -35,7 +35,7 @@ function asNetwork(data, weights) {
 }
 
 // The scenes of one loop: one per era, then two where the teams come from different eras.
-function buildScenes(snapshots) {
+function buildScenes(snapshots, fishy) {
   const stride = Math.max(1, Math.ceil((snapshots.length - 1) / (MAX_ERA_SCENES - 1)));
   const last = snapshots.length - 1;
   const eras = [];
@@ -43,6 +43,9 @@ function buildScenes(snapshots) {
   eras.push(last);
   // the first era after the untrained one
   const early = eras[Math.min(1, eras.length - 1)];
+  // against hand-written fish there is no second learner to time-travel with;
+  // end on the hand-written hunters instead, for comparison
+  if (fishy) return [...eras.map((i) => ({ kind: 'era', hunter: i, runner: i })), { kind: 'chase', hunter: last, runner: last }];
   return [
     ...eras.map((i) => ({ kind: 'era', hunter: i, runner: i })),
     { kind: 'mixed', hunter: last, runner: early },
@@ -88,9 +91,9 @@ export default function TagShow({ data, tv = false }) {
     const snapshots = data.snapshots.map((s) => ({
       ...s,
       hunter: asNetwork(data, s.hunter),
-      runner: asNetwork(data, s.runner),
+      runner: data.fish ? { kind: 'fish', rules: data.fish } : asNetwork(data, s.runner),
     }));
-    const scenes = buildScenes(snapshots);
+    const scenes = buildScenes(snapshots, Boolean(data.fish));
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
@@ -203,7 +206,7 @@ export default function TagShow({ data, tv = false }) {
         hunterGen: snapshots[s.hunter].generation,
         runnerGen: snapshots[s.runner].generation,
         snap: snapshots[s.hunter],
-        crossLeft: data.cross_play.runners_left[s.hunter][s.runner],
+        crossLeft: s.kind === 'chase' ? data.baseline.runners_left : data.cross_play?.runners_left[s.hunter][s.runner],
         left: runnersLeft(cfg, scene.world),
         total: cfg.N_RUNNERS,
         time: Math.min(scene.world.steps * cfg.DT, roundSeconds),
@@ -213,7 +216,8 @@ export default function TagShow({ data, tv = false }) {
     function newScene(index) {
       sceneIndex = ((index % scenes.length) + scenes.length) % scenes.length;
       const s = scenes[sceneIndex];
-      scene = { world: makeWorld(cfg, rng, snapshots[s.hunter].hunter, snapshots[s.runner].runner), endAt: null };
+      const hunters = s.kind === 'chase' ? { kind: 'chase', rules: data.chase } : snapshots[s.hunter].hunter;
+      scene = { world: makeWorld(cfg, rng, hunters, snapshots[s.runner].runner), endAt: null };
       lx = Float32Array.from(scene.world.x);
       ly = Float32Array.from(scene.world.y);
       trail = Array.from({ length: scene.world.n }, () => []);
@@ -417,6 +421,7 @@ export default function TagShow({ data, tv = false }) {
   const maxGen = data.history[data.history.length - 1].generation;
   // evolution strategies counts generations; PPO counts updates to the network
   const stepWord = data.training.method === 'ppo' ? 'update' : 'generation';
+  const prey = data.fish ? 'fish' : 'runners';
   const roundSeconds = data.config.EPISODE_STEPS * data.config.DT;
   const label = { fontSize: u(1.15), letterSpacing: '0.28em', opacity: 0.6 };
   const hunterColor = rgb(HUNTER);
@@ -440,6 +445,14 @@ export default function TagShow({ data, tv = false }) {
                   <span style={{ fontSize: u(1.7), fontWeight: 400, opacity: 0.5 }}> / {maxGen}</span>
                 </div>
               </>
+            ) : hud.kind === 'chase' ? (
+              <>
+                <div style={label}>FOR COMPARISON</div>
+                <div style={{ fontSize: u(2.1), fontWeight: 700, lineHeight: 1.25 }}>
+                  <div style={{ color: hunterColor }}>Hand-written hunters</div>
+                  <div style={{ fontWeight: 400, opacity: 0.7 }}>each chases the nearest fish</div>
+                </div>
+              </>
             ) : (
               <>
                 <div style={label}>TIME TRAVEL</div>
@@ -455,7 +468,7 @@ export default function TagShow({ data, tv = false }) {
           </div>
 
           <div className="absolute text-right" style={{ right: u(2.4), top: u(1.3), fontVariantNumeric: 'tabular-nums' }}>
-            <div style={label}>RUNNERS LEFT</div>
+            <div style={label}>{prey.toUpperCase()} LEFT</div>
             <div style={{ fontSize: u(5.2), fontWeight: 700, lineHeight: 1, color: runnerColor }}>
               {hud.left}
               <span style={{ fontSize: u(1.7), fontWeight: 400, opacity: 0.5, color: '#fff' }}> / {hud.total}</span>
@@ -470,7 +483,7 @@ export default function TagShow({ data, tv = false }) {
             <div className="text-center" style={{ fontSize: u(1.05), opacity: 0.6, marginTop: u(0.4) }}>
               {Math.ceil(roundSeconds - hud.time)} s left ·{' '}
               <span style={{ color: hunterColor }}>{data.config.N_HUNTERS} hunters</span> ·{' '}
-              <span style={{ color: runnerColor }}>{hud.total} runners</span>
+              <span style={{ color: runnerColor }}>{hud.total} {prey}</span>
             </div>
           </div>
 
@@ -478,10 +491,10 @@ export default function TagShow({ data, tv = false }) {
             <div className="flex justify-between items-end" style={{ fontSize: u(1.2), opacity: 0.8, marginBottom: u(0.4) }}>
               <span>
                 {hud.kind === 'era'
-                  ? `In training tests, ${(hud.snap.runners_left * hud.total).toFixed(1)} of ${hud.total} runners lasted the round at this ${stepWord}`
-                  : `In the test after training, ${(hud.crossLeft * hud.total).toFixed(1)} of ${hud.total} runners lasted the round in this match-up`}
+                  ? `In training tests, ${(hud.snap.runners_left * hud.total).toFixed(1)} of ${hud.total} ${prey} lasted the round at this ${stepWord}`
+                  : `In the test after training, ${(hud.crossLeft * hud.total).toFixed(1)} of ${hud.total} ${prey} lasted the round ${hud.kind === 'chase' ? 'against these hunters' : 'in this match-up'}`}
               </span>
-              <span style={{ opacity: 0.75, whiteSpace: 'nowrap', marginLeft: u(2) }}>runners left after a round, by {stepWord} →</span>
+              <span style={{ opacity: 0.75, whiteSpace: 'nowrap', marginLeft: u(2) }}>{prey} left after a round, by {stepWord} →</span>
             </div>
             <div style={{ height: u(3.8) }}>
               <HudCurve history={data.history} current={hud.kind === 'era' ? hud.hunterGen : null} />

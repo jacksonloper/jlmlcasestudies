@@ -4,7 +4,7 @@ import TagShow from './TagShow';
 import useTag, { TEAM_LABELS } from './useTag';
 
 // Runners left after a round against generation, from the training log. Hover for values.
-function HistoryChart({ history, total, word = 'generation', caption }) {
+function HistoryChart({ history, total, word = 'generation', caption, reference }) {
   const [hover, setHover] = useState(null);
   const ref = useRef(null);
   const W = 640;
@@ -26,7 +26,7 @@ function HistoryChart({ history, total, word = 'generation', caption }) {
     <figure className="m-0">
       <figcaption className="text-sm font-medium text-gray-900 mb-1">{title}</figcaption>
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="w-full" onPointerMove={onMove} onPointerLeave={() => setHover(null)} role="img" aria-label={title}>
-        {[0, 4, 8, 12, 16].filter((v) => v <= total).map((v) => (
+        {(total <= 16 ? [0, 4, 8, 12, 16] : [0, 1, 2, 3, 4].map((i) => (i * total) / 4)).filter((v) => v <= total).map((v) => (
           <g key={v}>
             <line x1={m.l} x2={W - m.r} y1={py(v)} y2={py(v)} stroke="#e5e7eb" strokeWidth="1" />
             <text x={m.l - 6} y={py(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{v}</text>
@@ -36,6 +36,12 @@ function HistoryChart({ history, total, word = 'generation', caption }) {
           <text key={g} x={px(g)} y={H - m.b + 16} textAnchor="middle" fontSize="11" fill="#6b7280">{g}</text>
         ))}
         <text x={(m.l + W - m.r) / 2} y={H - 2} textAnchor="middle" fontSize="11" fill="#6b7280">{word}</text>
+        {reference && (
+          <g>
+            <line x1={m.l} x2={W - m.r} y1={py(reference.value)} y2={py(reference.value)} stroke="#6b7280" strokeWidth="1.5" strokeDasharray="5 4" />
+            <text x={W - m.r} y={py(reference.value) - 5} textAnchor="end" fontSize="11" fill="#4b5563">{reference.label}</text>
+          </g>
+        )}
         <path d={d} fill="none" stroke="#2563eb" strokeWidth="2" strokeLinejoin="round" />
         {hover && (
           <g>
@@ -430,8 +436,143 @@ function PpoSection({ teams, compare }) {
   );
 }
 
+// The fourth experiment: only the hunters learn, against fish whose behaviour is written by hand.
+function ShoalSection({ shoal, a }) {
+  const cfg = shoal.config;
+  const total = cfg.N_RUNNERS;
+  const f = shoal.fish;
+  const t = shoal.training;
+  const L = a.hunters.learned;
+  const K = a.hunters.chase;
+  const B = a.learned_blind;
+  const one = a.team_size.find((r) => r.hunters === 1);
+  // the first generation from which the hunters stay ahead of the hand-written chasers
+  const behind = shoal.history.filter((h) => h.runners_left >= shoal.baseline.runners_left);
+  const passed = shoal.history.find((h) => h.generation > (behind.length ? behind[behind.length - 1].generation : -1)) || shoal.history[0];
+  const cols = [['Learned hunters', L], ['… hidden from each other', B], ['Hand-written chasers', K]];
+  const rows = [
+    [`Fish caught (of ${total})`, (m) => `${m.caught.toFixed(1)} ± ${m.caught_se.toFixed(1)}`],
+    [`Catches within ${a.wall} of a wall`, (m) => share(m.catch_at_wall)],
+    [`Fish time spent within ${a.wall} of a wall`, (m) => share(m.fish_at_wall)],
+    ['Average distance between two hunters', (m) => m.hunter_spread.toFixed(2)],
+    ['Time a hunter shares its nearest fish with another hunter', (m) => share(m.same_target)],
+    [`Catches with a second hunter within ${a.near}`, (m) => share(m.second_hunter_near)],
+    ['… and on the opposite side of the fish', (m) => share(m.pincer)],
+  ];
+  return (
+    <section>
+      <h2 className="text-2xl font-light text-gray-900 mb-3">Hunters against hand-written fish</h2>
+      <p className="mb-3">
+        In everything above, both sides were learning, so a team was only ever measured against an opponent that
+        was changing with it. This experiment removes that. The prey are fish whose behaviour is written by hand
+        and never changes, and only the hunters learn. There are {cfg.N_HUNTERS} hunters and {total} fish in the
+        same arena. The hunters see everything, through the same attention network as before
+        ({t.n_params.toLocaleString()} numbers), and are trained by evolution strategies to leave as little
+        fish-time alive as possible.
+      </p>
+      <p className="mb-3">
+        Each fish follows the classic schooling rules using only what is near it. It heads towards the middle of
+        the fish within {f.NEIGHBOUR_R} of it, turns to swim the way they swim, and keeps from crowding them. It
+        flees any hunter within {f.FEAR_R}, and darts sideways out of the path of one within {f.DODGE_R}, which
+        works because a fish turns twice as fast as a hunter. It cruises at {Math.round(f.CRUISE * 100)}% of its top
+        speed and sprints when a hunter is near. A fish&apos;s top speed is {cfg.V_MAX[1]} against a
+        hunter&apos;s {cfg.V_MAX[0]}.
+      </p>
+      <p className="mb-3">
+        For a yardstick there is also a hand-written hunter: turn towards the nearest fish and go flat out. Pick
+        &ldquo;Hunters and fish&rdquo; under the show to watch; its last scene is the hand-written hunters.
+      </p>
+
+      <HistoryChart
+        history={shoal.history}
+        total={total}
+        caption={`Fish left after a round (of ${total}), by generation of hunters`}
+        reference={{ value: shoal.baseline.runners_left * total, label: 'hand-written chasers' }}
+      />
+
+      <div className="overflow-x-auto mt-6">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">{a.rounds} rounds each</th>
+              {cols.map(([name]) => <th key={name} className={`${cellClass} font-medium`}>{name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([name, fmt]) => (
+              <tr key={name} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">{name}</td>
+                {cols.map(([col, m]) => <td key={col} className={cellClass}>{fmt(m)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4">
+        <strong>The learned hunters catch almost every fish.</strong> They average {L.caught.toFixed(1)} of {total},
+        where the hand-written chasers catch {K.caught.toFixed(1)}. They passed the chasers around generation{' '}
+        {passed.generation} and kept improving to the end of the run.
+      </p>
+      <p className="mt-3">
+        <strong>They use the walls.</strong> {share(L.catch_at_wall)} of their catches happen within {a.wall} of a
+        wall, against {share(K.catch_at_wall)} for the chasers, and under them the fish spend{' '}
+        {share(L.fish_at_wall)} of their time there instead of {share(K.fish_at_wall)}. A fleeing fish cannot dart
+        sideways through a wall, so a wall takes away the one move that beats a faster hunter.
+      </p>
+      <p className="mt-3">
+        <strong>They use each other, to a degree.</strong> When the hunters are hidden from one another they bunch
+        up (an average of {B.hunter_spread.toFixed(2)} apart instead of {L.hunter_spread.toFixed(2)}), more often go
+        after the same fish, and catch {B.caught.toFixed(1)}. Catches with a second hunter on the far side of the
+        fish fall from {share(L.pincer)} to {share(B.pincer)}. Seeing teammates is worth{' '}
+        {(L.caught - B.caught).toFixed(1)} fish a round here. That understates it, because with {total} fish the
+        full team has almost nothing left to catch.
+      </p>
+
+      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">More or fewer hunters</h3>
+      <p className="mb-3">
+        The same hunters, with no further training, in teams of other sizes against the same {total} fish.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-gray-300 text-gray-900">
+              <th className="py-1.5 px-3 text-left font-medium">Hunters</th>
+              <th className={`${cellClass} font-medium`}>Learned: fish caught</th>
+              <th className={`${cellClass} font-medium`}>per hunter</th>
+              <th className={`${cellClass} font-medium`}>Chasers: fish caught</th>
+              <th className={`${cellClass} font-medium`}>per hunter</th>
+            </tr>
+          </thead>
+          <tbody>
+            {a.team_size.map((r) => (
+              <tr key={r.hunters} className="border-b border-gray-100">
+                <td className="py-1.5 px-3">{r.hunters}{r.hunters === cfg.N_HUNTERS ? ' (as trained)' : ''}</td>
+                <td className={cellClass}>{r.learned.toFixed(1)}</td>
+                <td className={cellClass}>{r.learned_per_hunter.toFixed(2)}</td>
+                <td className={cellClass}>{r.chase.toFixed(1)}</td>
+                <td className={cellClass}>{r.chase_per_hunter.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4">
+        Most of the improvement is one hunter&apos;s own skill: a single learned hunter catches{' '}
+        {one.learned.toFixed(1)} fish where a single chaser catches {one.chase.toFixed(1)}. The learned
+        hunters&apos; catches per hunter fall as the team grows, which is what a fixed supply of {total} fish would
+        produce on its own, so this table does not separate teamwork from running out of fish.
+      </p>
+      <p className="mt-3">
+        This experiment does not show that seeing everything was needed. No hunters with local senses were trained
+        against the fish, so there is nothing to compare with. It does show that the all-seeing network learns the
+        game well once its opponent holds still, which the two-sided experiments above could not.
+      </p>
+    </section>
+  );
+}
+
 export default function Case7() {
-  const { data, teams, compare, error } = useTag({ want: 'es_omni,ppo_local,ppo_omni', compare: true });
+  const { data, teams, compare, shoalAnalysis, error } = useTag({ want: 'es_omni,ppo_local,ppo_omni,shoal', compare: true });
   const [variant, setVariant] = useState('es_local');
   const shown = Object.keys(TEAM_LABELS).filter((id) => teams[id]);
   const boxRef = useRef(null);
@@ -568,9 +709,11 @@ export default function Case7() {
 
             {teams.ppo_local && compare?.teams.some((t) => t.id === 'ppo_local') && <PpoSection teams={teams} compare={compare} />}
 
+            {teams.shoal && shoalAnalysis && <ShoalSection shoal={teams.shoal} a={shoalAnalysis} />}
+
             <section>
               <h2 className="text-2xl font-light text-gray-900 mb-3">Reproduce it</h2>
-              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nmodal run case7/scripts/modal_train.py --ppo local\nmodal run case7/scripts/modal_train.py --ppo omni\nnode case7/scripts/compare.mjs'}</pre>
+              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nmodal run case7/scripts/modal_train.py --ppo local\nmodal run case7/scripts/modal_train.py --ppo omni\nnode case7/scripts/compare.mjs\nmodal run case7/scripts/modal_train.py --shoal --generations 800\nnode case7/scripts/shoal_analyze.mjs'}</pre>
               <p className="mt-3">
                 The first command writes <code>case7/data/tag.json</code>, which holds the simulator constants, the test log, both
                 networks at {data.snapshots.length} generations and the table above. The site serves that file as it is;
