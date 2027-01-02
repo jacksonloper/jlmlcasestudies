@@ -32,7 +32,7 @@ THRUST = dict(
     SPIN_DRAG=6.0,            # per second, on spin
     PUSH=[3.0, 2.4],          # [hunter, fish] forward acceleration with both thrusters full; top speed = PUSH / DRAG
     TWIST=[21.0, 42.0],       # [hunter, fish] spin acceleration with one thruster full; top spin = TWIST / SPIN_DRAG
-    GRAVITY=0.02,             # strength of the pull between two hunters
+    GRAVITY=0.01,             # strength of the pull between two hunters
     GRAVITY_SOFTEN=0.05,      # keeps the pull finite when two hunters touch
 )
 TH = THRUST

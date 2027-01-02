@@ -89,7 +89,7 @@ node case7/scripts/shoal_analyze.mjs                               # about 4 min
 A fifth experiment repeats the fourth with different physics: two thrusters per bot, drag, and an inverse-square attraction between hunters (`case7/scripts/thrust_es.py`, constants in `THRUST`, ported in `sim.js` and switched on by `THRUST` in the saved config):
 
 ```bash
-modal run case7/scripts/modal_train.py --thrust --generations 170   # about 5 minutes, writes case7/data/thrust.json
+modal run case7/scripts/modal_train.py --thrust --generations 700   # about 18 minutes, writes case7/data/thrust.json
 node case7/scripts/shoal_analyze.mjs thrust                         # about 10 minutes, writes case7/data/thrust_analysis.json
 ```
 

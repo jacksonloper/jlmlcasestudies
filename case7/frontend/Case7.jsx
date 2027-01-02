@@ -572,7 +572,7 @@ function ShoalSection({ shoal, a }) {
 }
 
 // The fifth experiment: the fish experiment again with thruster physics and hunters that attract each other.
-function ThrustSection({ d, a }) {
+function ThrustSection({ d, a, shoalA }) {
   const cfg = d.config;
   const T = cfg.THRUST;
   const total = cfg.N_RUNNERS;
@@ -582,6 +582,8 @@ function ThrustSection({ d, a }) {
   const B = a.learned_blind;
   const one = a.team_size.find((r) => r.hunters === 1);
   const big = a.team_size[a.team_size.length - 1];
+  const bestChase = a.team_size.reduce((x, y) => (y.chase > x.chase ? y : x));
+  const shoalWall = shoalA ? share(shoalA.hunters.learned.catch_at_wall) : 'much higher share';
   const cols = [['Learned hunters', L], ['… hidden from each other', B], ['Hand-written chasers', K]];
   const rows = [
     [`Fish caught (of ${total})`, (m) => `${m.caught.toFixed(1)} ± ${m.caught_se.toFixed(1)}`],
@@ -608,7 +610,7 @@ function ThrustSection({ d, a }) {
         two network outputs are their two thrusters.
       </p>
       <p className="mb-3">
-        This was a short run: {t.generations} generations, about {Math.round(t.seconds / 60)} minutes. Pick
+        Training ran for {t.generations} generations, about {Math.round(t.seconds / 60)} minutes. Pick
         &ldquo;Thrusters and gravity&rdquo; under the show to watch.
       </p>
 
@@ -638,16 +640,22 @@ function ThrustSection({ d, a }) {
         </table>
       </div>
       <p className="mt-4">
-        <strong>The pull dominates.</strong> The hand-written chasers all head for the nearest fish, drift together
-        and stay together: on average two of them are only {K.hunter_spread.toFixed(2)} apart, and they catch{' '}
-        {K.caught.toFixed(1)} fish. The learned hunters keep {L.hunter_spread.toFixed(2)} apart and catch{' '}
-        {L.caught.toFixed(1)}. In five minutes they learned to do better than chasing, but not much more than that.
-        Only {share(L.catch_at_wall)} of their catches are at a wall, so they have not found the wall trick from the
-        previous experiment, and hiding them from each other changes nothing ({B.caught.toFixed(1)} caught), so they
-        are not yet using what they see of their teammates.
+        <strong>The learned hunters handle the pull much better than the chasers.</strong> They catch{' '}
+        {L.caught.toFixed(1)} of {total} fish where the hand-written chasers catch {K.caught.toFixed(1)}. The chasers
+        all head for the nearest fish and get drawn together: on average two of them are{' '}
+        {K.hunter_spread.toFixed(2)} apart, and {share(K.same_target)} of the time a chaser is after the same fish
+        as another. The learned hunters stay {L.hunter_spread.toFixed(2)} apart and share a target{' '}
+        {share(L.same_target)} of the time.
+      </p>
+      <p className="mt-3">
+        <strong>They are not using the walls or what they see of each other.</strong> {share(L.catch_at_wall)} of
+        their catches are within {a.wall} of a wall, fewer than the chasers&apos; {share(K.catch_at_wall)} and far
+        below the {shoalWall} of the previous experiment. Hiding the hunters from each other changes nothing (
+        {B.caught.toFixed(1)} caught, {B.hunter_spread.toFixed(2)} apart), so keeping their distance is something
+        each hunter does on its own, not a response to where its teammates are.
       </p>
 
-      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">More hunters is worse</h3>
+      <h3 className="text-lg font-medium text-gray-900 mt-8 mb-2">More hunters stops helping</h3>
       <div className="overflow-x-auto">
         <table className="text-sm border-collapse">
           <thead>
@@ -669,11 +677,12 @@ function ThrustSection({ d, a }) {
         </table>
       </div>
       <p className="mt-4">
-        Without the pull, adding hunters always caught more fish. Here it stops helping and then hurts: {big.hunters}{' '}
-        learned hunters catch {big.learned.toFixed(1)}, fewer than {cfg.N_HUNTERS} do and about as many as one
-        hunter alone ({one.learned.toFixed(1)}), which feels no pull at all. Every extra hunter adds to the pull on
-        all the others. Teams of other sizes were not trained, so this is how the {cfg.N_HUNTERS}-hunter policy
-        copes, not the best that a bigger team could learn.
+        Without the pull, adding hunters always caught more fish. Here the learned hunters gain nothing beyond{' '}
+        {cfg.N_HUNTERS}, and {big.hunters} of them catch {big.learned.toFixed(1)}, fewer than {cfg.N_HUNTERS} do.
+        The chasers do best with {bestChase.hunters} and get worse with more. Every extra hunter adds to the pull on
+        all the others. A single learned hunter, which feels no pull, catches {one.learned.toFixed(1)}. Teams of
+        other sizes were not trained, so this is how the {cfg.N_HUNTERS}-hunter policy copes, not the best that a
+        bigger team could learn.
       </p>
     </section>
   );
@@ -819,11 +828,11 @@ export default function Case7() {
 
             {teams.shoal && shoalAnalysis && <ShoalSection shoal={teams.shoal} a={shoalAnalysis} />}
 
-            {teams.thrust && thrustAnalysis && <ThrustSection d={teams.thrust} a={thrustAnalysis} />}
+            {teams.thrust && thrustAnalysis && <ThrustSection d={teams.thrust} a={thrustAnalysis} shoalA={shoalAnalysis} />}
 
             <section>
               <h2 className="text-2xl font-light text-gray-900 mb-3">Reproduce it</h2>
-              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nmodal run case7/scripts/modal_train.py --ppo local\nmodal run case7/scripts/modal_train.py --ppo omni\nnode case7/scripts/compare.mjs\nmodal run case7/scripts/modal_train.py --shoal --generations 800\nnode case7/scripts/shoal_analyze.mjs\nmodal run case7/scripts/modal_train.py --thrust --generations 170\nnode case7/scripts/shoal_analyze.mjs thrust'}</pre>
+              <pre className="bg-gray-50 border border-gray-200 rounded p-4 text-sm overflow-x-auto">{'modal run case7/scripts/modal_train.py\nmodal run case7/scripts/modal_train.py --omni\nmodal run case7/scripts/modal_train.py --ppo local\nmodal run case7/scripts/modal_train.py --ppo omni\nnode case7/scripts/compare.mjs\nmodal run case7/scripts/modal_train.py --shoal --generations 800\nnode case7/scripts/shoal_analyze.mjs\nmodal run case7/scripts/modal_train.py --thrust --generations 700\nnode case7/scripts/shoal_analyze.mjs thrust'}</pre>
               <p className="mt-3">
                 The first command writes <code>case7/data/tag.json</code>, which holds the simulator constants, the test log, both
                 networks at {data.snapshots.length} generations and the table above. The site serves that file as it is;

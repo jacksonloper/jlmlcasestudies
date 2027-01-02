@@ -28,7 +28,7 @@ case7/data/tag_ppo_omni.json.
 trains the fourth experiment: all-seeing hunters against hand-written fish
 (shoal_es.py). It writes case7/data/shoal.json.
 
-    modal run case7/scripts/modal_train.py --thrust --generations 170
+    modal run case7/scripts/modal_train.py --thrust --generations 700
 
 trains the fifth experiment: the same, with thruster physics, drag and
 hunters that attract each other (thrust_es.py). It writes
